@@ -43,12 +43,12 @@ class PcRoomPlanTest {
                 default -> throw new AssertionError("unknown robot " + name);
             };
             List<String> arms = rows("plans/pc-room-s1-" + key + ".arms");
-            assertTrue(arms.get(0).startsWith("c | hadur117.Hadur 3.27.3 | "), "master first: " + key);
+            assertTrue(arms.get(0).startsWith("c | hadur117.Hadur 3.27.4 | "), "master first: " + key);
             assertTrue(arms.size() >= 2 && arms.stream().noneMatch(a -> a.startsWith("aa | ")), "stage 1 has no A/A copy: " + key);
             cells += arms.size() - 1;
             for (String a : arms.subList(1, arms.size())) {
                 String jar = a.substring(a.lastIndexOf(" | bisect/") + 3);
-                assertTrue(queue.contains(jar.replace("bisect/hadur117.Hadur_3.27.3", "test -f bisect/hadur117.Hadur_${V}").replace(".jar", ".jar")) , "prep checks " + jar);
+                assertTrue(queue.contains(jar.replace("bisect/hadur117.Hadur_3.27.4", "test -f bisect/hadur117.Hadur_${V}").replace(".jar", ".jar")) , "prep checks " + jar);
             }
             assertTrue(queue.contains("--arms plans/pc-room-s1-" + key + ".arms --out ${W}-s1-" + key), "stage 1 of " + key);
             assertTrue(queue.contains("--seeds 16 --seed-base 4620000 --arms plans/pc-room-s1-" + key + ".arms"), "16 seeds from 4620000");

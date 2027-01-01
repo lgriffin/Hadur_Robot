@@ -1,4 +1,4 @@
-# BENCH-621 pc-cross-fire arms: c master 3.27.3, aa its A/A copy, cf = the crossing shield plus shield fire on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-cf | hadur117.Hadur 3.27.3cxf1 | bisect/hadur117.Hadur_3.27.3cxf1.jar
+# BENCH-621 pc-cross-fire arms: c master 3.27.4, aa its A/A copy, cf = the crossing shield plus shield fire on every robot of the card (plans/crossfire-lines.txt, plans/crossfire-fire.txt).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+cf | hadur117.Hadur 3.27.4cxf1 | bisect/hadur117.Hadur_3.27.4cxf1.jar

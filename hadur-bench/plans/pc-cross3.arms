@@ -1,4 +1,4 @@
 # pc-cross3 (BENCH-343): c is master, aa its A/A copy, cx master with SHIELD-42's crossing shield on for each panel robot (all already on the shield list; plans/cross3-lines.txt).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-cx | hadur117.Hadur 3.27.3mtcx | bisect/hadur117.Hadur_3.27.3mtcx.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+cx | hadur117.Hadur 3.27.4mtcx | bisect/hadur117.Hadur_3.27.4mtcx.jar

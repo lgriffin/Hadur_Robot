@@ -1,4 +1,4 @@
-# pc-counter-moves (BENCH-653) stage-2 arms, arm kz = `mov.gear=4,mov.visit=0.5` (Gearbox + Visit view) laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, kz.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-kz | hadur117.Hadur 3.27.3kz | bisect/hadur117.Hadur_3.27.3kz.jar
+# pc-counter-moves (BENCH-653) stage-2 arms, arm kz = `mov.gear=4,mov.visit=0.5` (Gearbox + Visit view) laid on the robots it won in stage 1: c master 3.27.4, aa its A/A copy, kz.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+kz | hadur117.Hadur 3.27.4kz | bisect/hadur117.Hadur_3.27.4kz.jar

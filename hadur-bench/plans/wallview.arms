@@ -1,6 +1,6 @@
 # wallview (MOVE-109): c is master, aa its A/A copy, e2 mov.escape-mul 2; w1/w2 add the wall-aware hit view at weight 100 / 300 on every panel robot
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-e2 | hadur117.Hadur 3.27.3e2 | bisect/hadur117.Hadur_3.27.3e2.jar
-w1 | hadur117.Hadur 3.27.3w1 | bisect/hadur117.Hadur_3.27.3w1.jar
-w2 | hadur117.Hadur 3.27.3w2 | bisect/hadur117.Hadur_3.27.3w2.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+e2 | hadur117.Hadur 3.27.4e2 | bisect/hadur117.Hadur_3.27.4e2.jar
+w1 | hadur117.Hadur 3.27.4w1 | bisect/hadur117.Hadur_3.27.4w1.jar
+w2 | hadur117.Hadur 3.27.4w2 | bisect/hadur117.Hadur_3.27.4w2.jar

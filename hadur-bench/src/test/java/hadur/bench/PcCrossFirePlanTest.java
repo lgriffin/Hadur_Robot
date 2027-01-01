@@ -28,7 +28,7 @@ class PcCrossFirePlanTest {
         String queue = Files.readString(Path.of("plans/pc-cross-fire.queue"));
         String arms = Files.readString(Path.of("plans/pc-cross-fire.arms"));
         for (String a : List.of("c", "aa", "cf")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3cxf1.jar") && !arms.contains("\nci | "), "arms name the jar prep builds, no idle-aim arm");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4cxf1.jar") && !arms.contains("\nci | "), "arms name the jar prep builds, no idle-aim arm");
         for (String b : List.of("build-ablation.sh aa", "CONFIG=plans/crossfire-lines.txt CONFIG_SUFFIX=cx SHIELD_FIRE=plans/crossfire-fire.txt SHIELD_FIRE_SUFFIX=f1 bash ./build-ablation.sh cfglist,sfirelist &&",
                 "test -f bisect/hadur117.Hadur_${V}cxf1.jar")) {
             assertTrue(queue.contains(b), "prep: " + b);

@@ -1,5 +1,5 @@
 {
-  "version": "3.27.3",
+  "version": "3.27.4",
   "comment": "The banks of pc-crowd-bank (BENCH-655) as factors, one cell an arm: the engine with our bank, and the reference bank's two halves crossed onto it. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py, tools/crowd_bank.py, build-ablation.sh cfglist,bank), not by matrix.py gen. The settings' part is kr less km and ks less ke; the members' part is kr less ks and km less ke.",
   "factors": {
     "E": {

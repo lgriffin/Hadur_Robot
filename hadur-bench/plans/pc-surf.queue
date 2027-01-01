@@ -9,7 +9,7 @@
 # Bank rule, fixed here for at most 8 tests (4 robots x 2 switches): a switch holds on a robot when its mean lead is 1.0 share points or more and its two-sided 99% Student t low end on the paired differences is above zero against master and against the A/A copy, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the switch (tools/host_level.py). A switch with no real gain passes one control 0.5% of the time and must pass both, so at most 0.04 false holders over the 8 tests. tools/hold_read.py --all-arms --conf 0.99 --min-lead 1.0 --max-skips 60 prints both low ends for every stage-2 switch into the results PR. Master and its copy in stage 2 are also the current score of each robot on the PC.
 # Size: 248 live-match + 400 stage 1 + up to 768 stage 2 + 24 for Pris = up to 1440 battles. These robots are learners and slower than the pc-room set, so read the rate at 300 to 650 battles an hour: 2.2 to 4.8 hours; the cut is stage 2, which has at most 768 battles.
 # Runs after pc-room (no robot overlap with it, pc-lines-zs or pc-close-fire).
-# Why it should win: these four are the lowest live pairings that carry no line for most of the switches below (live 3.27.3 on the PC: Saguaro 63.6 to 71.8, DrussGT 64.5 to 66.3, Incognito 65.5 to 67.9, Ogi 67.4), and each switch below is in the code, has held on a robot of the same kind (the planner, plan surf, faim, stop-go, head-on, reverse prior, peak-k, pass, ported power) and has not been read on the robot it is tried on.
+# Why it should win: these four are the lowest live pairings that carry no line for most of the switches below (live 3.27.4 on the PC: Saguaro 63.6 to 71.8, DrussGT 64.5 to 66.3, Incognito 65.5 to 67.9, Ogi 67.4), and each switch below is in the code, has held on a robot of the same kind (the planner, plan surf, faim, stop-go, head-on, reverse prior, peak-k, pass, ported power) and has not been read on the robot it is tried on.
 # Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the switch arms or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # A rerun needs a new work directory and new seeds (the bench resumes finished battles by seed index and jar digest; --fresh resets queue state only).
 #
@@ -18,7 +18,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-surf --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-surf

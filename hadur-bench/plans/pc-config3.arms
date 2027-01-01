@@ -1,7 +1,7 @@
 # pc-config3 (BENCH-320): c is master, aa its A/A copy; each arm is master with one close-contact config line on every panel robot (plans/config3-<arm>.txt)
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-kfa | hadur117.Hadur 3.27.3kfa | bisect/hadur117.Hadur_3.27.3kfa.jar
-kfr | hadur117.Hadur 3.27.3kfr | bisect/hadur117.Hadur_3.27.3kfr.jar
-kcc4 | hadur117.Hadur 3.27.3kcc4 | bisect/hadur117.Hadur_3.27.3kcc4.jar
-kcc3 | hadur117.Hadur 3.27.3kcc3 | bisect/hadur117.Hadur_3.27.3kcc3.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+kfa | hadur117.Hadur 3.27.4kfa | bisect/hadur117.Hadur_3.27.4kfa.jar
+kfr | hadur117.Hadur 3.27.4kfr | bisect/hadur117.Hadur_3.27.4kfr.jar
+kcc4 | hadur117.Hadur 3.27.4kcc4 | bisect/hadur117.Hadur_3.27.4kcc4.jar
+kcc3 | hadur117.Hadur 3.27.4kcc3 | bisect/hadur117.Hadur_3.27.4kcc3.jar

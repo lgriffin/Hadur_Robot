@@ -1,7 +1,7 @@
 # pc-nv20r (BENCH-604) arms. c and aa: two A/A copies of master as it was before REF-30 (built from d8c7851e236 with plans/nv20-pre.cfg, which changes nothing).
 # fx: master (REF-30 alone). rs: the pre-REF-30 build with the NeuroVortex race line (plans/nv20-race.txt, rplist). fr: master with the race line (both).
-c | hadur117.Hadur 3.27.3rc | bisect/hadur117.Hadur_3.27.3rc.jar
-aa | hadur117.Hadur 3.27.3ra | bisect/hadur117.Hadur_3.27.3ra.jar
-fx | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-rs | hadur117.Hadur 3.27.3rs | bisect/hadur117.Hadur_3.27.3rs.jar
-fr | hadur117.Hadur 3.27.3fr | bisect/hadur117.Hadur_3.27.3fr.jar
+c | hadur117.Hadur 3.27.4rc | bisect/hadur117.Hadur_3.27.4rc.jar
+aa | hadur117.Hadur 3.27.4ra | bisect/hadur117.Hadur_3.27.4ra.jar
+fx | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+rs | hadur117.Hadur 3.27.4rs | bisect/hadur117.Hadur_3.27.4rs.jar
+fr | hadur117.Hadur 3.27.4fr | bisect/hadur117.Hadur_3.27.4fr.jar

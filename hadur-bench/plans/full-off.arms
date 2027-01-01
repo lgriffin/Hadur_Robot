@@ -1,5 +1,5 @@
 # POW-15 screen (pc-full-off): c is master, aa its A/A copy, fp the full-power rules off against every robot of
 # panel-midfield.txt (full-off: lines from plans/full-off-all.list, ablation fplist).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-fp | hadur117.Hadur 3.27.3fp | bisect/hadur117.Hadur_3.27.3fp.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+fp | hadur117.Hadur 3.27.4fp | bisect/hadur117.Hadur_3.27.4fp.jar

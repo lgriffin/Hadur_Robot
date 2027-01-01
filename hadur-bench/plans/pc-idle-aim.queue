@@ -1,5 +1,5 @@
 # pc-idle-aim (BENCH-617): SHIELD-66, no attack-aim search while the shield holds its attack, on every shield-listed robot of the live field, v master and its A/A copy at this machine's usual load
-# Arms (plans/pc-idle-aim.arms): c master 3.27.3, aa its A/A copy, si master with SHIELD-66 on for every shield opponent. Panel: panel-idle-aim.txt (316 robots).
+# Arms (plans/pc-idle-aim.arms): c master 3.27.4, aa its A/A copy, si master with SHIELD-66 on for every shield opponent. Panel: panel-idle-aim.txt (316 robots).
 # Main leg: 35 rounds, live turn time, 16 battles at a time, 4 seeds from 4560000: 316 x 3 x 4 = 3,792 battles. Turn-log leg: the twelve robots of panel-idle-aim-log.txt, master and the switch both built with the turn log (plans/pc-idle-aim-log.arms), 2 seeds from 4561000: 48 battles. Plus 248 live-match battles. Allow about 3 hours.
 #
 # Why it should win (ledger C9): on shield robots a skipped turn of ours lets a shot through. Under load most skips follow a turn of ours that was held up while it computed, and most of a shield turn is the main gun's aim search, which runs near gun-cool although the held attack never fires it. With the search dropped the mean turn fell from 177 to 100 microseconds and skips fell with it on a loaded cloud leg (eight at a time on four cores): 12 robots x 12 seeds, +2.07 v master (95% low end +0.95), +2.29 v the A/A copy (+1.14); level one battle at a time. This machine's usual load gives about 17 skips a battle, the level where the loss shows.
@@ -17,7 +17,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-idle-aim --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-idle-aim

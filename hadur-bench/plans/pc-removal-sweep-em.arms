@@ -1,4 +1,4 @@
-# pc-removal-sweep (BENCH-650) stage-2 arms, arm em = `mov.escape-mul=3` laid on the robots it won in stage 1: c master 3.27.3, aa its A/A copy, em.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-em | hadur117.Hadur 3.27.3em | bisect/hadur117.Hadur_3.27.3em.jar
+# pc-removal-sweep (BENCH-650) stage-2 arms, arm em = `mov.escape-mul=3` laid on the robots it won in stage 1: c master 3.27.4, aa its A/A copy, em.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+em | hadur117.Hadur 3.27.4em | bisect/hadur117.Hadur_3.27.4em.jar

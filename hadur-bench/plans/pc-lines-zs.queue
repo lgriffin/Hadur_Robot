@@ -1,5 +1,5 @@
 # pc-lines-zs (BENCH-616): the reverse prior (`mov.rev-prior=8`) across the robots with no config line, in two stages on one card.
-# Arms (plans/pc-lines-zs.arms): c master 3.27.3, aa its A/A copy, ln = master with `mov.rev-prior=8` on every robot of the card (plans/lineszs-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zs-s1.arms).
+# Arms (plans/pc-lines-zs.arms): c master 3.27.4, aa its A/A copy, ln = master with `mov.rev-prior=8` on every robot of the card (plans/lineszs-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zs-s1.arms).
 # Stage 1 (filter, credits nothing): panel-lines-zs.txt, 226 robots with no config line, not shield-listed, under 99 on the live board and not screened for this line before (KurtBot 0.3 left when the new form was banked on it), 4 seeds from 4470000: 226 x 2 x 4 = 1,808 battles.
 # Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 1.0 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 30 leads are kept. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds (damage dealt and taken by round, both arms) so the robots the line helps and hurts can be told apart afterwards.
 # Stage 2 (the only stage that counts): the picks plus the nine robots of panel-lines-zs-direct.txt (Refrigerator 1.1 and UnterBot 1.0, each held on two fresh 12-seed cloud runs; JollyNinja 3.53, a near line; LauLectrik, RaikoMX, AceSurf, deBroglie, Bugstard and Neutrino, the leaders of a 4-seed cloud screen of 23), 24 fresh seeds from 4480000, three arms: at most 39 x 3 x 24 = 2,808 battles.
@@ -20,7 +20,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zs --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zs

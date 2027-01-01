@@ -1,6 +1,6 @@
 # pc-wall-rule (BENCH-669): the wall rule of the path mover's orbit shape (mov.search=1, ORBIT-4: the turn at a wall is asked for one tick on, so the body bends in time instead of braking) on every robot under 90 share that plays the path mover on master, with 30 ordinary path-mover robots as a check that nothing gets worse. It decides one switch for a group of robots, not a line for each.
 # Needs the switch (ORBIT-4) on master; the live test on 24 robots passed on 31 December. It was held until the APS check (BENCH-667) had built its jars, since that check builds master when it starts.
-# Arms (plans/pc-wall-rule.arms): c master 3.27.3, aa its A/A copy, wr = master with mov.search=1 added to the settings each robot already plays, its own lines or its group's. tools/wall_rule.py cfg writes those lines from master's source when the card starts, whole, since a robot with a line of its own leaves its group, and stops the card unless every robot resolves to its master settings plus the rule.
+# Arms (plans/pc-wall-rule.arms): c master 3.27.4, aa its A/A copy, wr = master with mov.search=1 added to the settings each robot already plays, its own lines or its group's. tools/wall_rule.py cfg writes those lines from master's source when the card starts, whole, since a robot with a line of its own leaves its group, and stops the card unless every robot resolves to its master settings plus the rule.
 # Panel (panel-wall-rule.txt, 103 robots): the 73 path-mover robots under 90 share at their last PC read that do not have the rule yet: 72 strong, and 1 picked (Neuromancer), which the rule was chosen on in replay and which is read apart. 28 more were on the panel (24 strong, and the picked Ogi, Shadow, Glacier and YersiniaPestis) until pc-glide and pc-glide-2 (BENCH-673 and BENCH-674, results PRs #3514 and #3516) banked their wall-glide lines, which include the rule. The other five it was chosen on (Saguaro, JKHydra, Dookious, Raven, Tomcat) are not on the panel: Raven has the rule now with its wall-glide line, and the others do not play the path mover on master, so the switch does nothing there. Shera 0.88 came to the path mover with pc-holders (results PR #3510), after this panel was drawn: it is not on it, and the rule is not switched on for it from this card. ordinary: 30 drawn from the 149 path-mover robots at 90 or more that no test of the rule has used.
 # Stage 1: c, aa and wr, 16 seeds from 5420000 on the 73 robots under 90 (scan, 3,504 battles) and 8 seeds from 5420000 on the 30 ordinary ones (ordinary, 720). Stage 2 (doubt): the 16 robots that look worst for the rule in stage 1 (mean lead over its standard error), 24 fresh seeds from 5421000 (1,152 battles).
 # The rule, fixed before the run (tools/wall_rule.py read applies it):
@@ -24,7 +24,7 @@
 #   .\queue.ps1 run pc-wall-rule --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-wall-rule

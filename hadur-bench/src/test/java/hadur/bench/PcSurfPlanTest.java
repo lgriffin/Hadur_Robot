@@ -37,7 +37,7 @@ class PcSurfPlanTest {
                 default -> throw new AssertionError("unknown robot " + name);
             };
             List<String> arms = rows("plans/pc-surf-s1-" + key + ".arms");
-            assertTrue(arms.get(0).startsWith("c | hadur117.Hadur 3.27.3 | "), "master first: " + key);
+            assertTrue(arms.get(0).startsWith("c | hadur117.Hadur 3.27.4 | "), "master first: " + key);
             assertTrue(arms.size() >= 5 && arms.size() <= 7 && arms.stream().noneMatch(a -> a.startsWith("aa | ")), "4 to 6 switches, no A/A copy in stage 1: " + key);
             cells += arms.size() - 1;
             assertTrue(queue.contains("--seeds 16 --seed-base 4640000 --arms plans/pc-surf-s1-" + key + ".arms"), "16 seeds from 4640000");
@@ -46,7 +46,7 @@ class PcSurfPlanTest {
         }
         assertEquals(21, cells, "robot-switch cells");
         List<String> ctl = rows("plans/pc-surf-ctl.arms");
-        assertEquals(List.of("c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar", "aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar"), ctl, "a robot with no pick still gets master and its copy on 48 seeds");
+        assertEquals(List.of("c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar", "aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar"), ctl, "a robot with no pick still gets master and its copy on 48 seeds");
         assertTrue(queue.contains("room_select.py --count ${W}-s2-$r/arms.tsv --arms plans/pc-surf-ctl.arms --seeds 48 --min-ok 44") && queue.contains("multiarm.py ${W}-s2-$r/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-surf-$r-hold.md"), "a no-pick robot's master and copy read is counted and reported");
         assertTrue(queue.contains("--set panel-surf-pris.txt --seeds 12 --seed-base 4660000 --arms plans/pc-surf-pris.arms"), "Pris at master and copy, 12 seeds");
         assertTrue(queue.contains("# Selection rule, fixed here") && queue.contains("# Bank rule, fixed here for at most 8 tests") && queue.contains("two-sided 99% Student t"), "the header states both rules");

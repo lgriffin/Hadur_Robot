@@ -1,6 +1,6 @@
 # pc-clinch (BENCH-299): c is master, aa its A/A copy, cb MOVE-75's contact break, cbe the contact break with END-1
 # keeping the controller's distance and MOVE-46's ram wait against every duel opponent.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-cb | hadur117.Hadur 3.27.3cb | bisect/hadur117.Hadur_3.27.3cb.jar
-cbe | hadur117.Hadur 3.27.3cbnerwa | bisect/hadur117.Hadur_3.27.3cbnerwa.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+cb | hadur117.Hadur 3.27.4cb | bisect/hadur117.Hadur_3.27.4cb.jar
+cbe | hadur117.Hadur 3.27.4cbnerwa | bisect/hadur117.Hadur_3.27.4cbnerwa.jar

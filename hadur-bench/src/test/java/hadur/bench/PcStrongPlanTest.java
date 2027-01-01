@@ -27,7 +27,7 @@ class PcStrongPlanTest {
         String queue = Files.readString(Path.of("plans/pc-strong.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-strong.arms"));
         for (String a : List.of("c", "aa", "sl")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3st.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4st.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("CONFIG=plans/strong-lines.txt CONFIG_SUFFIX=s COPY_LIST=plans/strong-copies.txt COPY_SUFFIX=t bash ./build-ablation.sh cfglist,copylist > ${W}/build-sl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-sl.log && test -f bisect/hadur117.Hadur_${V}st.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("grep -q \"MOV_BANK\"") && queue.contains("test -f ../hadur-core/src/main/java/hadur117/core/move/PathMover.java"), "prep stops if the mover or the table is not in the committed code");
         assertTrue(queue.contains("--set panel-strong.txt --seeds 24 --seed-base 5300000 --arms plans/pc-strong.arms --out ${W}-scan"), "24 fresh seeds");

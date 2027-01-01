@@ -1,5 +1,5 @@
 {
-  "version": "3.27.3",
+  "version": "3.27.4",
   "comment": "The counter-movements of pc-counter-moves (BENCH-653) as factors, one cell an arm: singles and chosen pairs, not a full factorial. Read with tools/matrix.py read; the cells are built by the card (tools/sweep_cfg.py), not by matrix.py gen.",
   "factors": {
     "S": {

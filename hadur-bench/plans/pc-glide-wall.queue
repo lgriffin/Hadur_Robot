@@ -1,6 +1,6 @@
 # pc-glide-wall (BENCH-678): the wall glide with a choice of wall (mov.glide-wall=80, GLIDE-3: after a shot the body leaves a wall where it is easily hit for a safer one) on 37 of the 58 robots that already play the glide. It decides one line a robot, read on the PC at the live turn time before any is banked.
 # Needs the switch (GLIDE-3) on master. One stage, 24 seeds.
-# Arms (plans/pc-glide-wall.arms): c master 3.27.3, aa its A/A copy, gw = master with the lines of plans/glide-wall-lines.txt, each merged key by key over the robot's shipped glide line (build-ablation.sh cfglist), so the gun, the shot power and the touch shots stay as they are.
+# Arms (plans/pc-glide-wall.arms): c master 3.27.4, aa its A/A copy, gw = master with the lines of plans/glide-wall-lines.txt, each merged key by key over the robot's shipped glide line (build-ablation.sh cfglist), so the gun, the shot power and the touch shots stay as they are.
 # Panel (panel-glide-wall.txt): every robot ahead of both controls in the cloud read below, by 1.0 or more on their mean. The read: 35 rounds, pinned constant 3272413, 512 MB, three at a time, seeds 6473001-12, all 58 glide robots; the run reached its time limit at 1,510 of 2,088 battles, in random order, so a robot has 5 to 12 seeds in each comparison and mostly not the 12 the rule asks for. All 58 pooled: +1.75 (low +0.96) / +1.76 (low +1.07), the copy v master -0.01; damage taken a round 17.7 to 14.3, enemy hit rate 14.0 to 10.2%. Share v master / v the copy with the 95% low ends:
 #   jk.mega.DrussGT 4.0.2: +14.63 (low +4.24) / +10.36 (low -3.03)
 #   frst.Incognito 1.1: +9.09 (low +3.46) / +6.20 (low +3.38)
@@ -53,7 +53,7 @@
 #   .\queue.ps1 run pc-glide-wall --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-glide-wall

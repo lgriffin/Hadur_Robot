@@ -1,5 +1,5 @@
 # pc-charge (BENCH-666): the near drive (mov.ram-near=120, RAM-41) as per-robot lines on 20 robots that charge us, against master and its A/A copy. One stage, 24 fresh seeds.
-# Arms (plans/pc-charge.arms): c master 3.27.3, aa its A/A copy, nd = master with the lines of plans/charge-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds: the seven with the timed charger escape (mov.ram-rule) keep it outside 120 px.
+# Arms (plans/pc-charge.arms): c master 3.27.4, aa its A/A copy, nd = master with the lines of plans/charge-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds: the seven with the timed charger escape (mov.ram-rule) keep it outside 120 px.
 # The line: the path mover (mov.engine=2) with the orbit shape held out to 560 px (mov.shape=1, mov.shape-far=560), the predicted next-shot wave (mov.heat-wave=4), the span gun (gun.span=3), the fitted danger table (mov.bank=1), and the near drive inside 120 px of a confirmed charger. The same line on every robot, as tested on the cloud.
 # Panel (panel-charge.txt): the 23 chargers of the first cloud runs less Kowari 1.6 and MaxRisk 0.6 (below master in both of the first two runs) and Impact 1.3.0, FollowFire 1.11 and nanoPri 1.0 (below master in all three runs of the present build), plus Bulldozer 1.0a and mahrram 1.3, found in a later cloud read of 14 other robots that hurt us close in (4 seeds each: +5.3 and +6.3 v the controls, their hits down 9 to 13 points v the same line without the drive).
 # Cloud (ledger C5): the first 23 on 4 fresh seeds +1.37 (+0.44..+2.30) v the mean of master and copy, 14 of 23 up. Six faults of the drive were then fixed and 21 robots played again on 4 fresh seeds: fixed code +1.20 (+0.04..+2.35) v master, 14 of 21 up, and level with the code tested first (-0.03, -0.58..+0.52); 45 skipped turns a battle v 7. The robots were chosen on cloud runs, so expect less here.
@@ -21,7 +21,7 @@
 #   .\queue.ps1 run pc-charge --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-charge

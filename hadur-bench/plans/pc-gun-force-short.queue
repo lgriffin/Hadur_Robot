@@ -1,5 +1,5 @@
 # pc-gun-force-short (BENCH-652): one forced duel gun (GUN-59 `gun.force`, off by default) on each robot of panel-gun-force-short.txt, v master and its A/A copy. It replaces the 333-robot card (PR 3219, not run): the cloud forced runs on about 30 robots found a gain on only a few, so the card plays only the robots another run named. A robot is added by a row of the panel file, nothing else changes.
-# Arms (plans/pc-gun-force-short.arms): c master 3.27.3, aa its A/A copy, g `gun.force=N` on each robot, N from the robot's row (tools/gun_cfg.py; the line merges key by key over the robot's shipped line, an unknown key fails prep).
+# Arms (plans/pc-gun-force-short.arms): c master 3.27.4, aa its A/A copy, g `gun.force=N` on each robot, N from the robot's row (tools/gun_cfg.py; the line merges key by key over the robot's shipped line, an unknown key fails prep).
 # Size: one stage, 24 fresh seeds from 4995000, 3 arms: 72 battles a robot (Grande and Royal 0.15M: 144), plus 248 live-match battles. At the 28 and 29 Dec rates (live-match about 1,050 an hour, bench steps 700 to 3,400 an hour) that is about 15 minutes of prep, 14 minutes of live-match and 12 to 20 minutes for the 144-battle scan: allow 45 to 60 minutes for the two robots (a robot added costs about 6 to 10 minutes), cap 3 h by the stall and fail rules.
 # Bank rule: a forced gun holds on a robot when its 95% low end is above zero against master and against the A/A copy, with skips under 80 and the opponent's skipped turns per 1,000 not risen with it (tools/hold_read.py, tools/host_level.py, tools/verdict.py). Robots are not pooled: each is read alone. A robot that held on the cloud and fails here is the usual result of a cloud-only gain (ledger C6).
 # Why it could win (PC card rule of 2026-11-03; ledger C6): forcing the hybrid read +1.2 points of our hit rate on Grande (the picker never lets the hybrid in there); the trace of the picker's ratings named the other robots. Odds: low per robot, nothing credited.
@@ -14,7 +14,7 @@
 #   .\queue.ps1 run pc-gun-force-short --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-gun-force-short

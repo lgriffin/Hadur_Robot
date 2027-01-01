@@ -1,6 +1,6 @@
 # pc-locks51 (BENCH-324) round 51: c is master, aa its A/A copy; ty is master with SHIELD-33 tiny-shot waves for the six robots on ty ; kb is master with SHIELD-27 close-start break-off for mnt.AHEB 0.6a (plans/locks51-pick.tsv).
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-ty | hadur117.Hadur 3.27.3ty | bisect/hadur117.Hadur_3.27.3ty.jar
-kb | hadur117.Hadur 3.27.3kb | bisect/hadur117.Hadur_3.27.3kb.jar
-ky | hadur117.Hadur 3.27.3ky | bisect/hadur117.Hadur_3.27.3ky.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ty | hadur117.Hadur 3.27.4ty | bisect/hadur117.Hadur_3.27.4ty.jar
+kb | hadur117.Hadur 3.27.4kb | bisect/hadur117.Hadur_3.27.4kb.jar
+ky | hadur117.Hadur 3.27.4ky | bisect/hadur117.Hadur_3.27.4ky.jar

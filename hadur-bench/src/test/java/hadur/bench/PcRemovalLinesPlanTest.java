@@ -26,7 +26,7 @@ class PcRemovalLinesPlanTest {
         String queue = Files.readString(Path.of("plans/pc-removal-lines.queue"));
         String arms = Files.readString(Path.of("plans/pc-removal-lines.arms"));
         for (String a : List.of("c", "aa", "ln")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3mtrl.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4mtrl.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("--set panel-removal-lines.txt --seeds 24 --seed-base 4950000 --arms plans/pc-removal-lines.arms --out ${W}-scan"), "24 fresh seeds");
         assertTrue(queue.contains("SHIELD_ADD=plans/removal-ln-shield.txt CONFIG=plans/removal-ln-lines.txt CONFIG_SUFFIX=rl bash ./build-ablation.sh slistadd,cfglist") && queue.contains("test -f bisect/hadur117.Hadur_${V}mtrl.jar"), "prep builds and checks the line jar");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("host_level.py ${W}-scan --control c"));

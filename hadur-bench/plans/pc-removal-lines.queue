@@ -1,5 +1,5 @@
 # pc-removal-lines (BENCH-649): existing switches laid on robots that used the removed code, confirmed on the cloud on the removal build. One stage, 24 seeds, rows added until the PR opens.
-# Arms (plans/pc-removal-lines.arms): c master 3.27.3 (the build without the removed code), aa its A/A copy, ln = master with the lines of plans/removal-ln-lines.txt and the robots of plans/removal-ln-shield.txt on the shield list.
+# Arms (plans/pc-removal-lines.arms): c master 3.27.4 (the build without the removed code), aa its A/A copy, ln = master with the lines of plans/removal-ln-lines.txt and the robots of plans/removal-ln-shield.txt on the shield list.
 # Panel (panel-removal-lines.txt): deo.FlowerBot 1.0 (own shield, `shd.cross=1`; cloud 12 seeds at 512 MB: +11.4 v control, +9.0 v copy) and md.Pasta 1.1 (`mov.rev-prior=8`; cloud 12 seeds at 512 MB: +2.5 v control, +3.3 v copy).
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every robot into the results PR.
 # Why it could win, and the odds (the PC card rule of 2026-11-03): both lines were read at the live turn time on the cloud, on 12 fresh seeds against both controls, and held with the low end above zero against each; the PC reads them at its own load. Odds: good for the shield line (+9 or more); modest for the reverse prior (about +2 to +3). Cheap card: 2 robots, 144 battles.
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-removal-lines --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-removal-lines

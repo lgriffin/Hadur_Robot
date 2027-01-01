@@ -1,5 +1,5 @@
 # pc-crossv (BENCH-335): c is master, aa its A/A copy; cx is master with the panel on the shield list and SHIELD-42's crossing shield on for each; cv is master with the same shield list and SHIELD-43's second build of the crossing shield on for each. prep adds ru, the removed rival, whose jar is placed by hand.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-cx | hadur117.Hadur 3.27.3mtcx | bisect/hadur117.Hadur_3.27.3mtcx.jar
-cv | hadur117.Hadur 3.27.3mtcv | bisect/hadur117.Hadur_3.27.3mtcv.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+cx | hadur117.Hadur 3.27.4mtcx | bisect/hadur117.Hadur_3.27.4mtcx.jar
+cv | hadur117.Hadur 3.27.4mtcv | bisect/hadur117.Hadur_3.27.4mtcv.jar

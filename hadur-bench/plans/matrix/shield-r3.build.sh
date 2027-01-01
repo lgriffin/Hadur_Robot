@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -e
 mkdir -p bisect
-cp ../hadur-robot/target/hadur117.Hadur_3.27.3.jar bisect/
+cp ../hadur-robot/target/hadur117.Hadur_3.27.4.jar bisect/
 bash ./build-ablation.sh aa
 CONFIG=plans/matrix/shield-r3-s1.cfg CONFIG_SUFFIX=s1 bash ./build-ablation.sh cfglist
 CONFIG=plans/matrix/shield-r3-s2.cfg CONFIG_SUFFIX=s2 bash ./build-ablation.sh cfglist

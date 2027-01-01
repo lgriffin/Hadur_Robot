@@ -1,5 +1,5 @@
 # pc-late-aim (BENCH-550): SHIELD-61 shd.late-aim=1 on one robot of the shield list (Musashi) at two tight turn times and at the live one, three arms, 24 seeds a leg.
-# Arms (plans/pc-late-aim.arms): c master 3.27.3, aa its A/A copy, la = the lines of plans/lateaim-la-lines.txt (`shd.late-aim=1`, laid over master's own lines).
+# Arms (plans/pc-late-aim.arms): c master 3.27.4, aa its A/A copy, la = the lines of plans/lateaim-la-lines.txt (`shd.late-aim=1`, laid over master's own lines).
 # Panel: panel-late-aim.txt (1 robot), 35 rounds, no truth logs, three legs of 24 seeds each: half the live CPU constant (1,636,206 ns, seeds from 4230000), a quarter (818,103 ns, from 4231000) and the live constant (from 4232000): 3 x 1 x 3 x 24 = 216 battles, plus 248 live-match battles; allow about 1 hour.
 #
 # Why it should win (the PC card rule of 2026-11-03; ledger C9): live scores sit under the bench on shield-listed robots, and the bench reproduces the fall at half the live turn time (Musashi 98 to 89). Logged battles there show why the shield's shots miss: the opponent skips turns, fires late, and its bullet leaves along the aim it worked out before the skipped turns, 0.04 to 0.10 rad off the line the shield covers. A shot N ticks late matched the head-on line from N ticks earlier exactly on 10 of 13 late shots that hit the shield (Musashi: 12 of 15 hits). `shd.late-aim=1` dates a late shot's aim back by its lateness and is inert against a shot on its cadence. It is not one of the levers already tried at a tight clock (replan, lean, buffer reuse, aim cache, skip-fire, the exit lists, leaving the round on off-aim hits, the no-aim turn, the wide yield): those change what the shield does after a miss or how much its turn costs, this corrects the heading it shoots at. Cloud, one battle at a time, Musashi v master / v its A/A copy (90% low end): half the constant +7.9 / +8.6 on 4 seeds, then +8.78 (+5.62) / +7.13 (+4.19) on 12 fresh seeds (98 against 89 and 91); pinned live constant +1.2 / +2.2 on 4 seeds. The other six robots of the load-collapse set were level at half the constant and are not on the card.
@@ -14,7 +14,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-late-aim --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-late-aim

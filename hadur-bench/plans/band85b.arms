@@ -1,4 +1,4 @@
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-cov | hadur117.Hadur 3.27.3bcov | bisect/hadur117.Hadur_3.27.3bcov.jar
-flo | hadur117.Hadur 3.27.3bflo | bisect/hadur117.Hadur_3.27.3bflo.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+cov | hadur117.Hadur 3.27.4bcov | bisect/hadur117.Hadur_3.27.4bcov.jar
+flo | hadur117.Hadur 3.27.4bflo | bisect/hadur117.Hadur_3.27.4bflo.jar

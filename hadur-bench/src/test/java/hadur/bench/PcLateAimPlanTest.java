@@ -34,7 +34,7 @@ class PcLateAimPlanTest {
         for (String g : List.of("half", "quarter", "live")) assertTrue(pr.contains("pc-late-aim-" + g + "-per-robot-la-vc.tsv") && pr.contains("pc-late-aim-" + g + "-per-robot-la-vaa.tsv") && pr.contains("pc-late-aim-" + g + "-multiarm.md"), "results PR lists leg " + g);
         assertTrue(queue.contains("pc-late-aim-levels.txt") && pr.contains("pc-late-aim-levels.txt"), "master's level on each leg goes into the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qla.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4qla.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-late-aim.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(1, robots, "one robot");

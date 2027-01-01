@@ -1,5 +1,5 @@
 # pc-dodge (BENCH-661): our own whole mover (the path mover, mov.engine=2, with the orbit shape, mov.shape=1, held out to FAR px, mov.shape-far, and the predicted next-shot wave, mov.heat-wave=4) on the reference bank, on the 121 robots that clearly lose to the removal of the ported code, played two ways: pd with the robot's own gun, pg with our span gun (gun.span=3). Two arms, each set in one place (LINE, LINEG; the retreat range FAR is a third setting at the top). Needs the mover on master (PR 3289): prep stops if its keys or class are not in the committed code.
-# Arms: c master 3.27.3, aa its A/A copy, pd = master with the line LINE (set below) and pg = master with LINEG laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line, so a robot whose own line was banked by pc-counter-moves keeps it in all four arms and in its control) and the reference bank built in.
+# Arms: c master 3.27.4, aa its A/A copy, pd = master with the line LINE (set below) and pg = master with LINEG laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line, so a robot whose own line was banked by pc-counter-moves keeps it in all four arms and in its control) and the reference bank built in.
 # To change the retreat range change FAR (one place), to change an arm change LINE or LINEG; a rerun then needs a new work directory and new seeds.
 # The reference bank is not in the repository. prep makes it on the PC from the source BeepBoop 2.0 publishes inside its own jar, opponents/kc.mega.BeepBoop_2.0.jar (tools/crowd_bank.py reference), into ${W}/bank.txt, and build-ablation.sh bank swaps it into the build's temporary worktree. Commit nothing from ${W}/. The arm holds numbers that are not ours: a robot that holds is the bar for our own fitted bank, and its line is banked only with the bank's source credited.
 # Panel: panel-dodge.txt, the 129 robots of pc-removal-sweep (BENCH-650) less the seven that keep their own lines since PR 3286 and Roborio (152 to 206 skipped turns a battle on the new mover) (BENCH-653: Nene, Wintermute, Midboss, WaveSerpent, PinkPanther, Wavelet, Seraphim), 121 robots. LINE is laid over any other shipped line of a panel robot key by key. prep stops if the BeepBoop jar's sha256 is not BBSHA (the jar the bank is made from), if a key of LINE is not in the committed code (build-ablation.sh cfglist drops the line), or if the built jar lacks a line of the bank.
@@ -24,7 +24,7 @@
 #   .\queue.ps1 run pc-dodge --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dodge

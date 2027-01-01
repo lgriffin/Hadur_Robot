@@ -1,5 +1,5 @@
 # pc-span-aim (BENCH-657): the span gun (GUN-63, `gun.span=1`), our own second gun over the spans of guess factors that hit, on the 129 robots that clearly lose to the removal of the ported code. Two stages; the second decides.
-# Arms: c master 3.27.3, aa its A/A copy, sp = master with `gun.span=1` laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line).
+# Arms: c master 3.27.4, aa its A/A copy, sp = master with `gun.span=1` laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line).
 # Panel: panel-removal-sweep.txt, the 129 robots of pc-removal-sweep (BENCH-650).
 # Stage 1 (screen): c, aa and sp on the 129 robots, 4 seeds from 5200000 (1,548 battles). It is a filter and credits nothing; its pooled read (sp v c and v aa over the panel) is printed as the field read.
 #   tools/sweep_select.py picks a robot when the gun's mean lead over master reaches the larger of 1.0 share point and 1.5 standard deviations of the copy's lead over master, and it leads on 3 of the 4 seeds (at most 40 picks).
@@ -21,7 +21,7 @@
 #   .\queue.ps1 run pc-span-aim --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-span-aim
