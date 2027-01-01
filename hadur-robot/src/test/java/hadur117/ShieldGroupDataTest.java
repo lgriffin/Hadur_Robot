@@ -48,11 +48,12 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: both groups ship on; a member with no line plays its group's settings, everyone else resolves to its own line")
+    @DisplayName("GROUP-1: every group ships on; a member with no line plays its group's settings, everyone else resolves to its own line")
     void shippedSwitches() {
         ShieldGroupData.Group[] groups = ShieldGroupData.groups();
         assertEquals("dodge-wide", groups[0].name);
         assertEquals("clear-losers", groups[1].name);
+        assertEquals("wall-rule", groups[2].name);
         String[] own = ShieldTableData.configs();
         ShieldList withGroups = ShieldList.parse(Hadur.shieldListLines());
         ShieldList ownOnly = list(new String[0], own);
@@ -133,6 +134,26 @@ class ShieldGroupDataTest {
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
         for (String out : new String[] {"tornyil.bottomup.BottomUp", "dam.MogBot", "cb.mega.RandomBot", "areb.Union", "bts.wiki.RipCurl", "nat.Samekh", "non.mega.NoName", "pez.mini2.Pugilist", "oog.mega.saguaro.Saguaro"}) assertFalse(bare.contains(out), out + " is left out");
         for (String m : ShieldGroupData.groups()[0].members) assertFalse(bare.contains(m.substring(0, m.indexOf(' '))), m + " is in one group only");
+    }
+
+    @Test
+    @DisplayName("GROUP-1: the wall-rule group names 61 distinct robots with no line of their own, in no other group, with the three its card left out left out")
+    void wallRuleMembers() {
+        ShieldGroupData.Group g = ShieldGroupData.groups()[2];
+        assertEquals("wall-rule", g.name);
+        assertEquals(61, g.members.length, "the 64 of pc-wall-group (PR #3534) less NanoSatanMelee, RandomBot and AutoBot");
+        Set<String> bare = new HashSet<>();
+        for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
+        for (String out : new String[] {"arthord.NanoSatanMelee", "cb.mega.RandomBot", "jcs.AutoBot"}) assertFalse(bare.contains(out), out + " is left out");
+        for (int i = 0; i < 2; i++) {
+            for (String m : ShieldGroupData.groups()[i].members) assertFalse(bare.contains(m.substring(0, m.indexOf(' '))), m + " is in one group only");
+        }
+        ShieldList own = list(new String[0], ShieldTableData.configs());
+        ShieldList shipped = ShieldList.parse(Hadur.shieldListLines());
+        for (String m : g.members) {
+            assertTrue(own.configFor(m).isEmpty(), m + " has no line of its own");
+            assertTrue(shipped.configFor(m).on(Knob.MOV_SEARCH, false), m + " plays the wall rule");
+        }
     }
 
     @Test
