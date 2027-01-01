@@ -3,7 +3,6 @@ mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 Krabb.sliNk.Garm 0.9u
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 apv.ScruchiPu 1.0
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 cs.s2.Seraphim 2.4.0
-mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 darkcanuck.Pris 0.92
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,gun.span=3 sheldor.mini.Foilist 1.3.1
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 voidious.Dookious 1.573c
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 zen.Mirage 0.9.5

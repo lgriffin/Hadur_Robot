@@ -14,9 +14,12 @@ cs.Nene 1.1.0 | glide | cs.Nene_1.1.0.jar
 whind.StrengthBee 0.6.4 | glide | whind.StrengthBee_0.6.4.jar
 xander.cat.XanderCat 12.9 | glide | xander.cat.XanderCat_12.9.jar
 dsekercioglu.mega.WhiteFang 2.8.1 | glide | dsekercioglu.mega.WhiteFang_2.8.1.jar
-staticline.whiskey.Whiskey 0.6 | glide | staticline.whiskey.Whiskey_0.6.jar
 DM.mega.Regicide 2.0rrr | glide | DM.mega.Regicide_2.0rrr.jar
-bvh.mini.Wodan 0.50 | glide | bvh.mini.Wodan_0.50.jar
 paulk.PaulV3 1.7 | glide | paulk.PaulV3_1.7.jar
 suh.mega.WaveSurferPG 1.06 | glide | suh.mega.WaveSurferPG_1.06.jar
 frst.Incognito 1.1 | glide | frst.Incognito_1.1.jar
+mn.Combat 3.25.0 | glide | mn.Combat_3.25.0.jar
+voidious.Diamond 1.8.22 | glide | voidious.Diamond_1.8.22.jar
+darkcanuck.Pris 0.92 | glide | darkcanuck.Pris_0.92.jar
+bvh.mini.Wodan 0.50 | glide | bvh.mini.Wodan_0.50.jar
+staticline.whiskey.Whiskey 0.6 | glide | staticline.whiskey.Whiskey_0.6.jar
