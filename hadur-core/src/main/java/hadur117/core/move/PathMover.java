@@ -394,22 +394,26 @@ public final class PathMover {
 
     private List<Wave> glideWaves = List.of();
 
-    /** GLIDE-1: a number that stays the same while the same waves are in the air. */
+    /**
+     * GLIDE-1: takes the waves in the air, and what of each has crossed us, once a tick.
+     *
+     * @return a number that stays the same while the same waves are in the air, 0 with none
+     */
     int glideWaves(RobotState me, MoveController moveCtrl) {
-        int sum = 0;
-        for (Wave w : moveCtrl.wavesInAir(me)) sum += System.identityHashCode(w);
-        return sum;
-    }
-
-    /** GLIDE-1: the waves and the enemy's place that the coming calls of {@link #glidePrice} price against. */
-    void glideStart(RobotState me, MoveController moveCtrl, RobotState enemy) {
         ctrl = moveCtrl;
         now = me;
-        foresee(enemy);
-        factorSpeed = 20.0 - 3.0 * moveCtrl.guessBulletPower();
         glideWaves = moveCtrl.wavesInAir(me);
         glideWaves.sort(java.util.Comparator.comparingDouble(w -> ticksAway(w) - POWER_LEAD * w.bulletPower()));
         noteCrossed(glideWaves);
+        int sum = 0;
+        for (Wave w : glideWaves) sum += System.identityHashCode(w);
+        return sum;
+    }
+
+    /** GLIDE-1: readies the coming calls of {@link #glidePrice}, after this tick's {@link #glideWaves}. */
+    void glideStart(RobotState enemy) {
+        foresee(enemy);
+        factorSpeed = 20.0 - 3.0 * ctrl.guessBulletPower();
         taken = 0;
     }
 

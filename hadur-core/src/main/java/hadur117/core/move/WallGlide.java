@@ -37,15 +37,18 @@ public final class WallGlide {
     /** A slide stays this far from the corners, px from the body's end stop. */
     private static final double CORNER = 6.0;
     private static final double FULL = 8.0;
-    /** The ticks after the touch that the second slide is played for: a full-power shot's cooling time. */
-    private static final int NEXT = 16;
+    /** The ticks after the touch that the second slide is played for, its own touch left out: a full-power shot cools in 16. */
+    private static final int NEXT = 15;
     /** The dearest slides are dropped before the second slide is tried on each. */
     private static final int CARRY = 6;
     /** The ticks the way to the wall is played for. */
     private static final int APPROACH = 40;
     /** A slide is driven on for this many ticks before it is priced against the others again, unless a wave comes or goes. */
     private static final int KEEP = 4;
-    private static final int[] FIRST_CHANGES = {0, 3, 6, 9, 12};
+    /** The paces of the first slide and the ticks it may change them on; the second slide's are fewer, as it is only a look ahead. */
+    private static final double[] FIRST_PACES = {FULL, -FULL, 4, -4, 0};
+    static final int[] FIRST_CHANGES = {0, 4, 8, 12};
+    private static final double[] SECOND_PACES = {FULL, -FULL, 0};
     private static final int[] SECOND_CHANGES = {0, 8};
 
     private final double width;
@@ -83,17 +86,23 @@ public final class WallGlide {
     /** Whether an order given now can put the body on the wall at the touch speed. */
     public boolean canTouch(RobotState me) {
         if (!on || Math.abs(Math.abs(me.velocity) - END_SPEED) > 1e-6) return false;
+        return TOUCH_SPEED * Math.sin(touchLean(me)) > gap(me.location) + 0.02;
+    }
+
+    /** How far the body leans to the wall, the way it goes, once it has taken the touch's turn. */
+    private double touchLean(RobotState me) {
+        double lean = Math.signum(me.velocity) * tiltNow(me);
         double turn = turnRate(me.velocity);
-        double best = Math.sin(Math.min(Math.PI / 2, tiltNow(me) * Math.signum(me.velocity) + turn));
-        return TOUCH_SPEED * best > gap(me.location) + 0.02;
+        return clamp(Math.PI / 4, lean - turn, lean + turn);
     }
 
     /** The touch: straight on at the touch speed, turned to the wall as far as the body turns. */
-    public void touch(BotOrders.Builder orders, RobotState me) {
+    public void touch(BotOrders.Builder orders, RobotState me, PathMover mover, MoveController ctrl) {
+        mover.glideWaves(me, ctrl);
         double way = Math.signum(me.velocity);
         orders.maxVelocity(TOUCH_SPEED);
         orders.ahead(way * 1000);
-        orders.turnRight(turnOrder(me, way * Math.min(Math.PI / 4, way * tiltNow(me) + turnRate(me.velocity))));
+        orders.turnRight(turnOrder(me, way * touchLean(me)));
         held = null;
     }
 
@@ -130,7 +139,7 @@ public final class WallGlide {
         else if (away < 0 && s < HALF + 90) away = 1;
         double full = away * facing(me) * FULL;
         if (mover.glideWaves(me, ctrl) == 0) return safe(me, speed(me.velocity, full));
-        mover.glideStart(me, ctrl, enemy);
+        mover.glideStart(enemy);
         double[] paces = {full, -full, full / 2, -full / 2, 0};
         double least = Double.POSITIVE_INFINITY;
         double best = full;
@@ -143,7 +152,7 @@ public final class WallGlide {
                 t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
             }
             double price = mover.glidePrice(mover.glideUnder(t), null, Double.POSITIVE_INFINITY)
-                * (1 + gap(at.location) / 400);
+                * (1 + gap(at.location) / 150 + (gap(at.location) > LANE ? 0.3 : 0));
             if (price < least) {
                 least = price;
                 best = pace;
@@ -152,10 +161,18 @@ public final class WallGlide {
         return safe(me, speed(me.velocity, best));
     }
 
-    /** The speed, or the brake where at that speed the body could not turn along the wall before it meets it. */
+    /**
+     * The speed, or the brake where at that speed the body could not turn along the wall before it meets it, or
+     * could not stop before the wall at the end of this one.
+     */
     private double safe(RobotState me, double next) {
         double v = Math.abs(next);
         if (v < 1e-9) return next;
+        double way = facing(me) * next;
+        double room = (way > 0 ? length() - HALF - along(me.location) : along(me.location) - HALF) - CORNER / 2;
+        double stop = 0;
+        for (double k = v; k > 0; k -= 2) stop += k;
+        if (stop > room) return speed(me.velocity, 0);
         double gap = gap(me.location);
         double lean = Math.signum(next) * tilt(gap, next, me);
         if (lean <= 0) return next;
@@ -186,11 +203,11 @@ public final class WallGlide {
         }
         List<double[]> firsts = List.of();
         for (int r = ticks; r < ticks + 12 && firsts.isEmpty(); r++) {
-            firsts = slides(me.velocity, r, facing(me), along(me.location), length(), FIRST_CHANGES);
+            firsts = slides(me.velocity, r, facing(me), along(me.location), length(), FIRST_PACES, FIRST_CHANGES);
         }
         held = null;
         if (firsts.isEmpty()) return speed(me.velocity, 0);
-        mover.glideStart(me, ctrl, enemy);
+        mover.glideStart(enemy);
         double s0 = along(me.location);
         List<Track> paths = new ArrayList<>(firsts.size());
         Track[][] under = new Track[firsts.size()][];
@@ -211,11 +228,12 @@ public final class WallGlide {
         Track tail = mover.track();
         for (int n = 0; n < Math.min(CARRY, order.length); n++) {
             int i = order[n];
+            // A slide dearer alone than the best pair is taken to stay so: where the next one ends seldom changes that.
             if (cost[i] >= least) break;
             Track head = paths.get(i);
             int end = head.n - 1;
             double s = along(new Point2D.Double(head.x[end], head.y[end]));
-            for (double[] second : slides(0, NEXT, facing(me), s, length(), SECOND_CHANGES)) {
+            for (double[] second : slides(0, NEXT, facing(me), s, length(), SECOND_PACES, SECOND_CHANGES)) {
                 lay(tail.clear(), me, s, second, head.time[end]);
                 double price = mover.glidePrice(under[i], tail, least);
                 if (price < least) {
@@ -244,12 +262,11 @@ public final class WallGlide {
 
     /**
      * The speeds of the slides of {@code ticks} ticks that end at the end speed, with the touch as one tick more:
-     * one way or the other, at up to three paces or at rest, straight or changed for another once.
+     * one way or the other at the paces given, straight or changed for another once.
      */
-    static List<double[]> slides(double from, int ticks, double facing, double s, double length, int[] changes) {
-        double[] paces = {FULL, -FULL, 4, -4, END_SPEED, -END_SPEED, 0};
-        List<double[]> out = new ArrayList<>(48);
-        java.util.Set<String> seen = new java.util.HashSet<>();
+    static List<double[]> slides(double from, int ticks, double facing, double s, double length, double[] paces, int[] changes) {
+        List<double[]> out = new ArrayList<>(64);
+        java.util.Set<java.nio.DoubleBuffer> seen = new java.util.HashSet<>();
         for (double second : paces) {
             for (int change : changes) {
                 if (change >= ticks) break;
@@ -258,7 +275,7 @@ public final class WallGlide {
                     if (change > 0 && first == second) continue;
                     double[] v = play(from, ticks, first, second, change);
                     if (v == null || !inside(v, facing, s, length)) continue;
-                    if (seen.add(java.util.Arrays.toString(v))) out.add(v);
+                    if (seen.add(java.nio.DoubleBuffer.wrap(v))) out.add(v);
                 }
             }
         }

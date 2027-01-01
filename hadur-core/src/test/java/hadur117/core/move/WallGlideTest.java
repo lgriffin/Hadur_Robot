@@ -53,7 +53,7 @@ class WallGlideTest {
             assertTrue(glide.engage(me, 100, ENEMY));
             boolean fire = cool <= 0 && glide.canTouch(me);
             if (fire) {
-                glide.touch(orders, me);
+                glide.touch(orders, me, mover, moves);
                 shots.add(t);
                 cool = 16;
             } else {
@@ -98,7 +98,7 @@ class WallGlideTest {
     @Tag("GLIDE-1")
     @DisplayName("a slide keeps the engine's speeds, ends at speed 2 and touches at just over it, clear of the corners")
     void slidesKeepTheRules() {
-        List<double[]> slides = WallGlide.slides(0, 16, 1, 30, W, new int[] {0, 3, 6, 9, 12});
+        List<double[]> slides = WallGlide.slides(0, 16, 1, 30, W, new double[] {8, -8, 4, -4, 0}, WallGlide.FIRST_CHANGES);
         assertTrue(slides.size() > 10, "slides both near and far: " + slides.size());
         for (double[] v : slides) {
             assertEquals(17, v.length);

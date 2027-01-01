@@ -108,6 +108,9 @@ public final class DuelController {
     private final WallGlide wallGlide;
     private boolean glideOn;
     private boolean gliding;
+    /** GLIDE-1: whether the glide drove when this tick's gun wave was made, and when the queued aim's was. */
+    private boolean waveGliding;
+    private boolean aimGliding;
     /** GUN-7: the gun's view of the plan movement publishes (MOVE-8); the duel is the only seam. */
     private final ShadowAvoidance shadowAvoidance;
     /** Our gun waves, one per duel scan, broken as the enemy crosses them to teach the gun. */
@@ -629,6 +632,7 @@ public final class DuelController {
         pathMover.reset();
         wallGlide.reset();
         gliding = false;
+        aimGliding = false;
         nearDrive.reset();
         rammer.newRound();
         ramActive = false;
@@ -1007,6 +1011,7 @@ public final class DuelController {
         // POW-28: a rhythm shot is chosen here, before the aim, so the wave and the aim use its bullet speed.
         if (rhythmTiny > 0 && enemiesTotal <= 1 && rhythmCount % (rhythmTiny + 1) != 0) bulletPower = Math.min(bulletPower, 0.1);
         // GLIDE-1: a shot on a touch goes at full power.
+        waveGliding = gliding;
         if (gliding) bulletPower = WallGlide.POWER;
         // GUN-44: every shot at the least power, whatever the rules above chose; GUN-45: at the spend power while
         // our energy is over the floor.
@@ -1225,12 +1230,14 @@ public final class DuelController {
         // MATCH-1, MATCH-2: in a duel the guns already favour us, the route's shadow aim is
         // left out; it was built for the opponents that out-hit us.
         updateMatchup(in.time());
-        // GLIDE-1: while the glide drives, a shot leaves only on a touch.
+        // GLIDE-1: while the glide drives, a shot leaves only on a touch. An aim queued for the other kind of shot
+        // (the glide has just taken hold, or let go) is not fired.
         gliding = glideOn && pathMoverOn && enemiesTotal <= 1 && lastEnemyState != null && lastEnemyEnergy > 0
-            && moveController.crowdBullets() >= 0 && endgame != Endgame.State.RAM && !mirrorActive && !ramEscaping
+            && moveController.crowdBullets() >= 0 && endgame != Endgame.State.RAM && !mirrorActive && !ramEscaping && stopAndGo == null && !baitOn
             && wallGlide.engage(currentState(in), in.energy(), lastEnemyState.location);
         double gunHeat = aimAndFire(in, orders, TickBudget.virtualGuns(level),
-            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire && (!gliding || wallGlide.canTouch(currentState(in))));
+            TickBudget.shadowAim(level) && (!matchWon || spanCoverOn), mayFire && gliding == aimGliding && (!gliding || wallGlide.canTouch(currentState(in))));
+        aimGliding = waveGliding;
         // Break the enemy waves that have passed us, before the policies read their outcomes.
         moveController.checkWaves(in.time(), in.location());
         checkSurfSeed(in.time());
@@ -1318,7 +1325,7 @@ public final class DuelController {
             moveController.lockTick(in.time(), false);
             Point2D.Double centre = orbitCentre();
             if (gliding && lastRealBulletFireTime == in.time() && gunHeat > in.gunHeat()) {
-                wallGlide.touch(orders, currentState(in));
+                wallGlide.touch(orders, currentState(in), pathMover, moveController);
             } else if (gliding) {
                 wallGlide.move(orders, currentState(in), (int) Math.ceil(gunHeat / in.gunCoolingRate() - 1e-9), pathMover,
                     moveController, lastEnemyState);
@@ -3180,7 +3187,7 @@ public final class DuelController {
                 stats.shadowAims++;
                 if (gunController.spanOn()) gunController.setSpanLean(spanLean(wavePower));
             }
-            if (swapPower > 0 && shadow != null) {
+            if (swapPower > 0 && shadow != null && !gliding) {
                 aimAngle = gunController.aimSwap(lastGunWave, myNext, in.time(), shadow, swapPower, swapMin, swapMargin);
                 // GUN-38: the shot goes at the light power its angle was weighed at; the wave takes it on at the shot.
                 if (gunController.swapChosen() > 0) {
@@ -3228,9 +3235,9 @@ public final class DuelController {
                 baitPokeSide = -baitPokeSide;
             }
         }
-        // GLIDE-2: at an enemy that stands on the spot, a shot down the line between us meets the bullet it fires
+        // GLIDE-2: at an enemy that stands still, a shot down the line between us meets the bullet it fires
         // back down the same line; laid to one side inside its body, then the other, ours goes by.
-        if (gliding && Math.abs(lastEnemyState.velocity) <= 1.5 && Math.abs(prevEnemyVelocity) <= 1.5) {
+        if (gliding && Math.abs(lastEnemyState.velocity) <= 1.5) {
             aimAngle += ((stats.shotsFired & 1) == 0 ? 1 : -1) * Math.atan(9.0 / Math.max(36.0, myNext.distance(lastGunWave.targetLocation)));
         }
         aimCarriesJitter = shieldDetector.shielded() && !aimIsMirror && !baitOn;
