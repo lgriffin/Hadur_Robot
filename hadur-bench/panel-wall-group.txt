@@ -39,7 +39,6 @@ kvk.HebusLeTroll 0.41 | wall-group | kvk.HebusLeTroll_0.41.jar
 labg.Cataclysm 2.05 | wall-group | labg.Cataclysm_2.05.jar
 leb.ShootAnArrow 0.1 | wall-group | leb.ShootAnArrow_0.1.jar
 lrem.Spectre 0.4.4 | wall-group | lrem.Spectre_0.4.4.jar
-nat.Samekh 0.4 | wall-group | nat.Samekh_0.4.jar
 ne.Chimera 1.2 | wall-group | ne.Chimera_1.2.jar
 non.mega.NaN 0.1 | wall-group | non.mega.NaN_0.1.jar
 non.mega.NoName 0.0 | wall-group | non.mega.NoName_0.0.jar
