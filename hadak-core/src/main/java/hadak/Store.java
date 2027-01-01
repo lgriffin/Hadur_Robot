@@ -18,7 +18,7 @@ public final class Store {
     /** Slots a block of the scan covers. */
     static final int BLOCK = 256;
     /** Slots a new store has room for. */
-    private static final int FIRST_ROOM = 1024;
+    private static final int FIRST_ROOM = 64;
 
     private final Precision precision;
     private final Norm norm;
@@ -33,6 +33,7 @@ public final class Store {
     private double[] acc;
     private float[] facc;
     long[] seq;
+    /** Made when a sample first brings one that is not zero. */
     private long[] stamp;
     private double[] penalty;
     private final double[][] payload;
@@ -51,6 +52,7 @@ public final class Store {
     int highWater;
     private int live;
     private long faults;
+    /** Keeps the samples in place of the columns, which a store with a directory does not have. */
     private final Directory directory;
 
     public Store(StoreConfig config) {
@@ -64,11 +66,10 @@ public final class Store {
         this.squared = config.norm == Norm.SQUARED;
         this.limit = (config.precision == Precision.FLOAT ? Float.MAX_VALUE : Double.MAX_VALUE) / 4.0;
         this.skipAxis = config.missing == MissingPolicy.SKIP_AXIS;
+        boolean blocks = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE;
         this.room = Math.min(capacity, FIRST_ROOM);
         this.missing = skipAxis ? new boolean[room] : null;
         this.seq = new long[room];
-        this.stamp = new long[room];
-        this.penalty = new double[room];
         this.payload = new double[config.payload][room];
         if (isFloat) {
             fcols = new float[dims][room];
@@ -78,15 +79,14 @@ public final class Store {
             cols = null;
             acc = null;
         } else {
-            cols = new double[dims][room];
-            acc = new double[room];
+            cols = blocks ? null : new double[dims][room];
+            acc = blocks ? null : new double[room];
             fcols = null;
             facc = null;
             fq = null;
             fs = null;
         }
-        this.directory = config.directoryLeaf > 0 && config.precision == Precision.DOUBLE
-                ? new Directory(this, config.directoryLeaf) : null;
+        this.directory = blocks ? new Directory(this, config.directoryLeaf) : null;
     }
 
     public int dims() {
@@ -134,11 +134,11 @@ public final class Store {
     }
 
     public long stamp(int slot) {
-        return stamp[slot];
+        return stamp == null ? 0L : stamp[slot];
     }
 
     public double penalty(int slot) {
-        return penalty[slot];
+        return penalty == null ? 0.0 : penalty[slot];
     }
 
     public double payload(int slot, int index) {
@@ -147,7 +147,8 @@ public final class Store {
 
     /** A coordinate as stored, widened to double. A float store returns the float it rounded to. */
     public double coordinate(int slot, int axis) {
-        return isFloat ? fcols[axis][slot] : cols[axis][slot];
+        return directory != null ? directory.coordinate(slot, axis)
+                : isFloat ? fcols[axis][slot] : cols[axis][slot];
     }
 
     /** Adds a sample with no stamp, penalty or payload. */
@@ -193,7 +194,7 @@ public final class Store {
         for (int a = 0; a < dims; a++) {
             if (isFloat) {
                 fcols[a][slot] = (float) x[a];
-            } else {
+            } else if (directory == null) {
                 cols[a][slot] = x[a];
             }
         }
@@ -206,12 +207,22 @@ public final class Store {
                 missing[slot] = hasMissing;
             }
         }
-        stamp[slot] = stampValue;
-        penalty[slot] = penaltyValue;
+        if (stamp == null && stampValue != 0L) {
+            stamp = new long[room];
+        }
+        if (stamp != null) {
+            stamp[slot] = stampValue;
+        }
+        if (penalty == null && penaltyValue != 0.0) {
+            penalty = new double[room];
+        }
+        if (penalty != null) {
+            penalty[slot] = penaltyValue;
+        }
         seq[slot] = nextSeq++;
         live++;
         if (directory != null) {
-            directory.added(slot);
+            directory.added(slot, x);
         }
         return slot;
     }
@@ -220,8 +231,12 @@ public final class Store {
     private void makeRoom() {
         room = (int) Math.min(capacity, 2L * room);
         seq = Arrays.copyOf(seq, room);
-        stamp = Arrays.copyOf(stamp, room);
-        penalty = Arrays.copyOf(penalty, room);
+        if (stamp != null) {
+            stamp = Arrays.copyOf(stamp, room);
+        }
+        if (penalty != null) {
+            penalty = Arrays.copyOf(penalty, room);
+        }
         if (skipAxis) {
             missing = Arrays.copyOf(missing, room);
         }
@@ -231,14 +246,14 @@ public final class Store {
         for (int a = 0; a < dims; a++) {
             if (isFloat) {
                 fcols[a] = Arrays.copyOf(fcols[a], room);
-            } else {
+            } else if (directory == null) {
                 cols[a] = Arrays.copyOf(cols[a], room);
             }
         }
         // The running sums hold nothing between searches.
         if (isFloat) {
             facc = new float[room];
-        } else {
+        } else if (directory == null) {
             acc = new double[room];
         }
         if (directory != null) {
