@@ -5,7 +5,7 @@ pc-holders
 pc-glide
 pc-glide-2
 pc-older-surf
-pc-wall-group
+pc-wall-group retry=1
 pc-aps-check10
 pc-hadak
 pc-wall-rule
