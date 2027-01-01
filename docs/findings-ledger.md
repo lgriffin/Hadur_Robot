@@ -1526,6 +1526,16 @@ no other robot to lock (median gain -64; only Ender +1.3, Fire +1.1): the lane i
   Fuatisha -13.4, RaikoMX -10.0); the per-robot spread is sd 2.3. Projection: live 3.26 final 94.17 +- 0.13 plus the gain gives
   about 94.25 (gain interval alone +-0.13; the 3.26 release projected about 0.3 above its live read, so read this as an upper
   bound), 0.57 behind BeepBoop's 94.82. Credit: the gain is under the bar, so no APS is credited from this read beyond the per-line locks already banked.
+- APS check 9 (pc-aps-check9, BENCH-667, PR #3504, 31 Dec to 1 Jan, PC; C7, C8): master 92fe230bfaa v the live 3.27.3 release asset and its
+  A/A copy, 1,219 robots x 2 seeds from 3930000 (7,314 battles, 0 failed). Master v release **-0.335 +- 0.154 APS**, v the copy
+  -0.355 +- 0.156; A/A +0.02 +- 0.10, inside its +-0.24 band. Check 8 read -0.86 for master without the per-robot lines added since, so
+  about +0.52 is back. Counted from the cards before the run: +0.505 on 296 robots; arrived on the same robots: +0.533 (+0.460..+0.606),
+  so the cards' sum holds and no group of lines fell short. By group, v release in points a robot: on a line now -0.94 +- 0.38 (338), line
+  lost and none since -3.34 +- 1.77 (40), all others +0.05 +- 0.13 (841). Robots under 50: master 4 (DrussGT 4.0.2 22.9, PokerFace 1.9.1
+  24.9, NeuroVortex 2.5 42.1, DumDum 2.0 48.2), release 2. Skipped turns 42 to 44 a battle, level across the arms. No APS is credited over
+  the release: master is still behind it.
+  Own-tables step: master with every borrowed table swapped for ours (`mov.bank=0`, `gun.span=3`) on the 282 robots that use one, 2 seeds
+  from 3932000 (1,128 battles): the borrowed data is worth **+0.236 +- 0.054 APS**, +1.02 points a robot on those 282.
 - APS recheck (pc-aps-recheck, BENCH-436, PR 1726, 15 Dec, PC): master v live 3.26 and its A/A copy on BeepBoop 2.0, DrussGT 3.1.20 and ScalarR (24 seeds each, 216 battles). Wins are battles with our score above theirs, master arm: 24/24 v BeepBoop (share 72.1 v 40.9 for 3.26), 20/24 v DrussGT (54.4 v 42.6) and 16/24 v ScalarR (52.6 v 43.4); the 3.26 arm won 3, 3 and 2 of its 24 battles against the same three. Gain v 3.26 (low end): BeepBoop +31.1 (+29.0), DrussGT +11.8 (+8.5), ScalarR +9.2 (+6.5), and v its A/A copy +29.1 / +9.1 / +13.5, all lows above 0. The check4 2-seed reads of these three were low-noise: master is now ahead of all three head to head.
 - Stop-go table (POISON-2) class, 12 Dec: PR 1441's dodge ratio showed BB -0.257 v master on the 6 stop-go
   robots with reads, but that is an artefact of the ratio (stop-go makes our spot carry no information,
