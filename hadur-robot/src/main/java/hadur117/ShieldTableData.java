@@ -2411,6 +2411,10 @@ final class ShieldTableData {
             "gun.span=3 sheldor.mini.Foilist 1.3.1", // +3.8
             "gun.span=3 cb.mega.RandomBot 1.0", // +1.1
             "gun.span=3 pc.Wavelet 1.5", // +2.8
+            // pc-holders (BENCH-668, results PR #3510): three robots whose line held on fresh cloud seeds, each as the card played it over the robot's earlier lines, 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy.
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1 jk.melee.Neuromancer 7.12", // +8.42
+            "mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 jk.mega.DrussGT 4.0.2", // +4.07
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3 ara.Shera 0.88", // +2.45
         };
     }
 }
