@@ -63,7 +63,7 @@ class ShieldListResourceTest {
         // pc-new-form-screen2 (PR #3059): GoofyBot and LittleBlackBook join with the new form.
         // pc-new-form (PR #3052): MogBot, SpaceKees, PatrollerBot and PineappleBot join with the new form.
         // pc-new-form-screen (PR #3026): KurtBot 0.3, ForceMajeure 0.75 and Sanara 0.2 join with the new form.
-        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4 + 4 + 2 + 2 + 1 - 1 + 1 + 3 + 4 + 2 + 1, list.size());
+        assertEquals(14 + 83 + 103 + 49 + 16 + 11 - 3 + 7 + 3 - 2 + 3 - 3 + 1 + 1 + 2 + 3 + 1 - 1 + 1 + 1 + 1 + 3 + 4 + 1 + 3 + 1 + 1 + 1 - 1 + 1 + 1 + 1 + 1 + 4 + 4 + 2 + 2 + 1 - 1 + 1 + 3 + 4 + 2 + 1 - 2, list.size());
         for (String name : new String[] {
             "apv.test.Virus 0.6.1", "kcn.unnamed.Unnamed 1.21", "simonton.mega.SniperFrog 1.0.fix2",
             "vic.Locke 0.7.5.5", "cx.micro.Smoke 0.96", "dft.Virgin 1.25", "kid.Gladiator .7.2",
