@@ -6,7 +6,7 @@
 # Why it is worth the PC (ledger C3, C4): the lists of fallen robots so far rest on 1 to 6 battles a robot, and settings built on them go to robots that lost nothing.
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
 # Stop rules (docs/bench/watch.md): 30 failed battles, an arm scoring nothing in 8, skipped turns as on APS check 10, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
-# Seeds: PC seeds from 5500000, on no other PC card and outside the cloud reads, so the two can be pooled.
+# Seeds: PC seeds from 5900000, on no other PC card and outside the cloud reads, so the two can be pooled.
 # Time: live-match check 248 battles and 24 x 3 x 67 = 4,824 on the panel: 5,072. The PC has run panels at 1,000 to 4,500 battles an hour, so 1.5 to 5 hours.
 #
 # Steps for the PC session (needs this card on master):
@@ -30,7 +30,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
   stop: dead 8
   stop: stall 30m
 
-scan | ./bench-top20.sh ${C} ${P} --set panel-losses-jan2.txt --seeds 24 --seed-base 5500000 --arms plans/pc-losses-jan2.arms --out ${W}-scan --label pc-losses-jan2 --shuffle-jobs
+scan | ./bench-top20.sh ${C} ${P} --set panel-losses-jan2.txt --seeds 24 --seed-base 5900000 --arms plans/pc-losses-jan2.arms --out ${W}-scan --label pc-losses-jan2 --shuffle-jobs
   after: livematch
   watch: field=67
   stop: fails 30

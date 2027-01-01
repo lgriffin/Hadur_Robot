@@ -28,7 +28,13 @@ class PcLossesJan2PlanTest {
         for (String a : List.of("c", "aa", "m")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(queue.contains("bash tools/aps10_jars.sh bisect/losses-jan2 &&") && arms.contains("bisect/losses-jan2/hadur117.Hadur_3.27.3m.jar"), "the arms are the jars prep builds");
         assertTrue(Files.readString(Path.of("tools/aps10_jars.sh")).contains("D=bisect/aps10\n[ $# -eq 0 ] || D=$1"), "check 10 keeps its folder");
-        assertTrue(queue.contains("--set panel-losses-jan2.txt --seeds 24 --seed-base 5500000 --arms plans/pc-losses-jan2.arms --out ${W}-scan"), "24 fresh seeds");
+        assertTrue(queue.contains("--set panel-losses-jan2.txt --seeds 24 --seed-base 5900000 --arms plans/pc-losses-jan2.arms --out ${W}-scan"), "24 fresh seeds");
+        try (var plans = Files.list(Path.of("plans"))) {
+            for (Path other : plans.filter(p -> p.toString().endsWith(".queue") && !p.endsWith("pc-losses-jan2.queue")).collect(Collectors.toList())) {
+                var m = java.util.regex.Pattern.compile("--seed-base (\\d+)").matcher(Files.readString(other));
+                while (m.find()) assertTrue(Math.abs(Long.parseLong(m.group(1)) - 5900000L) > 1000, "seeds shared with " + other);
+            }
+        }
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm m --control c --copy aa --losers"), "losses against both");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))"), "22 of 24 battles in each cell");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-losses-jan2.queue", queue), "BENCH-245 timing rule");
