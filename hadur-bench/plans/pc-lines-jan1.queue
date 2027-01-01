@@ -1,0 +1,49 @@
+# pc-lines-jan1 (BENCH-677): one line each for two robots where it held on 12 fresh cloud seeds against master and its A/A copy, read on the PC at the live turn time before either is banked. One stage, 24 seeds.
+# Arms (plans/pc-lines-jan1.arms): c master 3.27.3, aa its A/A copy, ln = master with the lines of plans/lines-jan1-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Panel (panel-lines-jan1.txt) and the cloud lock behind each row, 12 fresh seeds, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 failed battles; share v master / v the copy with the 95% low ends:
+#   hope.mad.HadMatter .varBullSF: mov.stop-go=1, stop-and-go in place of the path mover its master line plays; the pass gun and the rest of that line stay. 94.0 v 78.3 and 80.1: +15.7 (low +12.8) / +13.9 (low +11.4), 12 of 12 seeds each, skips 1.
+#   nz.jdc.micro.HedgehogP 1.2: the path mover with the wall rule and the span gun for the rounds after its shield leaves; it stays on the shield list, as it was tested. 94.0 v 92.6 and 90.9: +1.44 (low +0.06) / +3.16 (low +1.26), 10 and 11 of 12 seeds.
+# Why they could win, and the odds (the PC card rule of 2026-11-03; ledger C3, C4, C7): HadMatter's lead is far over what the cloud and the PC have differed by on other lines, and 4 earlier seeds showed the same (+19.6 / +15.3). Two doubts: stop-and-go depends on reading the enemy's gun heat in time, and the two-tick form of the same drive loses there (-8.5), so the timing matters. Odds: good. HedgehogP is a thin lock with a low end near zero, picked from 57 shield robots: odds under even, and it is here because it costs 72 battles.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line or with the copy (tools/host_level.py; a copy that fails it means the machine was not level for that robot, so its read is not counted and is run again); tools/hold_read.py prints both low ends and HOLD or no for each robot.
+# Order: after pc-hadak and before pc-wall-rule. HadMatter is on pc-wall-rule's panel, which tests one switch of the path mover over each robot's master settings; banked here it no longer plays the path mover, so the PR that banks it takes it off that panel. If pc-wall-rule has started by then, its group verdict stands as read and its credit leaves HadMatter out, since this card's credit covers it. HedgehogP is on no other card.
+# Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS; about +0.012 for HadMatter and +0.002 for HedgehogP if the cloud leads carry over. The switch-on is a separate PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5490000, outside the cloud tests' 6400001-6401012 and 6462001-6463012 and the other PC cards. A rerun needs a new work directory and new seeds.
+# Time: live-match check 248 battles and 144 on the panel: 392 battles, about 25 minutes at the 980 an hour pc-strong ran, plus about 15 minutes of build and fetch: about 40 minutes.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-jan1 --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-jan1
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_STOP_GO" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/StopAndGo.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=plans/lines-jan1-lines.txt CONFIG_SUFFIX=ln bash ./build-ablation.sh cfglist > ${W}/build-ln.log 2>&1 && ! grep -q "would be dropped" ${W}/build-ln.log && test -f bisect/hadur117.Hadur_${V}ln.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-lines-jan1.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24540 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-jan1-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-jan1-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-lines-jan1.txt --seeds 24 --seed-base 5490000 --arms plans/pc-lines-jan1.arms --out ${W}-scan --label pc-lines-jan1 --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-lines-jan1.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-jan1-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-jan1-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-jan1-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-lines-jan1-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-lines-jan1-hold.md ${OUT}/pc-lines-jan1-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms ln --out ${OUT}/pc-lines-jan1-per-robot.md --out-tsv ${OUT}/pc-lines-jan1-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-lines-jan1-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-jan1-results "Two robot lines that held on the cloud (HadMatter, HedgehogP), read on the PC v master and its A/A copy" ${OUT}/pc-lines-jan1-livematch.md ${OUT}/pc-lines-jan1-hold.md ${OUT}/pc-lines-jan1-per-robot.md ${OUT}/pc-lines-jan1-per-robot.tsv ${OUT}/pc-lines-jan1-skips.txt ${OUT}/pc-lines-jan1-host.md ${OUT}/pc-lines-jan1-arms.tsv.gz
+  after: read
