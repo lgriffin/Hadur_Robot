@@ -215,7 +215,10 @@ geometry expressions and field lists.
 **BeepBoop 2.0 (Kevin Clark).** What we use of it is data: the fitted danger settings of `mov.bank=1` (23 lines)
 and the fitted aim numbers of `gun.span=1` (89 lines), 0.3% of our code lines, used with credit and each with a switch
 that turns it off. Counted in robots, as each resolves on master (its own config lines, else the group line it sits in),
-`mov.bank=1` runs against 281 robots and `gun.span=1` against 1 of them, 281 robots in all.
+`mov.bank=1` runs against 281 robots and `gun.span=1` against 1 of them, 281 robots in all. In battles, that data is
+worth 0.24 APS (95% range 0.18 to 0.29): on 2027-01-01 we played master against itself with every borrowed table swapped
+for our own, on all the robots that used one that day (282; 1,128 battles), and counted the difference over the full
+field of 1,219 (APS check 9, PR #3504).
 
 **Diamond.** 0.20% of our code is matching logic in runs of 15 identical tokens or more, 0.23% counted out of our code
 without its plumbing (0.88% raw, before the plumbing is left out; at runs of 30, 0.09% and 0.39%). All are a floor, since
