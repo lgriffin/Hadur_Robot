@@ -237,6 +237,35 @@ class SpanGunTest {
     }
 
     @Test
+    @Tag("GUN-68")
+    @DisplayName("with the own outcome on a real wave is remembered with its own bullet's hit, and a bullet fired beside it does not count; off it is remembered without")
+    void realWaveKeepsItsOwnOutcome() {
+        String bank = "space a falloff -50 near 1 20 per 1 cap 100\nuse a hit 1 0 1";
+        for (boolean own : new boolean[] {false, true}) {
+            SpanGun gun = new SpanGun(SpanBank.parse(bank));
+            gun.setOwnOutcome(own);
+            for (int i = 0; i < 8; i++) {
+                // Five bullets that missed where the target stood at -0.4; three that hit it at 0.6, each two ticks after a miss.
+                boolean hit = i < 3;
+                Wave w = wave(100L + 20 * i, 0.3, true);
+                gun.shot(w, hit ? 1.5 : 2.0);
+                if (hit) gun.bulletHit(1.5); else gun.bulletMissed(2.0);
+                gun.learn(w, hitAt(w, hit ? 0.6 : -0.4));
+                if (hit) {
+                    Wave beside = wave(102L + 20 * i, 0.3, true);
+                    gun.shot(beside, 2.0);
+                    gun.bulletMissed(2.0);
+                    gun.learn(beside, hitAt(beside, -0.4));
+                }
+            }
+            Wave query = wave(500, 0.3, false);
+            gun.aim(query, GunOpeningTest.ME);
+            // The query has no hit: with its own outcome on, the three hits lie far from it and weigh nothing.
+            assertEquals(own ? 1.0 : 8.0 / 11.0, gun.lastDepth(), 1e-6);
+        }
+    }
+
+    @Test
     @Tag("GUN-63")
     @DisplayName("with the switch off the controller's aim is unchanged and no span gun is made; on, a duel aims with it and logs SPAN; a melee ignores it")
     void switchGatesTheGun() {

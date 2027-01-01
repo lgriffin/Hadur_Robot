@@ -306,6 +306,8 @@ public enum Knob {
     GUN_SPAN("gun.span", 0, 3, true),
     /** GUN-63: the most points each of the span gun's memories keeps (unset: the bank's own, 50,000). */
     GUN_SPAN_CAP("gun.span-cap", 500, 50000, true),
+    /** GUN-68: 1 lets a real bullet's own wave keep that bullet's outcome in the span gun's memory (0 unless set: only the waves beside it do). */
+    GUN_SPAN_OWN("gun.span-own", 0, 1, true),
     /** GUN-65: with the span gun on, a shot also weighs the cover its bullet gives our plan; the value is the covering angles each published interval offers (0 unless set: off). */
     GUN_SPAN_COVER("gun.span-cover", 0, 5, true),
     /** GUN-65: 0 sums a span shot's hit and its saving; above 0 the hit chance is divided by the danger left on the plan to this power (0 unless set). */

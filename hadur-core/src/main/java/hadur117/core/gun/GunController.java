@@ -199,6 +199,16 @@ public class GunController {
     private int spanLevel;
     /** GUN-63: the most points each of the span gun's memories keeps, 0 for the bank's own. */
     private int spanCap;
+    private boolean spanOwn;
+
+    /**
+     * GUN-68: whether a real bullet's own wave is remembered with that bullet's outcome ({@link SpanGun#setOwnOutcome}).
+     *
+     * @param on off as shipped; set before the first span gun is made
+     */
+    public void setSpanOwn(boolean on) {
+        this.spanOwn = on;
+    }
 
     /**
      * GUN-63: holds each of the span gun's memories to at most {@code most} points, for long battles where a
@@ -360,7 +370,9 @@ public class GunController {
                     : spanLevel == 3 ? SpanBankText.OWN_LINES : SpanBankText.LINES;
                 spanBank = SpanBank.parse(spanCap > 0 ? SpanBank.capped(text, spanCap) : text);
             }
-            return new SpanGun(spanBank);
+            SpanGun made = new SpanGun(spanBank);
+            made.setOwnOutcome(spanOwn);
+            return made;
         });
     }
 

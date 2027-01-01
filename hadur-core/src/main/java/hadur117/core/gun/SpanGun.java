@@ -41,6 +41,7 @@ public final class SpanGun {
     private int shots;
     private int resolved;
     private int hits;
+    private boolean ownOutcome;
     private SpanSpace lastAimed;
     private SpanShape lastShape;
 
@@ -54,6 +55,16 @@ public final class SpanGun {
         for (String name : bank.names()) spaces.put(name, bank.open(name));
         this.first = spaces.values().iterator().next();
         this.picked = bank.pickName() == null ? null : spaces.get(bank.pickName());
+    }
+
+    /**
+     * GUN-68: whether a real bullet's own wave is remembered with what became of the bullet. Off, only the
+     * waves fired beside it are, and the real one is remembered as if nothing had come of it.
+     *
+     * @param on whether the real wave takes its bullet's outcome
+     */
+    public void setOwnOutcome(boolean on) {
+        this.ownOutcome = on;
     }
 
     /** The gun's name in the logs. */
@@ -146,9 +157,11 @@ public final class SpanGun {
         if (!(high >= low)) return;
         boolean hit = false;
         boolean met = false;
-        if (!w.firingWave) {
+        // A real wave answers for its own bullet alone, a virtual one for every bullet fired beside it.
+        int reach = w.firingWave ? 0 : BESIDE;
+        if (!w.firingWave || ownOutcome) {
             for (long[] bullet : bullets) {
-                if (bullet[0] == w.fireRound && Math.abs(bullet[1] - w.fireTime) <= BESIDE) {
+                if (bullet[0] == w.fireRound && Math.abs(bullet[1] - w.fireTime) <= reach) {
                     hit |= bullet[3] != 0;
                     met |= bullet[4] != 0;
                 }
