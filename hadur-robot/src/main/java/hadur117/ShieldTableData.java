@@ -2488,6 +2488,9 @@ final class ShieldTableData {
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 lxx.Tomcat 3.68", // +1.14
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 voidious.Dookious 1.573c", // +0.61
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 gf.Centaur.Centaur 0.6.7", // +0.33
+            // pc-lines-jan1 (BENCH-677, results PR #3540): one-tick stop-and-go on HadMatter in place of the path mover its earlier line plays, and the path mover with the wall rule on HedgehogP for the rounds after its shield leaves. 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy; each line as the card played it over the robot's earlier settings. Share points, the lower of the two:
+            "mov.stop-go=1 hope.mad.HadMatter .varBullSF", // +15.03
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 nz.jdc.micro.HedgehogP 1.2", // +1.90
         };
     }
 }

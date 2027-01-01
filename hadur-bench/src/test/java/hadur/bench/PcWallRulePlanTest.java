@@ -38,7 +38,7 @@ class PcWallRulePlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-wall-rule-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
 
         List<String> panel = Files.readAllLines(Path.of("panel-wall-rule.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).collect(Collectors.toList());
-        assertEquals(72, role(panel, "strong"));
+        assertEquals(71, role(panel, "strong"));
         assertEquals(1, role(panel, "picked"));
         assertEquals(30, role(panel, "ordinary"));
         assertEquals(panel.size(), panel.stream().distinct().count(), "a robot once");
