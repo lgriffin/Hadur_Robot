@@ -1,4 +1,4 @@
-# pc-wall-rule (BENCH-669): the robots that play the path mover with the orbit shape on master at 92fe230bfaa. strong and picked: the 77 whose last PC read (LiteRumble where there is none) is under 90 share, without the 24 that pc-glide (BENCH-673) gave the wall glide, whose lines have the rule; picked = the one of them the wall rule was chosen on in replay, read apart. ordinary: 30 drawn (seed 20261231) from the 149 at 90 or more that no replay or live test of the rule has used.
+# pc-wall-rule (BENCH-669): the robots that play the path mover with the orbit shape on master at 92fe230bfaa. strong and picked: the 73 whose last PC read (LiteRumble where there is none) is under 90 share, without the 28 that pc-glide and pc-glide-2 (BENCH-673, BENCH-674) gave the wall glide, whose lines have the rule; picked = the one of them the wall rule was chosen on in replay, read apart. ordinary: 30 drawn (seed 20261231) from the 149 at 90 or more that no replay or live test of the rule has used.
 fnh.mega.DumDum 2.0 | strong | fnh.mega.DumDum_2.0.jar
 jk.melee.Neuromancer 7.12 | picked | jk.melee.Neuromancer_7.12.jar
 gh.GresSuffurd 0.4.13 | strong | gh.GresSuffurd_0.4.13.jar
@@ -14,11 +14,9 @@ rsalesc.mega.Knight 0.6.28 | strong | rsalesc.mega.Knight_0.6.28.jar
 dz.GalbaMini 0.121 | strong | dz.GalbaMini_0.121.jar
 eem.zapper v6.06 | strong | eem.zapper_v6.06.jar
 dft.Immortal 1.40 | strong | dft.Immortal_1.40.jar
-cx.Lacrimas 1.36 | strong | cx.Lacrimas_1.36.jar
 hope.mad.HadMatter .varBullSF | strong | hope.mad.HadMatter_.varBullSF.jar
 gh.micro.GrubbmThree 1.01 | strong | gh.micro.GrubbmThree_1.01.jar
 abc.tron3.Tron 3.11 | strong | abc.tron3.Tron_3.11.jar
-alpha.RainingFire 1.0 | strong | alpha.RainingFire_1.0.jar
 simonton.micro.WeeklongObsession 3.4.1 | strong | simonton.micro.WeeklongObsession_3.4.1.jar
 apv.TheBrainPi 0.5fix | strong | apv.TheBrainPi_0.5fix.jar
 pedersen.Ugluk 1.0 | strong | pedersen.Ugluk_1.0.jar
@@ -50,13 +48,11 @@ DTF.Kludgy 1.2b | strong | DTF.Kludgy_1.2b.jar
 myl.nano.Kakuru 1.20 | strong | myl.nano.Kakuru_1.20.jar
 jab.micro.Sanguijuela 0.8 | strong | jab.micro.Sanguijuela_0.8.jar
 alk.lap.LoudAndProud 2.23 | strong | alk.lap.LoudAndProud_2.23.jar
-gre.svman4.Morfeas 1.4.3 | strong | gre.svman4.Morfeas_1.4.3.jar
 kinsen.nano.Senticous 1.0 | strong | kinsen.nano.Senticous_1.0.jar
 radnor.RamRod 1.0 | strong | radnor.RamRod_1.0.jar
 ary.micro.Weak 1.2 | strong | ary.micro.Weak_1.2.jar
 doka.KillerRabbit 1.0 | strong | doka.KillerRabbit_1.0.jar
 mz.NanoDeath 2.56 | strong | mz.NanoDeath_2.56.jar
-wcsv.Stampede2.Stampede2 1.1.0 | strong | wcsv.Stampede2.Stampede2_1.1.0.jar
 sheldor.mini.FoilistMC 1.0 | strong | sheldor.mini.FoilistMC_1.0.jar
 bts.mega.Gnarly 1.4 | strong | bts.mega.Gnarly_1.4.jar
 sul.Bicephal 1.2 | strong | sul.Bicephal_1.2.jar

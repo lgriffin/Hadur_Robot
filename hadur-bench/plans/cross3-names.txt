@@ -2,7 +2,6 @@ davidalves.Phoenix 1.02
 kc.serpent.Hydra 0.21
 davidalves.Firebird 0.25
 jk.mini.CunobelinDC 1.2
-florent.test.Toad 0.14t
 cjm.chalk.Chalk 2.6.Be
 wcsv.PowerHouse.PowerHouse 1.7e3
 pez.rumble.Ali 0.4.9

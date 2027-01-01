@@ -2,7 +2,6 @@ shd.cross=1 davidalves.Phoenix 1.02
 shd.cross=1 kc.serpent.Hydra 0.21
 shd.cross=1 davidalves.Firebird 0.25
 shd.cross=1 jk.mini.CunobelinDC 1.2
-shd.cross=1 florent.test.Toad 0.14t
 shd.cross=1 cjm.chalk.Chalk 2.6.Be
 shd.cross=1 wcsv.PowerHouse.PowerHouse 1.7e3
 shd.cross=1 pez.rumble.Ali 0.4.9
