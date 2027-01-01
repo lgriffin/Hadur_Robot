@@ -208,6 +208,8 @@ public enum Knob {
     MOV_SEARCH("mov.search", 0, 1, true),
     /** GLIDE-1 at 1, with {@code mov.engine=2}: between shots the body slides along a wall and every slide ends on the wall as the gun cools (off when 0 or not set). */
     MOV_GLIDE("mov.glide", 0, 1, true),
+    /** GLIDE-3: with {@code mov.glide=1}, the ticks a safer wall is counted for when the glide weighs leaving its wall for it (off when 0 or not set). */
+    MOV_GLIDE_WALL("mov.glide-wall", 0, 400, false),
     /** ORBIT-1: with {@code mov.shape=1}, the range in px inside which the orbit leans away from the enemy (the shape's own 650 when not set). */
     MOV_SHAPE_FAR("mov.shape-far", 0, 1000, false),
     MOV_HEAT_WAVE("mov.heat-wave", 0, 4, true),
