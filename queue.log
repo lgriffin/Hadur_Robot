@@ -31,3 +31,9 @@
 01:40:24 start own
 01:40:24 watching own: 5 stop rule(s)
 01:41:17 progress own: 27/1128 (2%) battles, 1823/h, ETA 36 min, 0 failed, skips 19.9/battle (last 100)
+02:11:12 own exit=0 in 1848 s
+02:11:12 start ownread
+02:11:13 ownread exit=0 in 0 s
+02:11:13 start prown
+02:11:17 prown exit=0 in 4 s
+02:11:17 ALLDONE

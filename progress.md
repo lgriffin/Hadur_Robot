@@ -1,15 +1,15 @@
 # Queue pc-aps-check9: progress
 
-Updated 2027-01-01 02:09:34 PC time (02:09 UTC), runner pid 22296.
+Updated 2027-01-01 02:11:17 PC time (02:11 UTC), runner pid 22296.
 
 - `prep` done, exit 0 in 2 min
 - `livematch` done, exit 0 in 8 min
 - `census` done, exit 0 in 7.9 h
 - `read` done, exit 0 in 0 min
 - `pr` done, exit 0 in 0 min
-- `own` running
-- `ownread` pending
-- `prown` pending
+- `own` done, exit 0 in 31 min
+- `ownread` done, exit 0 in 0 min
+- `prown` done, exit 0 in 0 min
 
 ### livematch
 
@@ -62,35 +62,29 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### own
 
-**1127 of 1128 battles** (100%), 0 failed. Running 29 min, 2318 battles/h, about 0 min left (ends ~02:09 PC time). Last battle 0 min ago.
-Skipped turns a battle: 20.1 overall, first 100 18.9, last 100 17.3; engine disables 41.
+**1128 of 1128 battles** (100%), 0 failed. Running 31 min, 2210 battles/h, about 0 min left (ends ~02:11 PC time). Last battle 0 min ago.
+Skipped turns a battle: 20.1 overall, first 100 18.9, last 100 17.2; engine disables 41.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | m | 564 | 0 | 91.09 | - | - | - | 19.8 |
-| o | 563 | 0 | 90.12 | - | - | - | 20.4 |
+| o | 564 | 0 | 90.11 | - | - | - | 20.3 |
 
 APS = mean difference over the robots read x 282 panel robots / 1219 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 1127 |
+| `fails 30` | halt | ok | 0 failed of 1128 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 200 over 400 arms m o` | halt | ok | 20.0 a battle over the last 400 (first 400: 21.2) |
-| `skips 80 over 400 rise 2 arms m o` | halt | ok | 20.0 a battle over the last 400 (first 400: 21.2), trips at 80+ and 2x the first |
+| `skips 200 over 400 arms m o` | halt | ok | 19.9 a battle over the last 400 (first 400: 21.2) |
+| `skips 80 over 400 rise 2 arms m o` | halt | ok | 19.9 a battle over the last 400 (first 400: 21.2), trips at 80+ and 2x the first |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
 ```
-22:09:01 progress census: 4396/7314 (60%) battles, 980/h, ETA 3.0 h, 0 failed, skips 39.4/battle (last 100), aa +0.05, m -0.34
-22:39:21 progress census: 4797/7314 (66%) battles, 796/h, ETA 3.2 h, 0 failed, skips 42.4/battle (last 100), aa +0.01, m -0.32
-23:09:40 progress census: 5233/7314 (72%) battles, 858/h, ETA 2.4 h, 0 failed, skips 36.6/battle (last 100), aa -0.00, m -0.29
-23:39:58 progress census: 5691/7314 (78%) battles, 900/h, ETA 1.8 h, 0 failed, skips 41.5/battle (last 100), aa +0.01, m -0.33
-00:10:20 progress census: 6129/7314 (84%) battles, 850/h, ETA 1.4 h, 0 failed, skips 46.9/battle (last 100), aa +0.04, m -0.33
-00:40:39 progress census: 6547/7314 (90%) battles, 818/h, ETA 56 min, 0 failed, skips 34.6/battle (last 100), aa +0.04, m -0.33
 01:10:58 progress census: 6937/7314 (95%) battles, 754/h, ETA 30 min, 0 failed, skips 38.0/battle (last 100), aa +0.04, m -0.31
 01:40:16 census exit=0 in 28592 s
 01:40:16 start read
@@ -100,4 +94,10 @@ Stopping now would leave 1 battles unrun (about 0 min); every battle already fou
 01:40:24 start own
 01:40:24 watching own: 5 stop rule(s)
 01:41:17 progress own: 27/1128 (2%) battles, 1823/h, ETA 36 min, 0 failed, skips 19.9/battle (last 100)
+02:11:12 own exit=0 in 1848 s
+02:11:12 start ownread
+02:11:13 ownread exit=0 in 0 s
+02:11:13 start prown
+02:11:17 prown exit=0 in 4 s
+02:11:17 ALLDONE
 ```

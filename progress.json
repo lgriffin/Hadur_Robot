@@ -1,6 +1,6 @@
 {
  "plan": "pc-aps-check9",
- "updated": 1798769374.5546315,
+ "updated": 1798769477.3794217,
  "steps": {
   "prep": {
    "status": "done",
@@ -33,14 +33,22 @@
    "end": "2027-01-01T01:40:24"
   },
   "own": {
-   "status": "running",
-   "start": "2027-01-01T01:40:24"
+   "status": "done",
+   "exit": 0,
+   "seconds": 1848,
+   "end": "2027-01-01T02:11:12"
   },
   "ownread": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 0,
+   "end": "2027-01-01T02:11:13"
   },
   "prown": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 4,
+   "end": "2027-01-01T02:11:17"
   }
  },
  "watched": [
@@ -225,8 +233,8 @@
   {
    "step": "own",
    "started": 1798767624.3852146,
-   "updated": 1798769374.5071063,
-   "elapsed": 1750.1218917369843,
+   "updated": 1798769472.4324815,
+   "elapsed": 1848.047266960144,
    "expected": 1128,
    "panel": 282,
    "field": 1219,
@@ -244,31 +252,31 @@
     },
     {
      "arm": "o",
-     "battles": 563,
+     "battles": 564,
      "failed": 0,
-     "level": 90.11572695035461,
-     "skips": 20.355239786856128,
-     "fresh": 563,
-     "scored": 563,
+     "level": 90.10937943262411,
+     "skips": 20.328014184397162,
+     "fresh": 564,
+     "scored": 564,
      "diff": null
     }
    ],
    "aa": null,
    "warnings": [],
-   "battles": 1127,
+   "battles": 1128,
    "resumed": 0,
    "failed": 0,
    "disables": 41,
-   "rate": 2318.2385290736843,
-   "eta": 1.5529031869893382,
-   "fraction": 0.999113475177305,
-   "last_battle_age": 29.528896808624268,
+   "rate": 2210.0,
+   "eta": 0.0,
+   "fraction": 1.0,
+   "last_battle_age": 6.218195915222168,
    "rules": [
     {
      "rule": "fails 30",
      "action": "halt",
      "state": "ok",
-     "detail": "0 failed of 1127"
+     "detail": "0 failed of 1128"
     },
     {
      "rule": "dead 8",
@@ -280,13 +288,13 @@
      "rule": "skips 200 over 400 arms m o",
      "action": "halt",
      "state": "ok",
-     "detail": "20.0 a battle over the last 400 (first 400: 21.2)"
+     "detail": "19.9 a battle over the last 400 (first 400: 21.2)"
     },
     {
      "rule": "skips 80 over 400 rise 2 arms m o",
      "action": "halt",
      "state": "ok",
-     "detail": "20.0 a battle over the last 400 (first 400: 21.2), trips at 80+ and 2x the first"
+     "detail": "19.9 a battle over the last 400 (first 400: 21.2), trips at 80+ and 2x the first"
     },
     {
      "rule": "stall 30m",
@@ -295,8 +303,8 @@
      "detail": "last battle 0 min ago"
     }
    ],
-   "skips_mean": 20.096716947648623,
-   "skips_last100": 17.34
+   "skips_mean": 20.083333333333332,
+   "skips_last100": 17.23
   }
  ]
 }
