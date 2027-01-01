@@ -498,6 +498,44 @@ class ConfigDuelTest {
         assertEquals(-1, duelAfter(List.of("config: mov.engine=1 c.D")).crowdBullets(), "another robot's line");
     }
 
+    /** The orders of a round with our body held at a place, driving east at speed 2 with a cool gun, the enemy standing north of us. */
+    private static List<BotOrders> held(String line, double y) {
+        BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of(line)));
+        List<BotOrders> orders = new ArrayList<>();
+        core.newRound(0);
+        for (long t = 1; t <= 120; t++) {
+            List<BotEvent> events = new ArrayList<>();
+            events.add(new BotEvent.Scan(ENEMY, -Math.PI / 2, 400, 100, 0, 0));
+            orders.add(core.tick(new BotInput(t, 0, 200, y, Math.PI / 2, 2, 100, t <= 20 ? 1.0 : 0, 0.1, 0, 0, 0, 1, events)));
+        }
+        return orders;
+    }
+
+    private static List<BotOrders> shots(List<BotOrders> orders) {
+        return orders.stream().filter(o -> o.firePower() > 0).toList();
+    }
+
+    @Test
+    @Tag("GLIDE-1")
+    @Tag("GLIDE-2")
+    @DisplayName("with the glide on a shot leaves only where the body can touch a wall, at power 3 and either side of a standing enemy's middle")
+    void glideFiresOnTheWallOnly() {
+        String line = "config: mov.engine=2,mov.glide=1 a.B";
+        assertTrue(!shots(held("config: mov.engine=2 a.B", 100)).isEmpty(), "without it shots leave in the open");
+        assertEquals(0, shots(held(line, 100)).size(), "with it none does");
+        assertEquals(0, shots(held(line.replace("glide=1", "glide=0"), 100)).size() - shots(held("config: mov.engine=2 a.B", 100)).size());
+        List<BotOrders> wall = shots(held(line, 18.2));
+        assertTrue(wall.size() > 10, "on the wall they do: " + wall.size());
+        for (BotOrders o : wall) {
+            assertEquals(3.0, o.firePower(), 0.0);
+            assertEquals(2.02, o.maxVelocity(), 1e-9);
+        }
+        double most = wall.stream().mapToDouble(BotOrders::gunTurn).max().orElseThrow();
+        double least = wall.stream().mapToDouble(BotOrders::gunTurn).min().orElseThrow();
+        assertEquals(2 * Math.atan(9.0 / 400), most - least, 0.003, "the aim goes 9 px to each side");
+    }
+
     @Test
     @Tag("VISIT-1")
     @DisplayName("the visit view keeps its crossings from round to round against the robot its line names")

@@ -1,0 +1,5 @@
+# pc-aps-check10 (BENCH-675): c is the v3.27.3 release asset itself (sha256 1a36c08e53d29433..., the robot live on LiteRumble, under its live name),
+# aa is that same jar renamed 3.27.3aa (the A/A copy), m is master as built when the card starts, renamed 3.27.3m. tools/aps10_jars.sh makes all three.
+c | hadur117.Hadur 3.27.3 | bisect/aps10/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/aps10/hadur117.Hadur_3.27.3aa.jar
+m | hadur117.Hadur 3.27.3m | bisect/aps10/hadur117.Hadur_3.27.3m.jar

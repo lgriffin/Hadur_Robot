@@ -1,0 +1,10 @@
+# pc-glide-2 (BENCH-674): robots whose wall-glide line held on 12 fresh cloud seeds; each needs its line in plans/glide-2-lines.txt.
+alpha.RainingFire 1.0 | glide | alpha.RainingFire_1.0.jar
+cx.Lacrimas 1.36 | glide | cx.Lacrimas_1.36.jar
+gre.svman4.Morfeas 1.4.3 | glide | gre.svman4.Morfeas_1.4.3.jar
+wcsv.Stampede2.Stampede2 1.1.0 | glide | wcsv.Stampede2.Stampede2_1.1.0.jar
+catcat20.Rabbit 0.001 | glide | catcat20.Rabbit_0.001.jar
+rsalesc.roborio.Roborio 1.2.4 | glide | rsalesc.roborio.Roborio_1.2.4.jar
+florent.test.Toad 0.14t | glide | florent.test.Toad_0.14t.jar
+deo.FlowerBot 1.0 | glide | deo.FlowerBot_1.0.jar
+jk.mega.DrussGT 4.0.2 | glide | jk.mega.DrussGT_4.0.2.jar

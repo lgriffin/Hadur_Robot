@@ -269,7 +269,6 @@ final class ShieldListData {
             "ers.nano.lig.LigMA 1.9",
             "ers.nano.nekolh.Nekolh 1.4d",
             "exauge.GateKeeper 1.1.121g",
-            "florent.test.Toad 0.14t",
             "intruder.PrairieWolf 2.61",
             "jk.micro.Cotillion 0.8",
             "jk.sheldor.nano.Yatagan 1.2.3",
@@ -423,8 +422,6 @@ final class ShieldListData {
             // pc-new-form-screen2 (BENCH-629, PR #3059): the new shield form on two more robots; 24 PC seeds at the live turn time, 95% low end above zero v master and its A/A copy
             "grybgoofy.GoofyBot 0.10",               // +1.93 (with the new form)
             "mld.jdc.nano.LittleBlackBook 1.0",      // +1.24 (with the new form)
-            // pc-removal-lines (BENCH-649, PR #3175; results PR #3205): our own shield with `shd.cross=1` (configs()) on FlowerBot over the removal build; 24 PC seeds at the live turn time, +11.13 v master and +9.40 v its A/A copy
-            "deo.FlowerBot 1.0",                     // +11.13
         };
     }
 }

@@ -54,8 +54,8 @@ class PcNewFormScreenPlanTest {
         assertEquals(panel.size(), lines.size());
         for (String l : lines) assertTrue(l.startsWith("shd.cross=1 ") && names.contains(l.substring("shd.cross=1 ".length())), "a line for a panel robot: " + l);
         String table = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldListData.java"));
-        // The three the PC read held (PR #3026) joined the list when they were banked; every other panel robot must not be on it.
-        Set<String> banked = Set.of("dev.kurtw.KurtBot 0.3", "demetrix.ForceMajeure 0.75", "hadur117.nano.Sanara 0.2", "grybgoofy.GoofyBot 0.10", "mld.jdc.nano.LittleBlackBook 1.0", "deo.FlowerBot 1.0");
+        // The three the PC read held (PR #3026) joined the list when they were banked, and FlowerBot left it again for the wall glide (PR #3516); every other panel robot must not be on it.
+        Set<String> banked = Set.of("dev.kurtw.KurtBot 0.3", "demetrix.ForceMajeure 0.75", "hadur117.nano.Sanara 0.2", "grybgoofy.GoofyBot 0.10", "mld.jdc.nano.LittleBlackBook 1.0");
         for (String n : names) assertEquals(banked.contains(n), table.contains("\"" + n + "\""), "only the banked panel robots are on the shield list: " + n);
     }
 }

@@ -2,6 +2,9 @@
 # this order, each once. `name retry=N` with a larger N runs a failed card again. A name whose plan
 # is not on master yet is passed over until it arrives.
 pc-holders
+pc-glide
+pc-glide-2
 pc-older-surf
 pc-wall-group
+pc-aps-check10
 pc-wall-rule
