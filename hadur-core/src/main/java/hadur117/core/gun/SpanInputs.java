@@ -2,6 +2,8 @@ package hadur117.core.gun;
 
 import hadur117.core.model.Wave;
 
+import java.util.Arrays;
+
 /**
  * GUN-63: the readings of the target's situation the span gun's spaces are built from, each by name so
  * a bank line can pick it. All are read from the gun {@link Wave} (its source is us, its target the
@@ -9,11 +11,78 @@ import hadur117.core.model.Wave;
  */
 final class SpanInputs {
 
+    /**
+     * The scale of one reading: what is measured is moved up by {@code add}, kept within {@code least} and
+     * {@code most}, and divided by {@code over}; a time is divided by the bullet's flight time as well.
+     */
+    private static final class Scale {
+        final String name;
+        double add;
+        double least = Double.NEGATIVE_INFINITY;
+        double most = Double.POSITIVE_INFINITY;
+        final double over;
+        boolean time;
+
+        Scale(String name, double over) {
+            this.name = name;
+            this.over = over;
+        }
+
+        Scale add(double by) {
+            add = by;
+            return this;
+        }
+
+        Scale least(double l) {
+            least = l;
+            return this;
+        }
+
+        /** A time, in ticks, that stops counting at {@code longest}. */
+        Scale time(double longest) {
+            most = longest;
+            time = true;
+            return this;
+        }
+
+        double of(double measured, double flight) {
+            double kept = Math.min(most, Math.max(least, measured + add));
+            return kept / (time ? over * flight : over);
+        }
+    }
+
+    /** Every reading and its scale, in the order {@link #measure} lists them. The scales belong to the fitted banks. */
+    private static final Scale[] SCALES = {
+        new Scale("power", 3),
+        new Scale("virtuality", 5),
+        new Scale("flight", 100),
+        new Scale("accel", 2).add(2).least(0),
+        new Scale("speed", 8),
+        new Scale("fullSpeed", 1),
+        new Scale("advance", 2).add(1),
+        new Scale("sinceTurn", 1).time(70),
+        new Scale("sinceBrake", 1).time(70),
+        new Scale("moved12", 80),
+        new Scale("moved20", 160),
+        new Scale("mirror", 1).add(Math.PI),
+        new Scale("reachAhead", 1),
+        new Scale("reachBehind", 1),
+        new Scale("stickAhead", 1),
+        new Scale("stickBehind", 1),
+        new Scale("headStickAhead", 1),
+        new Scale("headStickBehind", 1),
+        new Scale("stickAheadZero", 1),
+        new Scale("stickBehindZero", 1),
+        new Scale("shots", 1000),
+        new Scale("hit", 1),
+        new Scale("met", 1),
+    };
+
     /** The names a bank line may use, in the order {@link #read} fills them. */
-    static final String[] NAMES = {
-        "power", "virtuality", "flight", "accel", "speed", "fullSpeed", "advance", "sinceTurn", "sinceBrake",
-        "moved12", "moved20", "mirror", "reachAhead", "reachBehind", "stickAhead", "stickBehind",
-        "headStickAhead", "headStickBehind", "stickAheadZero", "stickBehindZero", "shots", "hit", "met"};
+    static final String[] NAMES = Arrays.stream(SCALES).map(s -> s.name).toArray(String[]::new);
+
+    private static final double FULL_SPEED = 7.9;
+    private static final double UNBENT = 0.001;
 
     private SpanInputs() { }
 
@@ -42,34 +111,27 @@ final class SpanInputs {
      */
     static double[] read(Wave w, boolean query, int shots, boolean hit, boolean met) {
         double flight = Math.max(1.0, w.targetDistance / w.bulletSpeed());
+        double[] out = measure(w, flight, query || w.firingWave ? 0 : ticksFromRealShot(w), shots, !query && hit, !query && met);
+        for (int i = 0; i < out.length; i++) out[i] = SCALES[i].of(out[i], flight);
+        return out;
+    }
+
+    /** What is measured for each reading, before its scale. */
+    private static double[] measure(Wave w, double flight, double fromShot, int shots, boolean hit, boolean met) {
         double speed = Math.abs(w.targetVelocity);
         double[] wall = w.wallFeatures();
-        double[] stick = w.headingSticks();
-        double[] out = new double[NAMES.length];
-        out[0] = w.bulletPower() / 3.0;
-        out[1] = query || w.firingWave ? 0.0 : ticksFromRealShot(w) / 5.0;
-        out[2] = flight / 100.0;
-        out[3] = Math.max(0.0, 2.0 + w.targetSpeedChange) / 2.0;
-        out[4] = speed / 8.0;
-        out[5] = speed > 7.9 ? 1.0 : 0.0;
-        out[6] = (Math.cos(w.targetRelativeHeading) + 1.0) / 2.0;
-        out[7] = Math.min(w.targetTicksThisWay, 70) / flight;
-        out[8] = Math.min(w.targetTicksSinceBrake, 70) / flight;
-        out[9] = w.targetDl12t / 80.0;
-        out[10] = w.targetDl20t / 160.0;
-        out[11] = w.centreAngle() + Math.PI;
-        out[12] = wall[0];
-        out[13] = wall[1];
-        out[14] = wall[2];
-        out[15] = wall[3];
-        out[16] = stick[0];
-        out[17] = stick[1];
-        out[18] = wall[2] < 0.001 ? 1.0 : 0.0;
-        out[19] = wall[3] < 0.001 ? 1.0 : 0.0;
-        out[20] = shots / 1000.0;
-        out[21] = !query && hit ? 1.0 : 0.0;
-        out[22] = !query && met ? 1.0 : 0.0;
-        return out;
+        double[] heading = w.headingSticks();
+        return new double[] {
+            w.bulletPower(), fromShot, flight,
+            w.targetSpeedChange, speed, flag(speed > FULL_SPEED), Math.cos(w.targetRelativeHeading),
+            w.targetTicksThisWay, w.targetTicksSinceBrake, w.targetDl12t, w.targetDl20t,
+            w.centreAngle(), wall[0], wall[1], wall[2], wall[3], heading[0], heading[1],
+            flag(wall[2] < UNBENT), flag(wall[3] < UNBENT),
+            shots, flag(hit), flag(met)};
+    }
+
+    private static double flag(boolean is) {
+        return is ? 1.0 : 0.0;
     }
 
     /**

@@ -14,15 +14,32 @@ package hadur117.core.gun;
  */
 final class SpanSpace {
 
+    /** Added to every reading's shift, so a reading of zero can still be bent by a negative power. */
     private static final double FLOOR = 1e-4;
 
+    /** One coordinate: the reading it comes from and that reading's curve. */
+    private static final class Axis {
+        final int reading;
+        final double gain;
+        final double lift;
+        final double bend;
+
+        Axis(int reading, double gain, double shift, double bend) {
+            this.reading = reading;
+            this.gain = gain;
+            this.lift = FLOOR + shift;
+            this.bend = bend;
+        }
+
+        double of(double[] readings) {
+            return gain * Math.pow(lift + readings[reading], bend);
+        }
+    }
+
     final String name;
-    private final int[] reading;
-    private final double[] gain;
-    private final double[] shift;
-    private final double[] bend;
-    /** {@code net[layer][from][to]}; empty for no net. */
-    private final double[][][] net;
+    private final Axis[] axes;
+    /** Null for a space whose coordinates count the same everywhere. */
+    private final SpanNet net;
     private final double falloff;
     private final int leastNear;
     private final int mostNear;
@@ -53,11 +70,9 @@ final class SpanSpace {
     SpanSpace(String name, int[] reading, double[] gain, double[] shift, double[] bend, double[][][] net,
               double falloff, int leastNear, int mostNear, double pointsPerNear, int capacity) {
         this.name = name;
-        this.reading = reading;
-        this.gain = gain;
-        this.shift = shift;
-        this.bend = bend;
-        this.net = net;
+        this.axes = new Axis[reading.length];
+        for (int i = 0; i < axes.length; i++) axes[i] = new Axis(reading[i], gain[i], shift[i], bend[i]);
+        this.net = net.length == 0 ? null : new SpanNet(net);
         this.falloff = falloff;
         this.leastNear = leastNear;
         this.mostNear = mostNear;
@@ -82,30 +97,9 @@ final class SpanSpace {
      * @return its coordinates
      */
     double[] place(double[] readings) {
-        int n = reading.length;
-        double[] at = new double[n];
-        for (int i = 0; i < n; i++) {
-            at[i] = gain[i] * Math.pow(FLOOR + shift[i] + readings[reading[i]], bend[i]);
-        }
-        if (net.length == 0) return at;
-        double[] signal = at;
-        for (int layer = 0; layer < net.length; layer++) {
-            double[][] m = net[layer];
-            double[] next = new double[m[0].length];
-            for (int a = 0; a < signal.length; a++) {
-                double s = signal[a];
-                if (s == 0) continue;
-                double[] row = m[a];
-                for (int b = 0; b < next.length; b++) next[b] += row[b] * s;
-            }
-            if (layer + 1 < net.length) {
-                for (int b = 0; b < next.length; b++) {
-                    if (next[b] < 0) next[b] = 0;
-                }
-            }
-            signal = next;
-        }
-        for (int i = 0; i < n; i++) at[i] *= signal[i];
+        double[] at = new double[axes.length];
+        for (int i = 0; i < at.length; i++) at[i] = axes[i].of(readings);
+        if (net != null) net.reweigh(at);
         return at;
     }
 
@@ -127,17 +121,23 @@ final class SpanSpace {
      * @return their shape, or null while the memory is empty
      */
     SpanShape recall(double[] readings) {
-        int held = memory.size();
-        if (held == 0) return null;
-        int want = Math.min(mostNear, Math.max(leastNear, (int) (held / pointsPerNear)));
-        int n = memory.nearest(place(readings), Math.min(want, held), slots, gaps);
-        double nearest = Double.POSITIVE_INFINITY;
-        for (int i = 0; i < n; i++) nearest = Math.min(nearest, gaps[i]);
+        int n = memory.nearest(place(readings), asked(), slots, gaps);
+        if (n == 0) return null;
         for (int i = 0; i < n; i++) {
             from[i] = memory.from(slots[i]);
             to[i] = memory.to(slots[i]);
-            weight[i] = Math.exp(falloff * (gaps[i] - nearest));
+            // The memory answers nearest first, so the first point always weighs one.
+            weight[i] = Math.exp(falloff * (gaps[i] - gaps[0]));
         }
         return SpanShape.of(from, to, weight, n);
+    }
+
+    /** How many points a recall asks for: a fixed share of those held, within the space's limits. */
+    private int asked() {
+        int held = memory.size();
+        int share = (int) (held / pointsPerNear);
+        if (share > mostNear) share = mostNear;
+        if (share < leastNear) share = leastNear;
+        return Math.min(share, held);
     }
 }
