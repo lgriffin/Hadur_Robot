@@ -33,7 +33,7 @@ MAX_SKIPS = 60.0       # a battle, any robot
 MAX_EXTRA_SKIPS = 10.0  # a battle over master, mean of the strong robots
 ORDINARY_FLOOR = -0.3  # share points, mean of the ordinary robots
 OUT_AT = -0.5          # share points on 24 fresh seeds
-FIELD = {"strong": 101, "ordinary": 165}  # path-mover robots on master under 90 share, and at 90 or more
+FIELD = {"strong": 77, "ordinary": 165}  # path-mover robots on master under 90 share, and at 90 or more
 
 
 def panel(path):
