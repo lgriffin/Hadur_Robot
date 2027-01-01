@@ -15,6 +15,7 @@ public final class StoreConfig {
     int payload;
     FaultMode faultMode = FaultMode.COUNT;
     MissingPolicy missing = MissingPolicy.REJECT;
+    int directoryLeaf;
 
     /**
      * @param dims     number of axes, at least 1
@@ -52,6 +53,18 @@ public final class StoreConfig {
         return this;
     }
 
+    /**
+     * Asks for a block directory over the live samples, in blocks of fewer than {@code leaf} samples. Answers are
+     * the same with or without one. Double precision only.
+     */
+    public StoreConfig directory(int leaf) {
+        if (leaf < 8) {
+            throw new IllegalArgumentException("directory shape");
+        }
+        this.directoryLeaf = leaf;
+        return this;
+    }
+
     public StoreConfig faultMode(FaultMode m) {
         this.faultMode = m;
         return this;
@@ -65,7 +78,7 @@ public final class StoreConfig {
         return capacity;
     }
 
-    /** Bytes the store will allocate for these settings, to the nearest few. */
+    /** Bytes a full store takes with these settings, to the nearest few, not counting a directory. */
     public long bytes() {
         long unit = precision == Precision.FLOAT ? 4 : 8;
         long perSlot = unit * dims + unit /* accumulator */ + 8 /* sequence */ + 8 /* stamp */ + 8 /* penalty */

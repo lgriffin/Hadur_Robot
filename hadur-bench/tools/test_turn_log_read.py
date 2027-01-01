@@ -40,6 +40,22 @@ class TurnLogReadTest(unittest.TestCase):
         self.assertIn("| sl | 1 |", text)
         self.assertNotIn("| c |", text)
 
+    def test_by_robot_compares_the_arm_with_the_slower_control(self):
+        d = tempfile.mkdtemp()
+        for opp, arm, micros in (("A", "c", 100000), ("A", "aa", 200000), ("A", "hk", 220000), ("B", "c", 100000)):
+            b = os.path.join(d, "battles", opp + arm)
+            os.makedirs(b)
+            with open(os.path.join(b, "arm-row.tsv"), "w") as f:
+                f.write(arm + "\trobot\t" + opp + "\n")
+            with open(os.path.join(b, "hadur.log"), "w") as f:
+                f.write("1,500,TURNS,1,500,1000,%d\n" % micros)
+        out = os.path.join(d, "turns.md")
+        self.assertEqual(0, t.main([d, "--out", out, "--by-robot", "hk", "--controls", "c,aa"]))
+        with open(out) as f:
+            text = f.read()
+        self.assertIn("| A | 100 | 200 | 220 | +10.0% |", text)
+        self.assertIn("Left out for a missing arm: 1.", text)
+
 
 if __name__ == "__main__":
     unittest.main()
