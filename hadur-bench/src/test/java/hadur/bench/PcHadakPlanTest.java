@@ -38,6 +38,8 @@ class PcHadakPlanTest {
         assertTrue(queue.contains("turn_log_read.py ${W}-scan") && queue.contains("pooled_read.py ${W}-scan/arms.tsv --arm hk"), "the reads");
         assertFalse(queue.contains("stop: skips"), "skips are what the card measures");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-hadak.queue", queue), "BENCH-245 timing rule");
+        List<String> list = text("plans/pc-run-list.txt").lines().map(String::trim).toList();
+        assertTrue(list.indexOf("pc-aps-check10") < list.indexOf("pc-hadak"), "after the APS check");
         List<String> panel = text("panel-hadak.txt").lines().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(30, panel.size());
         assertEquals(30, panel.stream().distinct().count(), "no robot twice");
