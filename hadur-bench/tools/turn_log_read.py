@@ -50,16 +50,36 @@ def battle(lines):
     return turns, micros, over, len(skipped), kinds
 
 
+def by_robot(f, robots, arm, controls):
+    """Mean turn by opponent for each arm, and the arm over the slower control, the slowest ratio first."""
+    f.write("\n## Mean turn by robot, us\n\n| robot | %s | %s | %s v the slower |\n|---|%s---:|---:|\n"
+            % (" | ".join(controls), arm, arm, "---:|" * len(controls)))
+    rows = []
+    for name, cells in robots.items():
+        if any(k not in cells for k in controls + [arm]):
+            continue
+        mean = {k: cells[k][1] / cells[k][0] for k in controls + [arm]}
+        rows.append((100.0 * (mean[arm] / max(mean[k] for k in controls) - 1), name, mean))
+    for over, name, mean in sorted(rows, key=lambda r: (-r[0], r[1])):
+        f.write("| %s | %s | %.0f | %+.1f%% |\n" % (name, " | ".join("%.0f" % mean[k] for k in controls), mean[arm], over))
+    if len(rows) < len(robots):
+        f.write("\nLeft out for a missing arm: %d.\n" % (len(robots) - len(rows)))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("work", help="a bench work directory with battles/*/hadur.log")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--by-robot", metavar="ARM", help="add a table of mean turn time by opponent, this arm over the slower control")
+    ap.add_argument("--controls", default="c,aa", help="the arms --by-robot compares with")
     a = ap.parse_args(argv)
     arms = defaultdict(lambda: [0, 0, 0, 0, 0, Counter()])
+    robots = defaultdict(lambda: defaultdict(lambda: [0, 0]))
     for d in sorted(glob.glob(os.path.join(a.work, "battles", "*"))):
         try:
             with open(os.path.join(d, "arm-row.tsv")) as f:
-                arm = f.read().split("\t")[0]
+                row = f.read().rstrip("\n").split("\t")
+                arm = row[0]
             with open(os.path.join(d, "hadur.log"), errors="ignore") as f:
                 turns, micros, over, skips, kinds = battle(f)
         except OSError:
@@ -73,6 +93,10 @@ def main(argv=None):
         s[3] += over
         s[4] += skips
         s[5].update(kinds)
+        if len(row) > 2:
+            cell = robots[row[2]][arm]
+            cell[0] += turns
+            cell[1] += micros
     with open(a.out, "w") as f:
         f.write("# Turn log: what the skipped turns are, per arm\n\n")
         f.write("| arm | battles | mean turn us | turns over 3 ms a battle | skips a battle | first skips | %s | %s | %s |\n|---|---:|---:|---:|---:|---:|---:|---:|---:|\n" % (CORE, OUTSIDE, STALL))
@@ -83,6 +107,8 @@ def main(argv=None):
             f.write("| %s | %d | %.0f | %.1f | %.1f | %d | %s | %s | %s |\n" % (arm, n, micros / turns, over / n, skips / n, first, share(CORE), share(OUTSIDE), share(STALL)))
         if not arms:
             f.write("No battle with a turn log was found.\n")
+        if a.by_robot:
+            by_robot(f, robots, a.by_robot, a.controls.split(","))
     print("turn log: %d arms" % len(arms))
     return 0
 

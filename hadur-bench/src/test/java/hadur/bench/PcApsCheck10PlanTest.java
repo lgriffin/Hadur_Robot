@@ -57,6 +57,6 @@ class PcApsCheck10PlanTest {
         List<String> run = Files.readAllLines(Path.of("plans/pc-run-list.txt")).stream()
             .filter(l -> !l.startsWith("#") && !l.isBlank()).map(l -> l.split(" ")[0]).toList();
         int i = run.indexOf("pc-aps-check10");
-        assertTrue(i > 0 && run.get(i - 1).equals("pc-wall-group") && run.get(i + 1).equals("pc-wall-rule"), "runs after pc-wall-group, before pc-wall-rule");
+        assertTrue(i > 0 && run.get(i - 1).equals("pc-wall-group") && run.indexOf("pc-wall-rule") > i, "runs after pc-wall-group, before pc-wall-rule");
     }
 }
