@@ -1,0 +1,46 @@
+# pc-losses-jan2 (BENCH-679): where did we lose points since 3.27.3? 67 robots, 24 seeds each, current master against the live 3.27.3 release and its A/A copy, so that the next settings work starts from losses that are real.
+# It is a diagnosis card: nothing is banked and no setting is switched from it. It is not an APS check: the panel was picked for having fallen, so its mean says nothing about the field.
+# Arms (plans/pc-losses-jan2.arms): c the live 3.27.3 release asset (checked by sha256), aa the same jar renamed, m master built when the card starts (commit kept in bisect/losses-jan2/m-commit.txt).
+# Panel (panel-losses-jan2.txt): robots 4 or more points down on APS check 10 (2 battles a robot) or on LiteRumble 3.27.4 against 3.27.3 (1 battle a robot), plus eight named ones, the eleven a cloud test is reading, DumDum and DrussGT. Both screens are thin, so many of these falls will be luck; sorting luck from loss is the point of the card.
+# Reading rule, fixed before the run: a robot is a real loss (LOSE) when the 95% high end of master minus the arm is below zero against BOTH c and aa, on the seeds paired (tools/hold_read.py --losers). HOLD in that table means master is clearly ahead. Skips and the opponent's skipped turns per 1,000 are read beside it (tools/host_level.py).
+# Why it is worth the PC (ledger C3, C4): the lists of fallen robots so far rest on 1 to 6 battles a robot, and settings built on them go to robots that lost nothing.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): 30 failed battles, an arm scoring nothing in 8, skipped turns as on APS check 10, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5500000, on no other PC card and outside the cloud reads, so the two can be pooled.
+# Time: live-match check 248 battles and 24 x 3 x 67 = 4,824 on the panel: 5,072. The PC has run panels at 1,000 to 4,500 battles an hour, so 1.5 to 5 hours.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-losses-jan2 --fresh
+#
+
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-losses-jan2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && bash tools/aps10_jars.sh bisect/losses-jan2 && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-losses-jan2.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24560 --arms plans/livematch.arms --out ${W}-livematch --label pc-losses-jan2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-losses-jan2-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-losses-jan2.txt --seeds 24 --seed-base 5500000 --arms plans/pc-losses-jan2.arms --out ${W}-scan --label pc-losses-jan2 --shuffle-jobs
+  after: livematch
+  watch: field=67
+  stop: fails 30
+  stop: dead 8
+  stop: skips 200 over 400 arms c aa m
+  stop: skips 80 over 400 rise 2 arms c aa m
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-losses-jan2.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-losses-jan2-arms.tsv.gz && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm m --control c --copy aa --losers --out ${OUT}/pc-losses-jan2-read.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-losses-jan2-host.md || test $? -eq 2) && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms m --out ${OUT}/pc-losses-jan2-per-robot.md --out-tsv ${OUT}/pc-losses-jan2-per-robot.tsv && printf '\nMaster built from %s. A diagnosis card: nothing is banked from it.\n' "$(cat bisect/losses-jan2/m-commit.txt)" >> ${OUT}/pc-losses-jan2-read.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-losses-jan2-results "Robots that fell since 3.27.3: master against the live release and its A/A copy on 24 seeds" ${OUT}/pc-losses-jan2-livematch.md ${OUT}/pc-losses-jan2-read.md ${OUT}/pc-losses-jan2-per-robot.md ${OUT}/pc-losses-jan2-per-robot.tsv ${OUT}/pc-losses-jan2-host.md ${OUT}/pc-losses-jan2-arms.tsv.gz
+  after: read
