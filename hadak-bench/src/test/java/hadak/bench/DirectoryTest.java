@@ -200,4 +200,46 @@ class DirectoryTest {
         assertTrue(ix.rebuilds() > 0, "the blocks never ran out");
         assertTrue(ix.rebuilds() <= 12, "rebuilt " + ix.rebuilds() + " times in six turnovers");
     }
+
+    @Test
+    @Tag("BLOCK-1")
+    @Tag("STORE-1")
+    void aStoreWithADirectoryKeepsEveryValueOfEachSampleAsItGrowsAndCuts() {
+        int cap = 3000;
+        Store ix = new Store(cfg(5, cap, true, false, true).payload(2));
+        Store plain = new Store(cfg(5, cap, false, false, true).payload(2));
+        Random rnd = new Random(21);
+        for (int i = 0; i < 2 * cap; i++) {
+            double[] x = new double[5];
+            for (int j = 0; j < 5; j++) {
+                x[j] = coord(rnd, i % 2 == 0, true);
+            }
+            double[] load = {i, -i};
+            // Stamps and penalties first appear part-way.
+            long stamp = i < 200 ? 0L : i;
+            double penalty = i < 700 ? 0.0 : i * 0.5;
+            assertEquals(plain.add(x, load, stamp, penalty), ix.add(x, load, stamp, penalty));
+            if (i % 6 == 0) {
+                int slot = rnd.nextInt(plain.highWater());
+                assertEquals(plain.remove(slot), ix.remove(slot));
+            }
+            if (i % 500 == 499) {
+                for (int p = 0; p < plain.highWater(); p++) {
+                    assertEquals(plain.isLive(p), ix.isLive(p));
+                    if (!plain.isLive(p)) {
+                        continue;
+                    }
+                    for (int j = 0; j < 5; j++) {
+                        assertEquals(Double.doubleToLongBits(plain.coordinate(p, j)),
+                                Double.doubleToLongBits(ix.coordinate(p, j)));
+                    }
+                    assertEquals(plain.sequence(p), ix.sequence(p));
+                    assertEquals(plain.stamp(p), ix.stamp(p));
+                    assertEquals(plain.penalty(p), ix.penalty(p));
+                    assertEquals(plain.payload(p, 0), ix.payload(p, 0));
+                    assertEquals(plain.payload(p, 1), ix.payload(p, 1));
+                }
+            }
+        }
+    }
 }

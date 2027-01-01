@@ -66,22 +66,50 @@ def by_robot(f, robots, arm, controls):
         f.write("\nLeft out for a missing arm: %d.\n" % (len(robots) - len(rows)))
 
 
+PHASES = ("first 30 turns", "rest of round 1", "later, runs of 1 to 4", "later, runs of 5 or more")
+
+
+def phase(lines):
+    """Skipped turns of one battle in each of PHASES."""
+    at = [(int(m.group(1)), int(m.group(2))) for m in map(SKIP.match, lines) if m]
+    out, i = [0, 0, 0, 0], 0
+    while i < len(at):
+        j = i + 1
+        while j < len(at) and at[j] == (at[i][0], at[i][1] + j - i):
+            j += 1
+        r, t = at[i]
+        out[(0 if t <= 30 else 1) if r == 0 else 2 if j - i < 5 else 3] += j - i
+        i = j
+    return out
+
+
+def by_phase(f, phases):
+    f.write("\n## Skips a battle by when they fell\n\n| arm | %s | median battle |\n|---|%s---:|\n" % (" | ".join(PHASES), "---:|" * len(PHASES)))
+    for arm in sorted(phases):
+        rows = phases[arm]
+        total = sorted(map(sum, rows))
+        f.write("| %s | %s | %d |\n" % (arm, " | ".join("%.1f" % (sum(r[i] for r in rows) / len(rows)) for i in range(4)), total[len(total) // 2]))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("work", help="a bench work directory with battles/*/hadur.log")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--by-phase", action="store_true", help="add a table of skips a battle by when in the battle they fell")
     ap.add_argument("--by-robot", metavar="ARM", help="add a table of mean turn time by opponent, this arm over the slower control")
     ap.add_argument("--controls", default="c,aa", help="the arms --by-robot compares with")
     a = ap.parse_args(argv)
     arms = defaultdict(lambda: [0, 0, 0, 0, 0, Counter()])
     robots = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    phases = defaultdict(list)
     for d in sorted(glob.glob(os.path.join(a.work, "battles", "*"))):
         try:
             with open(os.path.join(d, "arm-row.tsv")) as f:
                 row = f.read().rstrip("\n").split("\t")
                 arm = row[0]
             with open(os.path.join(d, "hadur.log"), errors="ignore") as f:
-                turns, micros, over, skips, kinds = battle(f)
+                lines = f.readlines()
+            turns, micros, over, skips, kinds = battle(lines)
         except OSError:
             continue
         if turns == 0:
@@ -93,6 +121,7 @@ def main(argv=None):
         s[3] += over
         s[4] += skips
         s[5].update(kinds)
+        phases[arm].append(phase(lines))
         if len(row) > 2:
             cell = robots[row[2]][arm]
             cell[0] += turns
@@ -107,6 +136,8 @@ def main(argv=None):
             f.write("| %s | %d | %.0f | %.1f | %.1f | %d | %s | %s | %s |\n" % (arm, n, micros / turns, over / n, skips / n, first, share(CORE), share(OUTSIDE), share(STALL)))
         if not arms:
             f.write("No battle with a turn log was found.\n")
+        if a.by_phase:
+            by_phase(f, phases)
         if a.by_robot:
             by_robot(f, robots, a.by_robot, a.controls.split(","))
     print("turn log: %d arms" % len(arms))

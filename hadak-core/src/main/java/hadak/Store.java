@@ -7,7 +7,8 @@ package hadak;
 import java.util.Arrays;
 
 /**
- * A ring of samples with one array for each axis, and an exact search over it.
+ * A ring of samples and an exact search over it. The samples are held in one array for each axis, or in the
+ * blocks of a {@link Directory} when the config asks for one.
  *
  * <p>A store holds at most its capacity. A full store overwrites its oldest sample. Every sample has
  * a slot and a sequence number, and a (slot, sequence) pair never names two samples. Storage starts
@@ -145,7 +146,7 @@ public final class Store {
         return payload[index][slot];
     }
 
-    /** A coordinate as stored, widened to double. A float store returns the float it rounded to. */
+    /** A live sample's coordinate as stored, widened to double. A float store returns the float it rounded to. */
     public double coordinate(int slot, int axis) {
         return directory != null ? directory.coordinate(slot, axis)
                 : isFloat ? fcols[axis][slot] : cols[axis][slot];
