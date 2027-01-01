@@ -3,3 +3,4 @@ mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1 jk.melee.Neuromancer 7.12
 mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.bank=1 jk.mega.DrussGT 4.0.2
 mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,pow.value=1 nn.PokerFace 1.9.1
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0 ender.EnderRobot 1.1
