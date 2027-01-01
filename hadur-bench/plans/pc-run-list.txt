@@ -3,6 +3,7 @@
 # is not on master yet is passed over until it arrives.
 pc-holders
 pc-glide
+pc-glide-2
 pc-older-surf
 pc-wall-group
 pc-wall-rule

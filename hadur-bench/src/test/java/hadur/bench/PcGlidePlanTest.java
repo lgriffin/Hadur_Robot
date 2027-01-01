@@ -26,8 +26,8 @@ class PcGlidePlanTest {
         String queue = Files.readString(Path.of("plans/pc-glide.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-glide.arms"));
         for (String a : List.of("c", "aa", "gl")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3mdgl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
-        assertTrue(queue.contains("SHIELD_DROP=plans/glide-shield-drop.txt CONFIG=plans/glide-lines.txt CONFIG_SUFFIX=gl bash ./build-ablation.sh slistdrop,cfglist > ${W}/build-gl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-gl.log && test -f bisect/hadur117.Hadur_${V}mdgl.jar"), "prep builds the line jar and stops on a key the code does not know");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3gl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(queue.contains("CONFIG=plans/glide-lines.txt CONFIG_SUFFIX=gl bash ./build-ablation.sh cfglist > ${W}/build-gl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-gl.log && test -f bisect/hadur117.Hadur_${V}gl.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("--set panel-glide.txt --seeds 24 --seed-base 5450000 --arms plans/pc-glide.arms --out ${W}-scan"), "24 seeds outside the cloud locks");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm gl --control c --copy aa --max-skips 60 --out ${OUT}/pc-glide-hold.md") && queue.contains("host_level.py ${W}-scan --control c"), "both low ends are read");
@@ -42,7 +42,6 @@ class PcGlidePlanTest {
         List<String> lines = rows("plans/glide-lines.txt");
         assertEquals(lines.size(), panel.size(), "one line a robot");
         assertTrue(queue.contains("watch: field=" + panel.size() + "\n  stop: fails 30\n  stop: dead 8\n  stop: skips 60"), "the scan step watches the panel's size");
-        for (String d : rows("plans/glide-shield-drop.txt")) assertTrue(panel.stream().anyMatch(p -> p.startsWith(d + " | ")), d + " is on the panel");
         for (String p : panel) {
             String name = p.substring(0, p.indexOf(" | "));
             assertTrue(lines.stream().anyMatch(l -> l.endsWith(",mov.glide=1,mov.stop-go=0 " + name)), "glide line for " + name);

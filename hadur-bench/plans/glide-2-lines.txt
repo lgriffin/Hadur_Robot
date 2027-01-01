@@ -1,0 +1,9 @@
+# pc-glide-2 (BENCH-674): one line a robot, merged key by key over the robot's shipped line (build-ablation.sh cfglist).
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 alpha.RainingFire 1.0
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 cx.Lacrimas 1.36
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 gre.svman4.Morfeas 1.4.3
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 wcsv.Stampede2.Stampede2 1.1.0
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0 catcat20.Rabbit 0.001
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 rsalesc.roborio.Roborio 1.2.4
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 florent.test.Toad 0.14t
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 deo.FlowerBot 1.0
