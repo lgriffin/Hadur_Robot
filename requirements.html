@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1030 of 1030 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1031 of 1031 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3562,6 +3562,11 @@ traceability check reads. 1030 of 1030 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-675</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcApsCheck10PlanTest`</span></div>
 <p>The bench shall carry the <code>pc-aps-check10</code> card ([<code>hadur-bench/plans/pc-aps-check10.queue</code>](../../hadur-bench/plans/pc-aps-check10.queue)): a tenth APS check in check 9&#x27;s shape without its own-tables step, master as built when the card starts (renamed 3.27.3m, its commit printed and kept) against the v3.27.3 release asset checked by its sha256 and its renamed A/A copy, over the LiteRumble field of 1 Jan 2027 (<code>census-live-1jan.txt</code>, 1,219 robots), 2 fresh seeds from 3940000 after the live-match check, check 9&#x27;s stop rules, a read with no bar against check 9&#x27;s -0.335, and a results PR; listed on the PC run list between <code>pc-wall-group</code> and <code>pc-wall-rule</code>.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcApsCheck10PlanTest.java">PcApsCheck10PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-676">
+<div class="req-head"><span class="rid">BENCH-676</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcHadakPlanTest`</span></div>
+<p>The bench shall carry the <code>pc-hadak</code> card ([<code>hadur-bench/plans/pc-hadak.queue</code>](../../hadur-bench/plans/pc-hadak.queue)): Hadak (<code>knn.engine=2</code>) in place of the tree on 30 robots, 12 seeds from 5480000, against master and its A/A copy, all three with the turn log, after the live-match check; a rule fixed in the header on turn time, skipped turns and share; and a results PR. It is listed on the PC run list between <code>pc-aps-check10</code> and <code>pc-wall-rule</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcHadakPlanTest.java">PcHadakPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-BLOCK">BLOCK</h2>
 <article class="req-card" id="BLOCK-1">
