@@ -38,8 +38,8 @@ class PcWallGroupPlanTest {
         assertEquals(1, queue.split("  stop: skips 60 over 16 arms wg\n", -1).length - 1, "a skip stop on the line arm");
         assertTrue(queue.contains("open_results_pr.sh claude/pc-wall-group-results") && queue.contains("Why it could win, and the odds") && queue.contains("set ALERT = lgriffin"));
         List<String> panel = rows("panel-wall-group.txt");
-        assertEquals(65, panel.size(), "the 65 robots");
-        assertEquals(65, new HashSet<>(panel).size(), "no robot twice");
+        assertEquals(64, panel.size(), "the 64 robots");
+        assertEquals(64, new HashSet<>(panel).size(), "no robot twice");
         assertTrue(queue.contains("watch: field=" + panel.size() + "\n  stop: fails 30\n  stop: dead 8\n  stop: skips 60"), "the scan step watches the panel's size");
     }
 }

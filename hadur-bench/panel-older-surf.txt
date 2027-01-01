@@ -8,7 +8,6 @@ ags.rougedc.RougeDC willow | older-surf | ags.rougedc.RougeDC_willow.jar
 oog.mega.saguaro.Saguaro 1.1.4 | older-surf | oog.mega.saguaro.Saguaro_1.1.4.jar
 jk.precise.Wintermute 0.8 | older-surf | jk.precise.Wintermute_0.8.jar
 lxx.Tomcat 3.68 | older-surf | lxx.Tomcat_3.68.jar
-rsalesc.roborio.Roborio 1.2.4 | older-surf | rsalesc.roborio.Roborio_1.2.4.jar
 gf.Centaur.Centaur 0.6.7 | older-surf | gf.Centaur.Centaur_0.6.7.jar
 jkong.JKHydra 1.4 | older-surf | jkong.JKHydra_1.4.jar
 ender.EnderRobot 1.1 | older-surf | ender.EnderRobot_1.1.jar

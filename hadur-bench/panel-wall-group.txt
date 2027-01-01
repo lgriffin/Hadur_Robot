@@ -13,7 +13,6 @@ blir.nano.Bruce R1.0.0 | wall-group | blir.nano.Bruce_R1.0.0.jar
 bts.wiki.RipCurl 0.9b | wall-group | bts.wiki.RipCurl_0.9b.jar
 bumblebee.Bumblebee 1.0 | wall-group | bumblebee.Bumblebee_1.0.jar
 bvh.fry.Freya 0.82 | wall-group | bvh.fry.Freya_0.82.jar
-catcat20.Rabbit 0.001 | wall-group | catcat20.Rabbit_0.001.jar
 cb.mega.RandomBot 1.0 | wall-group | cb.mega.RandomBot_1.0.jar
 cf.OldMan.OldManXP 0.1 | wall-group | cf.OldMan.OldManXP_0.1.jar
 davidalves.net.Duelist 0.1.6src | wall-group | davidalves.net.Duelist_0.1.6src.jar

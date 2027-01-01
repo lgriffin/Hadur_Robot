@@ -1,0 +1,3 @@
+# pc-glide (BENCH-673): robots on master's shield list that leave it in the glide arm (build-ablation.sh slistdrop), because the shield drives first and would keep the glide out.
+florent.test.Toad 0.14t
+deo.FlowerBot 1.0
