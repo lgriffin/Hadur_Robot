@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1022 of 1022 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1023 of 1023 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3557,6 +3557,11 @@ traceability check reads. 1022 of 1022 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-674</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcGlide2PlanTest`</span></div>
 <p>The bench shall carry the <code>pc-glide-2</code> card ([<code>hadur-bench/plans/pc-glide-2.queue</code>](../../hadur-bench/plans/pc-glide-2.queue)): the wall glide (<code>mov.glide=1</code>, <a class="req" href="requirements.html#GLIDE-1">GLIDE-1</a>) on the robots of <code>panel-glide-2.txt</code>, nine more where it held on 12 fresh cloud seeds (two of them off the shield list, <code>plans/glide-2-shield-drop.txt</code>), one line a robot in <code>plans/glide-2-lines.txt</code>, read on the PC on 24 seeds against master and its A/A copy, with the live-match check first and a skip stop on the glide arm. A line is banked when both 95% low ends are above zero, its skips are under 60 a battle and the host check does not reject it.</p>
 <dl><dt>Implemented in</dt><dd><a href="api/hadur117/ShieldTableData.html" title="hadur117.ShieldTableData">ShieldTableData</a></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcGlide2PlanTest.java">PcGlide2PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-675">
+<div class="req-head"><span class="rid">BENCH-675</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcApsCheck10PlanTest`</span></div>
+<p>The bench shall carry the <code>pc-aps-check10</code> card ([<code>hadur-bench/plans/pc-aps-check10.queue</code>](../../hadur-bench/plans/pc-aps-check10.queue)): a tenth APS check in check 9&#x27;s shape without its own-tables step, master as built when the card starts (renamed 3.27.3m, its commit printed and kept) against the v3.27.3 release asset checked by its sha256 and its renamed A/A copy, over the LiteRumble field of 1 Jan 2027 (<code>census-live-1jan.txt</code>, 1,219 robots), 2 fresh seeds from 3940000 after the live-match check, check 9&#x27;s stop rules, a read with no bar against check 9&#x27;s -0.335, and a results PR; listed on the PC run list between <code>pc-wall-group</code> and <code>pc-wall-rule</code>.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcApsCheck10PlanTest.java">PcApsCheck10PlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-CONF">CONF</h2>
 <article class="req-card" id="CONF-1">
