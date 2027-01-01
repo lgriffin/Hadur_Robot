@@ -1,36 +1,59 @@
 # Queue pc-glide: progress
 
-Updated 2027-01-01 03:36:29 PC time (03:36 UTC), runner pid 27472.
+Updated 2027-01-01 03:51:38 PC time (03:51 UTC), runner pid 27472.
 
 - `prep` done, exit 0 in 2 min
-- `livematch` running
-- `scan` pending
+- `livematch` done, exit 0 in 13 min
+- `scan` running
 - `read` pending
 - `pr` pending
 
 ### livematch
 
-**247 of 248 battles** (100%), 0 failed. Running 13 min, 1129 battles/h, about 0 min left (ends ~03:36 PC time). Last battle 1 min ago.
+**248 of 248 battles** (100%), 0 failed. Running 13 min, 1106 battles/h, about 0 min left (ends ~03:36 PC time). Last battle 0 min ago.
 Skipped turns a battle: 8.6 overall, first 100 7.5, last 100 9.8; engine disables 3.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 123 | 0 | 69.73 | - | - | - | 14.0 |
+| c | 124 | 0 | 69.72 | - | - | - | 14.0 |
 | bb | 124 | 0 | 83.53 | +0.35 (31 robots) | ±0.06 | +0.26 .. +0.44 | 3.3 |
 
 APS = mean difference over the robots read x 31 panel robots / 1219 pairings.
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 247 |
+| `fails 30` | halt | ok | 0 failed of 248 |
 | `dead 8` | halt | ok | every arm scoring |
-| `stall 30m` | halt | ok | last battle 1 min ago |
+| `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 1 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 1114 h before this step started: check it is not stale
 
 > warning: arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 1101 h before this step started: check it is not stale
+
+### scan
+
+**552 of 3528 battles** (16%), 0 failed. Running 15 min, 2237 battles/h, about 1.3 h left (ends ~05:11 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.8 overall, first 100 15.3, last 100 14.2; engine disables 0.
+
+| arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| c | 183 | 0 | 77.83 | - | - | - | 14.6 |
+| aa | 185 | 0 | 78.49 | +0.66 (48 robots) | ±1.14 | -1.08 .. +2.41 | 14.6 |
+| gl | 184 | 0 | 89.22 | +11.05 (48 robots) | ±2.54 | +7.17 .. +14.94 | 15.3 |
+
+APS = mean difference over the robots read x 49 panel robots / 49 pairings.
+A/A: aa - c +0.66 pts over 48 robots; 1% band ±0.86 (inside).
+
+| stop rule | on trip | state | now |
+|---|---|---|---|
+| `fails 30` | halt | ok | 0 failed of 552 |
+| `dead 8` | halt | ok | every arm scoring |
+| `skips 60 over 100 arms gl` | halt | ok | 14.9 a battle over the last 100 (first 100: 15.7) |
+| `stall 30m` | halt | ok | last battle 0 min ago |
+
+Stopping now would leave 2976 battles unrun (about 1.3 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
@@ -42,4 +65,7 @@ Stopping now would leave 1 battles unrun (about 0 min); every battle already fou
 03:23:22 start livematch
 03:23:22 watching livematch: 3 stop rule(s)
 03:23:23 progress livematch: 0/248 (0%) battles, 0 failed
+03:36:49 livematch exit=0 in 807 s
+03:36:49 start scan
+03:36:49 watching scan: 4 stop rule(s)
 ```
