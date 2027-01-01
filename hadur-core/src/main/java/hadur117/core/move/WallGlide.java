@@ -267,7 +267,6 @@ public final class WallGlide {
      */
     static List<double[]> slides(double from, int ticks, double facing, double s, double length, double[] paces, int[] changes) {
         List<double[]> out = new ArrayList<>(64);
-        java.util.Set<java.nio.DoubleBuffer> seen = new java.util.HashSet<>();
         for (double second : paces) {
             for (int change : changes) {
                 if (change >= ticks) break;
@@ -276,11 +275,16 @@ public final class WallGlide {
                     if (change > 0 && first == second) continue;
                     double[] v = play(from, ticks, first, second, change);
                     if (v == null || !inside(v, facing, s, length)) continue;
-                    if (seen.add(java.nio.DoubleBuffer.wrap(v))) out.add(v);
+                    if (!holds(out, v)) out.add(v);
                 }
             }
         }
         return out;
+    }
+
+    private static boolean holds(List<double[]> slides, double[] v) {
+        for (double[] o : slides) if (java.util.Arrays.equals(o, v)) return true;
+        return false;
     }
 
     /** One slide's speeds, tick by tick, the touch last; null when it cannot end at the end speed. */
