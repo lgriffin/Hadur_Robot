@@ -1,0 +1,70 @@
+# pc-glide (BENCH-673): the wall glide (mov.glide=1, GLIDE-1: between shots the body slides along a wall and every shot leaves on a wall touch) on the 21 robots where it held on fresh cloud seeds against master and its A/A copy. It decides one line a robot, read on the PC at the live turn time before any is banked.
+# Needs the switch (GLIDE-1) on master. One stage, 24 seeds.
+# Arms (plans/pc-glide.arms): c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out). Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Panel (panel-glide.txt) and the cloud lock behind each row, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 faults; share v master / v the copy with the 95% low ends:
+#   cz.libors.Ogi v1: +32.10 (low +28.85) / +32.28 (low +28.94), skips 4, 12 seeds
+#   kc.serpent.WaveSerpent 2.11: +21.60 (low +18.19) / +18.10 (low +13.66), skips 3, 12 seeds
+#   ebo.Tahoe 1.1.79: +13.21 (low +9.22) / +13.44 (low +10.70), skips 3, 12 seeds
+#   zyx.mega.YersiniaPestis 3.0: +5.80 (low +2.82) / +8.83 (low +5.50), skips 4, 12 seeds
+#   fromHell.BlackBox 0.0.2: +12.35 (low +9.30) / +12.37 (low +10.40), skips 4, 12 seeds
+#   ags.Midboss 1q.fast: +6.79 (low +4.59) / +7.40 (low +5.08), skips 2, 12 seeds
+#   darkcanuck.Gaff 1.50: +6.27 (low +3.98) / +5.61 (low +2.80), skips 2, 12 seeds
+#   pc.Wavelet 1.5: +15.73 (low +11.30) / +13.26 (low +8.78), skips 1, 12 seeds
+#   lancel.Lynx 1.09: +13.21 (low +10.77) / +12.61 (low +9.95), skips 5, 12 seeds
+#   fromHell.CHCl3 1.4.2: +7.72 (low +5.75) / +9.64 (low +6.57), skips 5, 12 seeds
+#   ds.Versatile RB1.0.1: +5.78 (low +4.74) / +5.45 (low +4.24), skips 1, 12 seeds
+#   cs.Nene 1.1.0: +16.44 (low +13.93) / +16.13 (low +12.61), skips 4, 12 seeds
+#   whind.StrengthBee 0.6.4: +11.94 (low +9.23) / +11.12 (low +8.62), skips 4, 12 seeds
+#   xander.cat.XanderCat 12.9: +11.97 (low +5.31) / +10.07 (low +6.85), skips 2, 12 seeds
+#   dsekercioglu.mega.WhiteFang 2.8.1: +10.41 (low +7.63) / +8.85 (low +6.21), skips 1, 12 seeds
+#   staticline.whiskey.Whiskey 0.6: +7.33 (low +6.40) / +7.83 (low +6.23), skips 15, 12 seeds
+#   DM.mega.Regicide 2.0rrr: +6.72 (low +5.19) / +7.43 (low +5.30), skips 2, 12 seeds
+#   bvh.mini.Wodan 0.50: +6.67 (low +5.25) / +6.02 (low +4.68), skips 12, 12 seeds
+#   paulk.PaulV3 1.7: +9.63 (low +8.08) / +10.16 (low +8.66), skips 2, 12 seeds
+#   suh.mega.WaveSurferPG 1.06: +7.71 (low +6.46) / +7.24 (low +5.65), skips 3, 12 seeds
+#   frst.Incognito 1.1: +19.64 (low +12.47) / +18.27 (low +12.24), skips 4, 12 seeds
+# Robots were picked by screens of 1 to 4 other seeds on about 60 robots under 97; most of those lose with the glide, so it is never a group or field line.
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C8): the leads are 5 to 30 share points, far over what the cloud and the PC have differed by on other lines, and our hit rate on these robots is about three times the normal one. The doubt is a robot that keeps what it learns from battle to battle: the cloud battles start it fresh. Odds: good. On the last two cards 13 of 20 (pc-charge) and 14 of 17 (pc-strong) robots held on the PC, and these leads are several times larger.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line or with the copy (tools/host_level.py; a copy that fails it means the machine was not level for that robot, so its read is not counted and is run again); tools/hold_read.py prints both low ends and HOLD or no for every robot.
+# No robot here is on pc-holders, pc-older-surf or pc-wall-group. Some are on pc-wall-rule, which tests one switch for a group over each robot's master settings; a robot banked here comes off that panel in the PR that banks it, since its line then has the switch already. If pc-wall-rule has run by then, its group verdict stands as read, and its credit leaves those robots out, since this card's credit covers them.
+# Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS. The switch-on is a separate PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the glide arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5450000, outside the cloud tests' 6430001-6439102 and the other PC cards. A rerun needs a new work directory and new seeds.
+# Time: live-match check 248 battles and 1,512 on the panel: 1,760 battles; at the 980 an hour pc-strong ran on strong robots that is 108 minutes, plus about 15 minutes of build and fetch.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-glide --fresh
+#
+
+set V = 3.27.3
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-glide
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_GLIDE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && test -f ../hadur-core/src/main/java/hadur117/core/move/WallGlide.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=plans/glide-lines.txt CONFIG_SUFFIX=gl bash ./build-ablation.sh cfglist > ${W}/build-gl.log 2>&1 && ! grep -q "would be dropped" ${W}/build-gl.log && test -f bisect/hadur117.Hadur_${V}gl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-glide.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24520 --arms plans/livematch.arms --out ${W}-livematch --label pc-glide-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-glide-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-glide.txt --seeds 24 --seed-base 5450000 --arms plans/pc-glide.arms --out ${W}-scan --label pc-glide --shuffle-jobs
+  after: livematch
+  watch: field=21
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms gl
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-glide.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-glide-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-glide-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm gl --control c --copy aa --max-skips 60 --out ${OUT}/pc-glide-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-glide-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-glide-hold.md ${OUT}/pc-glide-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms gl --out ${OUT}/pc-glide-per-robot.md --out-tsv ${OUT}/pc-glide-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-glide-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-glide-results "The wall glide on the robots where it held on the cloud, read on the PC v master and its A/A copy" ${OUT}/pc-glide-livematch.md ${OUT}/pc-glide-hold.md ${OUT}/pc-glide-per-robot.md ${OUT}/pc-glide-per-robot.tsv ${OUT}/pc-glide-skips.txt ${OUT}/pc-glide-host.md ${OUT}/pc-glide-arms.tsv.gz
+  after: read
