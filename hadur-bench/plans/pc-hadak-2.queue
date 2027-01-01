@@ -1,4 +1,4 @@
-# pc-hadak-2 (BENCH-679): pc-hadak (BENCH-676) again on new seeds, now that Hadak's stores start tiny and grow in small steps. Is Hadak, our own neighbour search, as fast as the tree on this PC, with the same results? It decides whether knn.engine=2 becomes the default.
+# pc-hadak-2 (BENCH-680): pc-hadak (BENCH-676) again on new seeds, now that Hadak's stores start tiny and grow in small steps. Is Hadak, our own neighbour search, as fast as the tree on this PC, with the same results? It decides whether knn.engine=2 becomes the default.
 # First run (results PR 3539): turn time passed (410 us v 419 and 414) and share passed (+0.04 and -0.05), skipped turns failed (20.7 a battle v 18.4 and 17.9). Found since: making the stores cost 5 to 10 ms on one turn early in the battle, and doubling them 4 to 25 ms on two later ones. Both are gone.
 # Needs that change on master (prep checks for it).
 # Arms (plans/pc-hadak-2.arms): c master, aa its A/A copy, hk master with knn.engine=2 for every opponent (build-ablation hadak). All three log their turn times.

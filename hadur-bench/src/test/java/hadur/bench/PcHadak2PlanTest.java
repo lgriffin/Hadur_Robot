@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-679: pc-hadak again on new seeds after the stores' slow single turns were removed (plans/pc-hadak-2.queue). */
+/** BENCH-680: pc-hadak again on new seeds after the stores' slow single turns were removed (plans/pc-hadak-2.queue). */
 class PcHadak2PlanTest {
 
     private static String text(String file) throws IOException {
@@ -20,7 +20,7 @@ class PcHadak2PlanTest {
     }
 
     @Test
-    @Tag("BENCH-679")
+    @Tag("BENCH-680")
     @DisplayName("pc-hadak-2: the first card's panel, size and rule, unchanged, on fresh seeds")
     void sameRuleNewSeeds() throws IOException {
         String first = text("plans/pc-hadak.queue");
@@ -42,7 +42,7 @@ class PcHadak2PlanTest {
     }
 
     @Test
-    @Tag("BENCH-679")
+    @Tag("BENCH-680")
     @DisplayName("prep looks for the growing stores it needs on master")
     void prepChecksForTheChange() throws IOException {
         assertTrue(text("../hadak-core/src/main/java/hadak/Directory.java").contains("private final double[][] cutting"));
