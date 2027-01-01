@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1035 of 1035 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1036 of 1036 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3583,6 +3583,11 @@ traceability check reads. 1035 of 1035 live requirements have a tagged test. The
 <p>The bench shall carry the <code>pc-losses-jan2</code> card ([<code>hadur-bench/plans/pc-losses-jan2.queue</code>](../../hadur-bench/plans/pc-losses-jan2.queue)): master against the live 3.27.3 release and its A/A copy on 24 seeds of the robots that fell since that release, reporting as a loss a robot whose 95% high end is below zero against both, and banking nothing.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcLossesJan2PlanTest.java">PcLossesJan2PlanTest.java</a></dd></dl>
 </article>
+<article class="req-card" id="BENCH-680">
+<div class="req-head"><span class="rid">BENCH-680</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcHadak2PlanTest`</span></div>
+<p>The bench shall carry the <code>pc-hadak-2</code> card ([<code>hadur-bench/plans/pc-hadak-2.queue</code>](../../hadur-bench/plans/pc-hadak-2.queue)): <code>pc-hadak</code> again with the same panel, size and rule on 12 fresh seeds from 5530000, once Hadak&#x27;s stores grow in small steps, with skipped turns also split by when in the battle they fell; listed on the PC run list.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcHadak2PlanTest.java">PcHadak2PlanTest.java</a></dd></dl>
+</article>
 <h2 id="group-BLOCK">BLOCK</h2>
 <article class="req-card" id="BLOCK-1">
 <div class="req-head"><span class="rid">BLOCK-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K4</span></div>
@@ -4790,7 +4795,7 @@ traceability check reads. 1035 of 1035 live requirements have a tagged test. The
 <article class="req-card" id="STORE-1">
 <div class="req-head"><span class="rid">STORE-1</span><span class="badge">Ubiquitous</span><span class="badge stage">K1</span></div>
 <p>A store shall hold at most its configured capacity and shall take storage only as it fills, never for more than that capacity.</p>
-<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/DirectoryTest.java">DirectoryTest.java</a>, <a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadak-bench/src/test/java/hadak/bench/StoreTest.java">StoreTest.java</a></dd></dl>
 </article>
 <article class="req-card" id="STORE-2">
 <div class="req-head"><span class="rid">STORE-2</span><span class="badge">Event</span><span class="badge stage">K1</span></div>
