@@ -10,3 +10,10 @@ pc.Wavelet 1.5 | glide | pc.Wavelet_1.5.jar
 lancel.Lynx 1.09 | glide | lancel.Lynx_1.09.jar
 fromHell.CHCl3 1.4.2 | glide | fromHell.CHCl3_1.4.2.jar
 ds.Versatile RB1.0.1 | glide | ds.Versatile_RB1.0.1.jar
+cs.Nene 1.1.0 | glide | cs.Nene_1.1.0.jar
+whind.StrengthBee 0.6.4 | glide | whind.StrengthBee_0.6.4.jar
+xander.cat.XanderCat 12.9 | glide | xander.cat.XanderCat_12.9.jar
+dsekercioglu.mega.WhiteFang 2.8.1 | glide | dsekercioglu.mega.WhiteFang_2.8.1.jar
+staticline.whiskey.Whiskey 0.6 | glide | staticline.whiskey.Whiskey_0.6.jar
+DM.mega.Regicide 2.0rrr | glide | DM.mega.Regicide_2.0rrr.jar
+bvh.mini.Wodan 0.50 | glide | bvh.mini.Wodan_0.50.jar

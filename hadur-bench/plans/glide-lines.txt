@@ -10,3 +10,10 @@ mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 lancel.Lynx 1.09
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 fromHell.CHCl3 1.4.2
 mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 ds.Versatile RB1.0.1
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 cs.Nene 1.1.0
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 whind.StrengthBee 0.6.4
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 xander.cat.XanderCat 12.9
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 dsekercioglu.mega.WhiteFang 2.8.1
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 staticline.whiskey.Whiskey 0.6
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 DM.mega.Regicide 2.0rrr
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.glide=1,mov.stop-go=0 bvh.mini.Wodan 0.50
