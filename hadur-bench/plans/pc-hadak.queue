@@ -1,12 +1,13 @@
 # pc-hadak (BENCH-676): is Hadak, our own neighbour search, as fast as the tree on this PC, with the same results? It decides whether knn.engine=2 becomes the default.
 # Needs Hadak's block index on master.
 # Arms (plans/pc-hadak.arms): c master, aa its A/A copy, hk master with knn.engine=2 for every opponent (build-ablation hadak). All three log their turn times.
-# Panel (panel-hadak.txt): 24 robots under 90 share and 6 ordinary ones. 12 seeds from 5480000: 30 x 12 x 3 = 1,080 battles.
+# Panel (panel-hadak.txt): 10 robots with master's heaviest settings (span gun, path mover, wall glide), 14 more under 90 share and 6 ordinary ones. 12 seeds from 5480000: 30 x 12 x 3 = 1,080 battles.
 # Pass rule, fixed here before the run (all three):
-#   1. TIME: hk's mean turn is at most 3% above the slower of c and aa (pc-hadak-turns.md).
+#   1. TIME: hk's mean turn is at most 3% above the slower of c and aa, pooled over the panel (pc-hadak-turns.md). If c and aa differ by more than 3% themselves, the time rule is unread and the card decides nothing. The table by robot is shown to find a slow robot that the pool hides; one over 10% is looked into before any switch-on.
 #   2. SKIPS: hk skips at most 1 turn a battle more than the worse of c and aa.
-#   3. SHARE: hk's pooled lead has its 95% low end above -0.6 against c AND against aa (pc-hadak-pooled.md; its own PASS line asks for a gain and is not this card's rule).
+#   3. SHARE: hk's pooled lead has its 95% low end above -1.0 against c AND against aa (pc-hadak-pooled.md; its own PASS line asks for a gain and is not this card's rule).
 #   Pass = a pull request turns Hadak on for every robot. Fail on 1 or 2 = it stays off and the wide vector loops are looked at first. Fail on 3 alone = the robots behind are read before anything else.
+#   The -1.0 is set for 30 robots on 12 seeds: with nothing changed the interval is about 0.5 either side, and a bar of -0.6 would fail an equal build about a third of the time.
 # No gain in share is expected or claimed: the two engines differ only in which of several equally distant samples is kept.
 # Why it should win, and the odds: in replay on a cloud machine Hadak is 21 us a turn slower on one battle at the processor's default vector width and 5 us faster with narrow vectors. If that gap comes from the server processor's clock, a desktop processor may not show it. Even odds on rule 1.
 # Count rule: the read stops unless each arm and robot has at least 10 of its 12 battles.
@@ -42,7 +43,7 @@ scan | ./bench-top20.sh ${C} ${P} --set panel-hadak.txt --seeds 12 --seed-base 5
   stop: dead 8
   stop: stall 30m
 
-read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 10) exit 1}; exit !(o && p && c == 90)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-hadak-arms.tsv.gz && python3 tools/turn_log_read.py ${W}-scan --out ${OUT}/pc-hadak-turns.md && python3 tools/pooled_read.py ${W}-scan/arms.tsv --arm hk --control c --copy aa --min-pairs 8 --lose 2.0 --out ${OUT}/pc-hadak-pooled.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-hadak-host.md || test $? -eq 2)
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 10) exit 1}; exit !(o && p && c == 90)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-hadak-arms.tsv.gz && python3 tools/turn_log_read.py ${W}-scan --by-robot hk --controls c,aa --out ${OUT}/pc-hadak-turns.md && python3 tools/pooled_read.py ${W}-scan/arms.tsv --arm hk --control c --copy aa --min-pairs 8 --lose 2.0 --out ${OUT}/pc-hadak-pooled.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-hadak-host.md || test $? -eq 2)
   after: scan
 
 pr | bash tools/open_results_pr.sh claude/pc-hadak-results "Hadak in place of the tree: turn time, skipped turns and share v master and its A/A copy" ${OUT}/pc-hadak-livematch.md ${OUT}/pc-hadak-turns.md ${OUT}/pc-hadak-pooled.md ${OUT}/pc-hadak-host.md ${OUT}/pc-hadak-arms.tsv.gz
