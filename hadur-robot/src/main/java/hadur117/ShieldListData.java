@@ -117,7 +117,6 @@ final class ShieldListData {
             "davidalves.net.DuelistMini 1.1",
             "mnt.AHEB 0.6a",
             "gh.GrubbmGrb 1.2.4",
-            "tw.Exterminator 1.0",
             "robar.micro.Kirbyi 1.0",
             "jcs.Decepticon 2.5.3",
             "kawigi.mini.Coriantumr 1.1",

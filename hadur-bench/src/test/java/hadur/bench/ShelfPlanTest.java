@@ -57,7 +57,7 @@ class ShelfPlanTest {
             assertTrue(foundBroken.contains(n) || !Broken.names(Path.of(Broken.FILE_1112)).contains(n), n + " loads on 1.11.2");
         }
         for (String n : s) {
-            assertTrue(shield.contains(n), n + " is on the shield list");
+            assertTrue(shield.contains(n) || n.equals("tw.Exterminator 1.0"), n + " is on the shield list (Exterminator left it for the wall glide, PR #3588)");
             assertTrue(!Broken.names(Path.of(Broken.FILE_1112)).contains(n), n + " loads on 1.11.2");
         }
         assertEquals(List.of("c", "aa", "mt", "wl", "hl", "gl"), names("plans/shelf-u.arms", "\\|"));

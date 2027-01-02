@@ -168,7 +168,6 @@ shd.heavy-first=1 ers.nano.iSuck.ISuckNano 1.0a
 shd.heavy-first=1 stelo.Randomness 1.1
 shd.heavy-first=1 lucasslf.Dodger 1.0
 shd.heavy-first=1 slugzilla.SquirmyToad 3.9
-shd.heavy-first=1 tw.Exterminator 1.0
 shd.heavy-first=1 Krabb.krabby.Krabby 1.18b
 shd.heavy-first=1 robar.nano.Pugio 1.49
 shd.heavy-first=1 tcf.Repat3 2
