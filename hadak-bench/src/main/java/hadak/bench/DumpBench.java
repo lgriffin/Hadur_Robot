@@ -108,11 +108,9 @@ public final class DumpBench {
         for (int round = 0; round < 2; round++) {
             names.clear();
             results.clear();
-            for (String which : args.length > 1 ? args[1].split(",") : new String[] {"kdtree", "scan-double", "index-64", "index-128", "index-256"}) {
+            for (String which : args.length > 1 ? args[1].split(",") : new String[] {"scan-double", "index-64", "index-128", "index-256"}) {
                 Maker maker;
-                if (which.equals("kdtree")) {
-                    maker = (axes, limit) -> reflect(axes, limit);
-                } else if (which.startsWith("index-")) {
+                if (which.startsWith("index-")) {
                     int leaf = Integer.parseInt(which.substring(6));
                     maker = (axes, limit) -> new HadakBackend(axes, limit, Math.min(limit, 512), Precision.DOUBLE,
                             leaf);
@@ -165,14 +163,5 @@ public final class DumpBench {
             System.out.printf(" %9.1f ms", t / 1e6);
         }
         System.out.println();
-    }
-
-    private static Backend reflect(int axes, int limit) {
-        try {
-            return (Backend) Class.forName("hadak.bench.baseline.KdTreeBackend")
-                    .getConstructor(int.class, int.class).newInstance(axes, limit);
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
     }
 }

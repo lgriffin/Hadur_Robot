@@ -7,12 +7,12 @@ import hadur117.core.model.Wave;
 
 /**
  * The surf's main feature space: nine attributes of our own movement when an enemy wave was
- * fired, each scaled to about [0, 1], that the danger views' KD-trees search for the
+ * fired, each scaled to about [0, 1], that the danger views' memories search for the
  * enemy's past firing situations most like the one being surfed.
  *
  * <p>The wave passed in is an enemy wave (source: the enemy; target: us), so every
  * {@code target*} field describes Hadur as the enemy saw it on the fire tick. The
- * {@link #weights} multiply each dimension's difference in the KD-tree's distance, so
+ * {@link #weights} multiply each dimension's difference in the memory's distance, so
  * they say how much a mismatch in each attribute counts; they are tuning values, not
  * derived. {@link MoveController} builds the "normal", "recent" and "lightFlattener" views
  * on this formula. Its dimensions are the first nine of {@link FlattenerFormula}'s, which

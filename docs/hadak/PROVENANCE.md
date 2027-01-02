@@ -12,7 +12,6 @@ it never names another implementation. A row is added in the pull request that a
 | `hadak-core/src/main/java/hadak/Norm.java`, `Precision.java`, `FaultMode.java`, `MissingPolicy.java`, `StoreConfig.java`, `Query.java`, `Result.java`, `Kernel.java`, `Store.java` | Claude, for Leigh Griffin | 2026-12-31 | Specification: Sample store, Distance and exactness, Backends (scan), API and contracts; Weber, Schek and Blott (1998) for why a scan; the result heap is a binary heap, standard | |
 | `hadak-core/src/main/java/hadak/Directory.java` | Claude, for Leigh Griffin | 2027-01-01 | Specification: Backends (block index); Friedman, Bentley and Finkel (1977) for median cuts; Bentley (1975) for a tree grown one sample at a time; Hoare (1961) for selection; Roussopoulos, Kelley and Vincent (1995) for the bound from a box | |
 | `hadak-bench/src/main/java/hadak/bench/Oracle.java`, `SelfCheck.java` (K1), `Backend.java`, `HadakBackend.java`, `Bench.java`, `KernelCanary.java`, `DumpBench.java`, `IndexCompare.java` | Claude, for Leigh Griffin | 2026-12-31 | Specification: Distance and exactness, Measurements and experiments, Benchmark protocol | |
-| `hadak-bench/src/main/java/hadak/bench/baseline/KdTreeBackend.java` | Claude, for Leigh Griffin | 2026-12-31 | The public calls of the current tree as listed in the port's user list; the tree's own source was not read | |
 | `hadak-bench/src/test/java/hadak/bench/StoreTest.java`, `ScanOracleTest.java` | Claude, for Leigh Griffin | 2026-12-31 | Requirements STORE-1 to STORE-5, NORM-1 to NORM-4, SCAN-1, SCAN-2, LOAD-1 to LOAD-3, API-1 to API-3, PURE-3, PROOF-3 | |
 | `hadak-bench/src/test/java/hadak/bench/DirectoryTest.java` | Claude, for Leigh Griffin | 2027-01-01 | Requirements BLOCK-1 to BLOCK-6, PURE-4 | |
 | `hadak-core/src/main/java/hadak/package-info.java` | Claude, for Leigh Griffin | 2026-12-31 | Specification, Architecture | |
@@ -24,7 +23,8 @@ it never names another implementation. A row is added in the pull request that a
 What the fingerprint gate compares against, gathered by `scripts/hadak-sealed.sh` into `target/hadak-sealed/`.
 Nobody opens these files while engine code is being written, and no file from them is ever copied into the tree.
 
-- Hadur's `KdTree.java`, an altered copy of Rednaxela's tree. `mvn verify` compares against it on every build (test `OWN-3`).
+- Hadur's former `KdTree.java`, an altered copy of Rednaxela's tree, taken from the git history (last in `e8c52a89eab`).
+  `mvn verify` compares against it where the clone reaches back that far, and skips test `OWN-3` in a shallow one.
 - The source blocks of Rednaxela's kD-Tree page on the RoboWiki, fetched when the network allows.
 
 Not yet gathered, so not yet compared: the other trees published on RoboWiki and open-source kd-tree libraries.

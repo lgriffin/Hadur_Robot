@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import hadur117.core.knn.DistanceFormula;
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.NeighbourMemory;
 import hadur117.core.knn.KnnView;
 import hadur117.core.physics.BattleField;
 import hadur117.core.physics.MovementPredictor;
@@ -40,13 +40,13 @@ class ResourceBoundsTest {
     }
 
     @Test
-    @DisplayName("a KD-tree with a limit drops its oldest points")
-    void kdTreeIsBounded() {
-        KdTree<Integer> tree = new KdTree<>(2, 100);
-        for (int i = 0; i < 1000; i++) tree.addPoint(new double[] {i, i}, i);
-        assertEquals(100, tree.size());
-        assertEquals(999, tree.nearestNeighbor(new double[] {2000, 2000}, 1).get(0).value);
-        assertEquals(900, tree.nearestNeighbor(new double[] {-1, -1}, 1).get(0).value);
+    @DisplayName("a neighbour memory with a limit drops its oldest points")
+    void neighbourMemoryIsBounded() {
+        NeighbourMemory<Integer> memory = new NeighbourMemory<>(2, 100);
+        for (int i = 0; i < 1000; i++) memory.add(new double[] {i, i}, i);
+        assertEquals(100, memory.size());
+        assertEquals(999, memory.nearest(new double[] {2000, 2000}, 1).get(0).value);
+        assertEquals(900, memory.nearest(new double[] {-1, -1}, 1).get(0).value);
     }
 
     @Test

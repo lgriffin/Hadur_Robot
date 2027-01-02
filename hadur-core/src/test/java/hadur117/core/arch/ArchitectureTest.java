@@ -199,8 +199,8 @@ public class ArchitectureTest {
     @DisplayName("STRAND-2: melee is a separate brain beside the duel's gun and movement")
     void meleeIsSeparateFromDuel() {
         // The melee brain runs instead of the duel subsystems, so it needs only the model, the
-        // engine's physics, the shared World (A3) and the generic kd-tree (its own instances:
-        // melee data never reaches a duel tree); and the duel code must not reach into it.
+        // engine's physics, the shared World (A3) and the generic neighbour memory (its own instances:
+        // melee data never reaches a duel memory); and the duel code must not reach into it.
         noClasses().that().resideInAPackage("hadur117.core.melee..")
             .should().dependOnClassesThat().resideOutsideOfPackages("hadur117.core.melee..",
                 "hadur117.core.physics..", "hadur117.core.model..", "hadur117.core.knn..",
@@ -208,8 +208,8 @@ public class ArchitectureTest {
             .check(core);
         noClasses().that().resideInAPackage("hadur117.core.melee..")
             .should().dependOnClassesThat(JavaClass.Predicates.resideInAPackage("hadur117.core.knn..")
-                .and(DescribedPredicate.not(HasName.Predicates.nameStartingWith("hadur117.core.knn.KdTree"))))
-            .because("the melee gun borrows the kd-tree and nothing else from the duel's KNN")
+                .and(DescribedPredicate.not(HasName.Predicates.nameStartingWith("hadur117.core.knn.Neighbour"))))
+            .because("the melee gun borrows the neighbour memory and nothing else from the duel's KNN")
             .check(core);
         noClasses().that().resideInAnyPackage("hadur117.core.gun..", "hadur117.core.move..",
                 "hadur117.core.knn..", "hadur117.core.ledger..", "hadur117.core.model..",

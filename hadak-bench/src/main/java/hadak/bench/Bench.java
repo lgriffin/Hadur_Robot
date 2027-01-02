@@ -107,15 +107,9 @@ public final class Bench {
         return us[rounds / 2];
     }
 
-    /** The backends of a workload: the engine in both precisions, and the baseline when it is on the class path. */
+    /** The backends of a workload: the engine in both precisions. */
     static List<Backend> backends(Workload w) {
         List<Backend> list = new ArrayList<>();
-        try {
-            Class<?> c = Class.forName("hadak.bench.baseline.KdTreeBackend");
-            list.add((Backend) c.getConstructor(int.class, int.class).newInstance(w.dims, w.points));
-        } catch (ReflectiveOperationException | LinkageError e) {
-            // baseline not on the class path: time the engine alone
-        }
         list.add(new HadakBackend(w.dims, w.points, w.k, Precision.DOUBLE));
         list.add(new HadakBackend(w.dims, w.points, w.k, Precision.FLOAT));
         return list;

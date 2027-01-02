@@ -1,6 +1,5 @@
 package hadur117.core.duel;
 
-import hadur117.core.knn.NeighbourMemories;
 import hadur117.core.adapt.Opening;
 import hadur117.core.adapt.OpeningBook;
 import hadur117.core.adapt.SeedLoader;
@@ -2611,12 +2610,6 @@ public final class DuelController {
         distance.setBand(distMin, distMax);
         finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
         finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
-        // KNN-1: read before the return below, so that an opponent with no line gets the setting too.
-        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
-        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
-            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
-        gunController.setKnnEngine(knnEngine);
-        moveController.setKnnEngine(knnEngine);
         if (c.isEmpty()) return;
         // POW-20 by number: a band knob sets its multiplier over the older band line (or over 1.0 where there is none).
         Knob[] bands = {Knob.POW_B0, Knob.POW_B1, Knob.POW_B2, Knob.POW_B3};

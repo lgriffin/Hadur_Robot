@@ -186,15 +186,15 @@ and aims at their deepest overlap. With `gun.span=1` its settings are his fitted
 ### How much is borrowed, measured
 
 Share of our code that traces to others, and of each other robot compared with it, on current master. Shares are of
-tokens in the core (1v1, melee and team) and the robot, 302,646 in all.
+tokens in the core (1v1, melee and team), the nearest-neighbour engine and the robot, 315,495 in all. The Diamond row
+was counted when the total was 302,646; the code added since is ours, so its share is slightly lower now.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
 | Diamond 1.8.22 (Voidious, zlib): matching code elsewhere | 0.20% | matching logic in 20 files; the raw match is 0.88% (0.23% of the code without plumbing) |
-| [`KdTree` by Rednaxela](https://robowiki.net/wiki/User:Rednaxela/kD-Tree) (public library, zlib) | 1.26% | the whole altered file |
 | BeepBoop 2.0 (Kevin Clark), its fitted settings, credited above | 0.1% | its two data tables (0.3% counted in lines) |
 | Every other robot compared (highest figure) | at most 0.06% | runs of 30 or more identical tokens, raw |
-| **Our own work** | **about 98%** | what is left |
+| **Our own work** | **about 99%** | what is left |
 
 **The rule for what counts.** Plumbing is not specific to any robot, so the Diamond figure leaves it out: field
 declarations, method and constructor headers, constructor bodies, and method bodies in which every statement only stores
@@ -221,9 +221,10 @@ and battle-tested a great many variations of our own (the findings ledger record
 
 **Diamond.** Our wave, state and escape-angle classes began from the design of Diamond 1.8.22 by Voidious (zlib) and have since been rewritten; about 0.2% of our code still matches it. The altered files keep its zlib notice, and the other classes that follow its design credit it.
 
-**KdTree.** A nearest-neighbour lookup: given the situation now, it finds the most similar recorded ones quickly. It is a
-public library, not robot logic, published by Rednaxela on [RoboWiki](https://robowiki.net/wiki/User:Rednaxela/kD-Tree)
-and used by many robots. Ours is an altered version of Rednaxela's published library, with the author's notice kept.
+**Nearest-neighbour search.** Given the situation now, the guns and the surf look up the most similar recorded ones. Until
+January 2027 that was an altered copy of Rednaxela's public kd-tree. It is now [Hadak](docs/hadak/README.md), our own engine,
+written from published algorithms without opening the tree it replaced. The two were then compared by running them side
+by side on the same recorded searches.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
@@ -598,4 +599,4 @@ Hadur is released under the [RoboWiki Public Code License (RWPCL) 1.1](LICENSE).
 to use the code in part or in full, provided that you credit the original author and publish the
 full source of your own system under the same licence. Code that came from other robots keeps its
 original credit and its original licence terms; see [LICENSE](LICENSE). The files that still carry parts of
-Diamond 1.8.22 (Voidious) and the `KdTree` (Rednaxela) keep those authors' zlib notices in their headers.
+Diamond 1.8.22 (Voidious) keep that author's zlib notice in their headers.

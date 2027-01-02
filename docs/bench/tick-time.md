@@ -66,7 +66,7 @@ ticks. Warm, second pass:
 | Site | What changed |
 |---|---|
 | `RobotStateLog` | `TickMap`: tick to state with no boxed key or entry, iterating exactly as `HashMap<Long, RobotState>` (a property test checks it against HashMap); one lookup, not two |
-| `KdTree.nearestNeighbor` | the search heap is reused |
+| `KdTree.nearestNeighbor` (removed in January 2027) | the search heap is reused |
 | `Wave.preciseIntersection` | angles in a plain array, bearings without a point each |
 | `BulletShadows.cast` | three points reused |
 | `FieldGun.playForward` | one offset buffer, the point built once; per-target sums only for a new best |

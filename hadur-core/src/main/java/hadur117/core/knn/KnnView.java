@@ -37,7 +37,7 @@ public class KnnView<T> {
 
     /** What the owner knows the view by, and its label in the logs. */
     public final String name;
-    /** The feature space. The tree below reads the same weights array. */
+    /** The feature space. The memory below reads the same weights. */
     public DistanceFormula formula;
 
     /** An answer holds at most this many neighbours. */
@@ -74,11 +74,10 @@ public class KnnView<T> {
      * Answers the surf has already had, by the index of the wave it asked about: it rates many places
      * against one wave. Emptied by {@link #clearCache()} when the waves change and at each round's start.
      */
-    public final Map<Integer, List<KdTree.Entry<T>>> cachedNeighbors = new HashMap<>();
+    public final Map<Integer, List<Neighbour<T>>> cachedNeighbors = new HashMap<>();
 
     private NeighbourMemory<T> memory;
-    private NeighbourMemories.Engine engine = NeighbourMemories.Engine.TREE;
-    /** Points filed since the tree was made, those the limit has pushed out included. */
+    /** Points filed since the memory was made, those the limit has pushed out included. */
     private long added;
     /** How many of them were seeds (ADAPT-3), and the weight they share; null while there are none. */
     private int seeds;
@@ -112,26 +111,11 @@ public class KnnView<T> {
      */
     public final KnnView<T> remember(int points) {
         maxDataPoints = points;
-        memory = NeighbourMemories.create(engine, formula.weights.length, points > 0 ? points : DEFAULT_MAX_DATA_POINTS);
+        memory = new NeighbourMemory<>(formula.weights.length, points > 0 ? points : DEFAULT_MAX_DATA_POINTS);
         memory.setWeights(formula.weights);
         added = 0;
         seeds = 0;
         seedWeight = null;
-        return this;
-    }
-
-    /**
-     * Answers from this engine from now on. A view that holds points keeps the engine it has, so the
-     * choice must come before the first point is filed.
-     *
-     * @param which the engine
-     * @return this view
-     */
-    public KnnView<T> engine(NeighbourMemories.Engine which) {
-        if (which != engine && memory.size() == 0) {
-            engine = which;
-            remember(maxDataPoints);
-        }
         return this;
     }
 
@@ -229,8 +213,7 @@ public class KnnView<T> {
     /**
      * Files a point from an opponent's profile (ADAPT-3). All of a view's seeds share one weight.
      *
-     * @param point the point, which the caller keeps: the view files a copy, as the tree drops old
-     *     points by their array
+     * @param point the point, which the caller keeps: the view files a copy
      * @param outcome what happened, carrying the same weight
      * @param shared the seeds' weight
      * @throws IllegalArgumentException if the point is of another space
@@ -248,7 +231,7 @@ public class KnnView<T> {
         cachedNeighbors.clear();
     }
 
-    /** Changes what each feature counts for, in the formula and in this view's tree. */
+    /** Changes what each feature counts for, in the formula and in this view's memory. */
     public void setWeights(double[] each) {
         memory.setWeights(formula.weights = each);
     }
@@ -260,7 +243,7 @@ public class KnnView<T> {
 
     /**
      * Samples that still carry weight: {@link #size()} less the seeds once their weight has
-     * fallen to zero (RES-4). The tree evicts oldest first and seeds go in first, so evicted
+     * fallen to zero (RES-4). The memory evicts oldest first and seeds go in first, so evicted
      * points are counted against the seeds.
      *
      * <p>The gun reads this for its warm-up thresholds, so a faded seed leaves the gun as
@@ -271,7 +254,7 @@ public class KnnView<T> {
     public int effectiveSize() {
         if (seedWeight == null || seedWeight.value() > 0) return size();
         // Seeds are the oldest points, so the first evictions took seeds: whatever seeds
-        // were not evicted are still in the tree, and count for nothing.
+        // were not evicted are still in the memory, and count for nothing.
         long evicted = added - size();
         long deadSeeds = Math.max(0, seeds - evicted);
         return (int) Math.max(0, size() - deadSeeds);
@@ -284,13 +267,13 @@ public class KnnView<T> {
      * @param aiming true when it carries the shot we are about to fire
      * @return the neighbours, in no order
      */
-    public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming) {
+    public List<Neighbour<T>> nearestNeighbors(Wave w, boolean aiming) {
         int count = Math.max(1, Math.min(size() / kDivisor, kSize));
         return nearestNeighbors(w, aiming, Math.max(1, (int) (count * kShare)));
     }
 
     /** The {@code count} filed waves most like {@code w}, or all while there are fewer, in no order. */
-    public List<KdTree.Entry<T>> nearestNeighbors(Wave w, boolean aiming, int count) {
+    public List<Neighbour<T>> nearestNeighbors(Wave w, boolean aiming, int count) {
         return memory.nearest(formula.dataPointFromWave(w, aiming), count);
     }
 
@@ -310,7 +293,7 @@ public class KnnView<T> {
      * @param entries the neighbours, as a search returned them
      * @return each entry's weight, at the entry's index; shared, so read it, never write it
      */
-    public double[] getDecayWeights(List<? extends KdTree.Entry<? extends Timestamped>> entries) {
+    public double[] getDecayWeights(List<? extends Neighbour<? extends Timestamped>> entries) {
         // The surf rates many positions against one wave's cached neighbour list, so the same
         // list comes back many times in a row: the last two lists' weights are kept.
         if (entries == decayFor0 && decayRate == decayRate0) return decay0;
@@ -326,7 +309,7 @@ public class KnnView<T> {
     }
 
     /** {@link #getDecayWeights} without the cache. */
-    private double[] decayWeights(List<? extends KdTree.Entry<? extends Timestamped>> entries) {
+    private double[] decayWeights(List<? extends Neighbour<? extends Timestamped>> entries) {
         int n = entries.size();
         double[] weights = new double[n];
         if (decayRate == 0.0) {
@@ -364,7 +347,7 @@ public class KnnView<T> {
     }
 
     /** Insertion sort of {@code order} by the entries' values: stable, and quick for a neighbour list. */
-    private static void sortStable(int[] order, List<? extends KdTree.Entry<? extends Timestamped>> entries) {
+    private static void sortStable(int[] order, List<? extends Neighbour<? extends Timestamped>> entries) {
         for (int i = 1; i < order.length; i++) {
             int idx = order[i];
             Timestamped v = entries.get(idx).value;

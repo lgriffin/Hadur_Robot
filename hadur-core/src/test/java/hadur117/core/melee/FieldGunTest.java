@@ -93,7 +93,7 @@ class FieldGunTest {
         double[] now = g.history("x.Foo 1.0 (1)").current();
         int own = g.history("x.Foo 1.0 (1)").size();
         assertTrue(own > 0);
-        List<hadur117.core.knn.KdTree.Entry<float[]>> pooled = g.pooled("x.Foo 1.0 (1)", now, 2 * own);
+        List<hadur117.core.knn.Neighbour<float[]>> pooled = g.pooled("x.Foo 1.0 (1)", now, 2 * own);
         assertEquals(2 * own, pooled.size());
         assertTrue(g.pooled("x.Foo 1.0 (1)", now, 3 * own).isEmpty());
     }

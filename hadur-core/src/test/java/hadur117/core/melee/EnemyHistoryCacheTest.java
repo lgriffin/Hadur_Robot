@@ -4,7 +4,7 @@ import static hadur117.core.melee.Fixtures.field;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.Neighbour;
 import hadur117.core.physics.BattleField;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +25,7 @@ class EnemyHistoryCacheTest {
         }
     }
 
-    private static void assertSameNeighbours(List<KdTree.Entry<float[]>> a, List<KdTree.Entry<float[]>> b) {
+    private static void assertSameNeighbours(List<Neighbour<float[]>> a, List<Neighbour<float[]>> b) {
         assertEquals(a.size(), b.size());
         for (int i = 0; i < a.size(); i++) {
             assertEquals(a.get(i).distance, b.get(i).distance, 0.0);
@@ -40,8 +40,8 @@ class EnemyHistoryCacheTest {
         EnemyHistory h = new EnemyHistory();
         feed(h, field, 0, 2000);
         double[] a = h.current();
-        List<KdTree.Entry<float[]>> first = h.neighbours(a, 12);
-        List<KdTree.Entry<float[]>> again = h.neighbours(a, 12);
+        List<Neighbour<float[]>> first = h.neighbours(a, 12);
+        List<Neighbour<float[]>> again = h.neighbours(a, 12);
         assertEquals(12, first.size());
         assertSameNeighbours(first, again);
         // A caller changing its copy leaves the cache alone.
@@ -53,20 +53,20 @@ class EnemyHistoryCacheTest {
 
     @Test
     @Tag("MGUN-33")
-    @DisplayName("MGUN-33: a commit between queries makes the next query search the changed tree")
+    @DisplayName("MGUN-33: a commit between queries makes the next query search the changed memory")
     void commitRefreshes() {
         EnemyHistory h = new EnemyHistory();
         feed(h, field, 0, 2000);
         double[] a = h.current();
-        List<KdTree.Entry<float[]>> before = h.neighbours(a, 12);
+        List<Neighbour<float[]>> before = h.neighbours(a, 12);
         int size = h.size();
         feed(h, field, 2000, 2400); // commits more situations
         assertEquals(true, h.size() > size);
         // A history fed the same scans, queried once, is the uncached answer on the same attributes.
         EnemyHistory fresh = new EnemyHistory();
         feed(fresh, field, 0, 2400);
-        List<KdTree.Entry<float[]>> after = h.neighbours(a, 12);
-        List<KdTree.Entry<float[]>> want = fresh.neighbours(a, 12);
+        List<Neighbour<float[]>> after = h.neighbours(a, 12);
+        List<Neighbour<float[]>> want = fresh.neighbours(a, 12);
         assertEquals(want.size(), after.size());
         for (int i = 0; i < want.size(); i++) assertEquals(want.get(i).distance, after.get(i).distance, 0.0);
         assertEquals(12, before.size());

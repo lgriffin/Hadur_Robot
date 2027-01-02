@@ -1,6 +1,6 @@
 # pc-hadak-3 (BENCH-686): is Hadak, our own neighbour search, as fast as the tree with the same results on robots that have no settings line?
 # Why a third card: pc-hadak and pc-hadak-2 (BENCH-676, BENCH-680) built their hk arm with a switch that was read only for an opponent with a settings line. 29 of their 30 robots had one; on the 30th, MagicD3, hk was a copy of master. 709 of the 1,219 robots in the rumble have no line, so Hadak is untested on them. pc-hadak-2 passed on the 29 as well: 14.1 skips a battle v 14.2 and 13.7, share +0.25 (low -0.19) and +0.22 (low -0.17).
-# Needs the change that reads knn.engine for every opponent (prep checks for it).
+# Needs the change that reads knn.engine for every opponent (prep checks for it), and a master that still has the tree: run it before the tree's removal merges.
 # Arms (plans/pc-hadak-3.arms): c master, aa its A/A copy, hk master with knn.engine=2 for every opponent (build-ablation hadak). All three log their turn times.
 # Panel (panel-hadak-plain.txt): 30 robots with no line on master: the 16 without a shield entry that master scores least on, 8 spread over the rest of those, and the 6 lowest on the shield list. 12 seeds from 5910000: 30 x 12 x 3 = 1,080 battles.
 # Pass rule, fixed here before the run (all three), pc-hadak-2's unchanged and read on these seeds alone:

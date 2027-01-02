@@ -114,7 +114,7 @@ class OpponentConfigTest {
         assertNull(Knob.of("pow.nonsense"));
         Set<String> areas = new HashSet<>();
         for (Knob k : Knob.values()) areas.add(k.key.substring(0, 3));
-        assertEquals(Set.of("pow", "mov", "gun", "shd", "rad", "knn"), areas, "a knob in every part of the robot");
+        assertEquals(Set.of("pow", "mov", "gun", "shd", "rad"), areas, "a knob in every part of the robot");
     }
 
     @Test

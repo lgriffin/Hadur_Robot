@@ -18,7 +18,7 @@ Feature: Resilience
     Examples:
       | structure        | count | bound |
       | robot state log  | 6000  | 5000  |
-      | size-limited tree| 500   | 100   |
+      | size-limited memory | 500   | 100   |
 
   @RES-5
   Scenario: Faults and skipped turns reach the round record

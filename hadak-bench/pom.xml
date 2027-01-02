@@ -16,12 +16,6 @@
             <artifactId>hadak-core</artifactId>
             <version>${project.version}</version>
         </dependency>
-        <!-- Baseline only: the current tree is timed as a black box, in hadak.bench.baseline. Never shipped. -->
-        <dependency>
-            <groupId>com.lgriffin</groupId>
-            <artifactId>hadur-core</artifactId>
-            <version>${project.version}</version>
-        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

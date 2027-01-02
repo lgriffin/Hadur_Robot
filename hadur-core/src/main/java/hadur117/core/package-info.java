@@ -80,7 +80,7 @@
  *     {@link hadur117.core.physics.Rules}, identical to Robocode's, the battle field and the
  *     {@link hadur117.core.physics.MovementPredictor} that runs the engine's movement rules
  *     forward. Must not depend on gun, move, replay or knn.</li>
- * <li>{@code knn}: the weighted KD-tree and the {@link hadur117.core.knn.KnnView}s the gun and
+ * <li>{@code knn}: the weighted nearest-neighbour memory and the {@link hadur117.core.knn.KnnView}s the gun and
  *     the surf keep their samples in, capped in size (RES-2), with k shared out by the tick
  *     budget (TIME-1).</li>
  * <li>{@code ledger}: the {@link hadur117.core.ledger.EnergyLedger}, which explains the enemy's

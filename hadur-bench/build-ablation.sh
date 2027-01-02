@@ -35,8 +35,6 @@
 #          weight while another of that opponent's paths stays inside. Off on master. Suffix wq.
 #   mseq   MGUN-35: off a team, the opponent's speed and turn per tick at the scans in force now and 4, 8
 #          and 12 ticks back join the melee gun's situations. Off on master. Suffix sq.
-#   mflat  MGUN-40: the melee gun's neighbour search runs over a flat list of the situations in place of
-#          the k-d tree: the same neighbours at a cost that does not grow late in a battle. Off on master. Suffix fx.
 #   msweep MRADAR-4: with 4+ opponents the radar turns to the opponent scanned longest ago in place of the
 #          spin, spinning while that scan is over 10 ticks old. Off on master. Suffix rsw.
 #   mlane  MMOVE-31: off a team with 3+ opponents, the mover avoids the fire lanes (shooter through its
@@ -385,7 +383,6 @@
 #   rplist the robots named in $RACE_POWER get the energy race's power pick (POW-17,
 #         ShieldTableData.racePowers()). Suffix rp, or $RACE_POWER_SUFFIX.
 #   turnlog BENCH-617: the robot logs each long turn's wall time and running totals. Suffix tl.
-#   hadak  BENCH-676: every neighbour memory of the duel runs on Hadak (knn.engine=2) in place of the tree. Suffix hk.
 #   sidle  SHIELD-66 for every shield opponent: no attack-aim search while the shield holds its attack. Suffix si.
 #   snull  all five at once: Nullstride-style design.
 #   strim (3.13) the 22 listed robots that 3.13 lost to in both plan90-gate runs come off the shield
@@ -1192,10 +1189,6 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             # BENCH-617: the robot writes each long turn's wall time (TURNT) and running totals (TURNS). Suffix tl.
             edit "$robot" "static final boolean TURN_LOG = false;" "static final boolean TURN_LOG = true;"
             version="${version}tl" ;;
-        hadak)
-            # BENCH-676: Hadak in place of the tree for every opponent with no knn.engine line. Suffix hk.
-            edit "$duel" "c.get(Knob.KNN_ENGINE, 0.0)" "c.get(Knob.KNN_ENGINE, 2.0)"
-            version="${version}hk" ;;
         sidle)
             # SHIELD-66 on for every shield opponent with no shd.idle-aim line: no attack-aim search while the
             # shield holds its attack. Suffix si.
@@ -1513,11 +1506,6 @@ print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines))
             edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
                 "public static final boolean SEQ_AIM = false;" "public static final boolean SEQ_AIM = true;"
             version="${version}sq" ;;
-        mflat)
-            # MGUN-40 flat neighbour search in the melee gun. Suffix fx.
-            edit_or_on "$src/hadur-core/src/main/java/$pkg/core/melee/EnemyHistory.java" \
-                "public static final boolean FLAT_SEARCH = false;" "public static final boolean FLAT_SEARCH = true;"
-            version="${version}fx" ;;
         msweep)
             # MRADAR-4 oldest-scan radar at any crowd size (spin while the stalest is over 10 ticks). Suffix rsw.
             edit "$src/hadur-core/src/main/java/$pkg/core/melee/MeleeRadar.java" \
@@ -1851,7 +1839,7 @@ a=s.index("    // BANK-BEGIN"); z=s.index("    // BANK-END")
 body="    static final String[] OURS = {\n"+"".join("        \"%s\",\n" % l for l in lines)+"    };\n"
 open(p,"w",encoding="utf-8").write(s[:a]+body+s[z:])' "$src/hadur-core/src/main/java/$pkg/core/move/CrowdBank.java" "$CROWD_BANK" || exit 2
             version="${version}${BANK_SUFFIX:-bk}" ;;
-        *) echo "unknown ablation: $a (aa, bb, bank, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, hadak, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, mflat, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
+        *) echo "unknown ablation: $a (aa, bb, bank, slock, rwall, burn, clinch, clinch100, clinch50, clinchlong, tmtight, tmnotight, tmnocloserr, nowarm, ram2, mir1, flat, shield-all, nodur, fin, fl5, mfire, s50, away, heat, heatjit, flaton, nowall, flt59, flt8, thgun, freegun, nodecay, silent, swall, nostore, tpost, tfocus, tfence, tshots, tpow, tpowb, mpow, mpowb, mrate, mhold, tk12, tk21, tshare0, tlane0, tlane4, tlaneo, tlanew, tram, tmfire, tmnofire, tmhunt, tmnohunt, tmpath, tmnopath, thunt250, thunt200, tmdodge, tmdodgef, tmnododge, tmnoof, tmnoconcord, tmclose, tmnoclose, tmgang, tmbreak, tmnobreak, tmnbreak, tmhold, tmspread, tmfocus, tmbrkid, tmbrklrn, tmquarters, tmnofitted, tmnotable, tmnomomentum, tmnolast, tmend, tmprof, tmcalib, tmdroid, tmlook, tmtightds, tmopenpow, tmopenaleph, tmpoolgf, tmnopoolgf, mfloor3l, mfloor3, tmform, tmmoves, tmtab, tmlock, gtol, gstick, gwhy, gwin, gk, aesrec, oracle, shold, slearn, smode, sstay, sturn, strial, sprior, smove, srec, sstill, scheap, sratio, snull, hadak, sidle, turnlog, strim, slistadd, tinyauto, notinyauto, slistdrop, cfgdrop, sdmg400, sdmgoff, smovelist, saimlist, sdodge, sdodgelist, sdplan, sdkeep0, sdplanlist, sgo, sgo2, sgolist, sgo2list, hjlist, gslist, rambrk, sx4list, sx0list, szlist, skrec, sklist, fllist, mmlist, fplist, notier, lukewarm, seedall, mimmem, icoff, shoff, ramcirc, e3far, g24, pogi, ogi300, msurf, mcrowd, mtdmg, mwall, mseq, msweep, mlane, mline, mlpath, mlready, mlpool, mlpoolk, mhard, msmooth, mtarget, mtwoleg, mtwolegp, mtwolegd, mswing, mcross, mdmg, x5list, rplist, rclist, mirofflist, sfloorlist, pcaplist, pcap5list, hflist, pblist, vjlist, sblist, dplist, hplist, fgaplist, sgflist, gmxlist, hfllist, rslist, cslist, rhlist, rwlist, orlist, rflist, rfanlist, rbendlist, pmlist, pmxlist, aimwlist, hoflist, fglist, copylist, tdrop|stinylist, sbklist, srblist, ssteplist, sfirelist, cfglist)" >\&2; exit 2 ;;
     esac
 done
 
