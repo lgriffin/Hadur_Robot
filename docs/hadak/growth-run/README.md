@@ -13,7 +13,9 @@ javac -d /tmp/out -sourcepath hadur-core/src/main/java:hadak-core/src/main/java:
   hadak-bench/src/main/java/hadak/bench/baseline/KdTreeBackend.java \
   hadak-bench/src/main/java/hadak/bench/HadakBackend.java \
   <path to>/docs/hadak/growth-run/Growth.java
-java [-XX:MaxVectorSize=16] -cp /tmp/out hadak.bench.Growth 11 100 100000   # axes, k, largest size
+java [-XX:MaxVectorSize=16] -cp /tmp/out hadak.bench.Growth 11 100 100000 fwd   # axes, k, largest size, fill order (fwd or rev)
 ```
 
 Run it on an idle machine and state the CPU and the vector setting with the result: they change it.
+
+The recorded results are five runs per setting, each in a fresh JVM on an idle box, alternating `fwd` and `rev`.

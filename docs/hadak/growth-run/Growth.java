@@ -28,13 +28,16 @@ public final class Growth {
         bs.add((Backend) Class.forName("hadak.bench.baseline.KdTreeBackend").getConstructor(int.class, int.class).newInstance(dims, max));
         bs.add(new HadakBackend(dims, max, k, Precision.DOUBLE, 128));
         bs.add(new HadakBackend(dims, max, k, Precision.DOUBLE));
+        boolean rev = args.length > 3 && args[3].equals("rev");
+        int[] ord = rev ? new int[] {2, 1, 0} : new int[] {0, 1, 2};
         int added = 0;
         double[] addNs = new double[bs.size()];
         System.out.println("size\tengine\tadd_us_each\tsearch_us\tanswers_match");
         for (int size : sizes) {
             if (size > max) break;
             int from = added;
-            for (int b = 0; b < bs.size(); b++) {
+            for (int bi = 0; bi < bs.size(); bi++) {
+                int b = ord[bi];
                 long t0 = System.nanoTime();
                 for (int i = from; i < size; i++) bs.get(b).add(x[i]);
                 addNs[b] = (System.nanoTime() - t0) / 1000.0 / (size - from);
@@ -57,7 +60,8 @@ public final class Growth {
                     for (int i = 0; i < Math.min(ng, nr); i++) if (Math.abs(got[i] - ref[i]) > 1e-9 * Math.max(1, ref[i])) ok[b] = false;
                 }
             }
-            for (int b = 0; b < bs.size(); b++) {
+            for (int bi = 0; bi < bs.size(); bi++) {
+                int b = ord[bi];
                 Backend be = bs.get(b);
                 for (int w = 0; w < 5; w++) for (double[] p : q) sink += be.search(p, scales, k, got);  // warm
                 double[] us = new double[15];
