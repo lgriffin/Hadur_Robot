@@ -76,3 +76,58 @@
     });
   });
 })();
+
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$("rec-cfg")) return;
+  var data = null, ENG = ["current-kdtree", "index-128", "scan-double"], COL = { "current-kdtree": "#888", "index-128": "#b3261e", "scan-double": "#1a6fb5" };
+  var NAME = { "current-kdtree": "Reference tree", "index-128": "Hadak, blocks", "scan-double": "Hadak, scan" };
+
+  function best(cfg) {            // per size and engine: the faster of the runs
+    var t = {};
+    cfg.runs.forEach(function (run) {
+      run.forEach(function (r) {
+        var k = r.size + "|" + r.engine, c = t[k];
+        if (!c) t[k] = { size: r.size, engine: r.engine, search: r.search_us, add: r.add_us, match: r.match };
+        else { c.search = Math.min(c.search, r.search_us); c.add = Math.min(c.add, r.add_us); c.match = c.match && r.match; }
+      });
+    });
+    return t;
+  }
+  function show() {
+    var cfg = data.configs[+$("rec-cfg").value], t = best(cfg), sizes = [];
+    Object.keys(t).forEach(function (k) { var n = t[k].size; if (sizes.indexOf(n) < 0) sizes.push(n); });
+    sizes.sort(function (a, b) { return a - b; });
+    var tb = $("rec-table").querySelector("tbody"); tb.innerHTML = "";
+    sizes.forEach(function (n) {
+      var a = t[n + "|current-kdtree"], b = t[n + "|index-128"], c = t[n + "|scan-double"], tr = document.createElement("tr");
+      [n.toLocaleString(), a.search.toFixed(1), b.search.toFixed(1), c.search.toFixed(1), a.add.toFixed(2), b.add.toFixed(2),
+        (a.match && b.match && c.match) ? "yes" : "NO"].forEach(function (x) { var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
+      tb.appendChild(tr);
+    });
+    var cv = $("rec-chart"), g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 56, B = 34, T = 12, R = 150;
+    g.clearRect(0, 0, W, H);
+    var fg = getComputedStyle(document.body).color, maxY = 0; T = 22;
+    sizes.forEach(function (n) { ENG.forEach(function (e) { maxY = Math.max(maxY, t[n + "|" + e].search); }); });
+    var lx = function (n) { return L + (Math.log(n) - Math.log(sizes[0])) / (Math.log(sizes[sizes.length - 1]) - Math.log(sizes[0])) * (W - L - R); };
+    var ly = function (v) { return H - B - v / maxY * (H - B - T); };
+    g.strokeStyle = "rgba(128,128,128,.4)"; g.fillStyle = fg; g.font = "12px system-ui"; g.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) { var v = maxY * i / 4, y = ly(v); g.beginPath(); g.moveTo(L, y); g.lineTo(W - R, y); g.stroke(); g.fillText(v.toFixed(0), 8, y + 4); }
+    sizes.forEach(function (n) { g.fillText(n >= 1000 ? (n / 1000) + "k" : n, lx(n) - 10, H - 14); });
+    g.fillText("us a search", L + 4, 10); g.fillText("samples in the store (log scale)", L + 130, H - 1);
+    ENG.forEach(function (e, j) {
+      g.strokeStyle = COL[e]; g.fillStyle = COL[e]; g.lineWidth = 2; g.beginPath();
+      sizes.forEach(function (n, i) { var x = lx(n), y = ly(t[n + "|" + e].search); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
+      g.stroke();
+      sizes.forEach(function (n) { g.beginPath(); g.arc(lx(n), ly(t[n + "|" + e].search), 3, 0, 6.283); g.fill(); });
+      g.fillRect(W - R + 12, 30 + j * 20, 12, 3); g.fillStyle = fg; g.fillText(NAME[e], W - R + 30, 35 + j * 20);
+    });
+  }
+  fetch("recorded.json").then(function (r) { return r.json(); }).then(function (d) {
+    data = d;
+    $("rec-meta").textContent = d.meta.host + ". Recorded " + d.meta.date + ". " + d.meta.method;
+    d.configs.forEach(function (c, i) { var o = document.createElement("option"); o.value = i; o.textContent = c.label; $("rec-cfg").appendChild(o); });
+    $("rec-cfg").addEventListener("change", show); show();
+  }).catch(function () { $("rec-meta").textContent = "The recording could not be loaded."; });
+})();

@@ -48,6 +48,23 @@ the aim of the swap was the same play with our own engine.</p>
 </ul>
 </section>
 
+<section><h2>Measured: the real reference tree and the real Hadak, as the store grows</h2>
+<p>This is a recording of the two Java engines themselves, not a model. The reference tree is the library Hadur carried
+until PR 3571; Hadak is the code on master. Both were driven through their public calls from the commit just before that
+PR, filled with the same samples in the same order, and at each size asked the same 40 questions. The last column of
+the table checks the answers: every distance of every answer matched the full scan's.</p>
+<p id="rec-meta" class="note"></p>
+<label>Setting <select id="rec-cfg"></select></label>
+<canvas id="rec-chart" width="760" height="320" aria-label="Search time against store size"></canvas>
+<table id="rec-table"><thead><tr><th>Samples</th><th>Tree, us a search</th><th>Hadak blocks, us a search</th><th>Hadak scan, us a search</th><th>Tree, us an add</th><th>Hadak blocks, us an add</th><th>Answers match</th></tr></thead><tbody></tbody></table>
+<p><b>Read it with care.</b> This is one cloud machine (not the bench PC), single runs per setting except the first, which was run twice:
+each cell shows the faster of its runs, for every engine alike. Timings in a shared container wander by tens of percent
+(the two runs of the first setting differ by up to 2x at some sizes), so trust the shape more than any one cell. It times a
+search alone. In battle, the search is a small part of a turn, and the bench PC showed the turn itself level on robots with
+heavy path search. On the cloud machine's 512-bit vectors the battle replays once showed Hadak about 21 us a turn slower,
+which this isolated run does not show. Both are measured; they measure different things.</p>
+</section>
+
 <section><h2>Simulation: the methods side by side</h2>
 <p>This runs in your browser. It compares three <b>exact</b> methods on the same samples and queries, using
 samples shaped like a robot's (a third of the axes spread out, a third clumped on a few values, a third drifting):</p>

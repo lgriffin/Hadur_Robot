@@ -429,7 +429,7 @@ Requirement IDs in the Javadoc link back to their row on the requirement map.</p
     if os.path.isdir(hadak_dir):
         write(os.path.join(out, "hadak", "index.html"),
               page("Hadak: nearest-neighbour engine", read(os.path.join(hadak_dir, "body.html")), "hadak/index.html", depth=1))
-        for f in ("sim.js", "page.js"):
+        for f in ("sim.js", "page.js", "recorded.json"):
             shutil.copy(os.path.join(hadak_dir, f), os.path.join(out, "hadak", f))
     write(os.path.join(out, ".nojekyll"), "")
     print("site: %d requirements (%d tested), %d citing classes -> %s"

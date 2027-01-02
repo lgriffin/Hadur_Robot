@@ -1,0 +1,880 @@
+{
+ "meta": {
+  "host": "Cloud container, 4 vCPU Intel Xeon @ 2.30 GHz with AVX-512, Linux, OpenJDK 21.0.13, default flags except -XX:MaxVectorSize where stated",
+  "date": "2027-01-02",
+  "source": "master one commit before the KdTree removal (34d1ba54^): hadak-bench baseline KdTreeBackend and Hadak Store, through their public calls",
+  "method": "Same samples added in the same order to each engine, same 40 queries per size (a sample nudged by noise), scales random per axis. Search time is the median of 15 rounds after 5 warm-ups. Add time is the mean over the samples added since the previous size. Answers: the k distances of each engine against the scan, tolerance 1e-9.",
+  "engines": {
+   "current-kdtree": "Reference tree (Rednaxela's KdTree, as Hadur carried it)",
+   "index-128": "Hadak with a block directory, 128-sample blocks (what the robot ran)",
+   "scan-double": "Hadak column store scanned whole"
+  }
+ },
+ "configs": [
+  {
+   "id": "gun-512",
+   "label": "Gun-like: 11 axes, k 100, 512-bit vectors (JVM default on this host)",
+   "dims": 11,
+   "k": 100,
+   "vec": 64,
+   "runs": [
+    [
+     {
+      "size": 500,
+      "engine": "current-kdtree",
+      "add_us": 3.58,
+      "search_us": 25.6,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "index-128",
+      "add_us": 13.66,
+      "search_us": 24.2,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "scan-double",
+      "add_us": 0.64,
+      "search_us": 15.8,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "current-kdtree",
+      "add_us": 0.78,
+      "search_us": 37.8,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "index-128",
+      "add_us": 2.64,
+      "search_us": 20.1,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "scan-double",
+      "add_us": 0.19,
+      "search_us": 19.2,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "current-kdtree",
+      "add_us": 0.54,
+      "search_us": 61.2,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "index-128",
+      "add_us": 1.07,
+      "search_us": 26.8,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "scan-double",
+      "add_us": 0.13,
+      "search_us": 25.1,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "current-kdtree",
+      "add_us": 0.58,
+      "search_us": 128.2,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "index-128",
+      "add_us": 0.98,
+      "search_us": 65.1,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "scan-double",
+      "add_us": 0.13,
+      "search_us": 48.4,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "current-kdtree",
+      "add_us": 0.82,
+      "search_us": 207.2,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "index-128",
+      "add_us": 1.12,
+      "search_us": 99.4,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "scan-double",
+      "add_us": 0.1,
+      "search_us": 69.0,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "current-kdtree",
+      "add_us": 0.74,
+      "search_us": 167.1,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "index-128",
+      "add_us": 0.94,
+      "search_us": 98.4,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "scan-double",
+      "add_us": 0.16,
+      "search_us": 76.1,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "current-kdtree",
+      "add_us": 0.6,
+      "search_us": 387.4,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "index-128",
+      "add_us": 0.58,
+      "search_us": 166.1,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "scan-double",
+      "add_us": 0.1,
+      "search_us": 233.5,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "current-kdtree",
+      "add_us": 0.91,
+      "search_us": 333.7,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "index-128",
+      "add_us": 0.62,
+      "search_us": 164.5,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "scan-double",
+      "add_us": 0.84,
+      "search_us": 232.5,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "current-kdtree",
+      "add_us": 0.96,
+      "search_us": 633.9,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "index-128",
+      "add_us": 0.57,
+      "search_us": 343.8,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "scan-double",
+      "add_us": 0.27,
+      "search_us": 581.8,
+      "match": true
+     }
+    ],
+    [
+     {
+      "size": 500,
+      "engine": "current-kdtree",
+      "add_us": 3.19,
+      "search_us": 25.1,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "index-128",
+      "add_us": 14.62,
+      "search_us": 27.1,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "scan-double",
+      "add_us": 0.91,
+      "search_us": 16.5,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "current-kdtree",
+      "add_us": 0.7,
+      "search_us": 38.4,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "index-128",
+      "add_us": 1.59,
+      "search_us": 19.8,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "scan-double",
+      "add_us": 0.18,
+      "search_us": 19.0,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "current-kdtree",
+      "add_us": 0.54,
+      "search_us": 48.4,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "index-128",
+      "add_us": 1.07,
+      "search_us": 26.7,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "scan-double",
+      "add_us": 0.18,
+      "search_us": 25.3,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "current-kdtree",
+      "add_us": 0.57,
+      "search_us": 76.0,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "index-128",
+      "add_us": 1.77,
+      "search_us": 38.7,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "scan-double",
+      "add_us": 0.8,
+      "search_us": 33.6,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "current-kdtree",
+      "add_us": 0.49,
+      "search_us": 104.7,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "index-128",
+      "add_us": 1.34,
+      "search_us": 56.0,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "scan-double",
+      "add_us": 0.79,
+      "search_us": 49.0,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "current-kdtree",
+      "add_us": 0.48,
+      "search_us": 172.0,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "index-128",
+      "add_us": 0.58,
+      "search_us": 85.8,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "scan-double",
+      "add_us": 0.11,
+      "search_us": 77.6,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "current-kdtree",
+      "add_us": 0.56,
+      "search_us": 254.1,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "index-128",
+      "add_us": 0.8,
+      "search_us": 117.3,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "scan-double",
+      "add_us": 0.1,
+      "search_us": 167.4,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "current-kdtree",
+      "add_us": 0.63,
+      "search_us": 355.1,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "index-128",
+      "add_us": 0.53,
+      "search_us": 163.7,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "scan-double",
+      "add_us": 0.6,
+      "search_us": 279.2,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "current-kdtree",
+      "add_us": 0.9,
+      "search_us": 533.4,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "index-128",
+      "add_us": 0.68,
+      "search_us": 217.3,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "scan-double",
+      "add_us": 0.53,
+      "search_us": 544.8,
+      "match": true
+     }
+    ]
+   ]
+  },
+  {
+   "id": "gun-128",
+   "label": "Gun-like: 11 axes, k 100, vectors limited to 128 bits",
+   "dims": 11,
+   "k": 100,
+   "vec": 16,
+   "runs": [
+    [
+     {
+      "size": 500,
+      "engine": "current-kdtree",
+      "add_us": 3.18,
+      "search_us": 25.2,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "index-128",
+      "add_us": 13.33,
+      "search_us": 26.5,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "scan-double",
+      "add_us": 0.95,
+      "search_us": 16.0,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "current-kdtree",
+      "add_us": 0.55,
+      "search_us": 38.3,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "index-128",
+      "add_us": 2.4,
+      "search_us": 23.3,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "scan-double",
+      "add_us": 0.21,
+      "search_us": 19.8,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "current-kdtree",
+      "add_us": 0.54,
+      "search_us": 45.4,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "index-128",
+      "add_us": 1.35,
+      "search_us": 40.9,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "scan-double",
+      "add_us": 0.14,
+      "search_us": 39.7,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "current-kdtree",
+      "add_us": 0.73,
+      "search_us": 73.9,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "index-128",
+      "add_us": 1.04,
+      "search_us": 39.0,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "scan-double",
+      "add_us": 0.1,
+      "search_us": 34.9,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "current-kdtree",
+      "add_us": 0.53,
+      "search_us": 104.5,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "index-128",
+      "add_us": 0.73,
+      "search_us": 57.5,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "scan-double",
+      "add_us": 0.08,
+      "search_us": 51.8,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "current-kdtree",
+      "add_us": 0.47,
+      "search_us": 226.6,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "index-128",
+      "add_us": 0.55,
+      "search_us": 86.1,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "scan-double",
+      "add_us": 0.09,
+      "search_us": 88.8,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "current-kdtree",
+      "add_us": 0.53,
+      "search_us": 343.1,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "index-128",
+      "add_us": 0.56,
+      "search_us": 172.1,
+      "match": true
+     },
+     {
+      "size": 32000,
+      "engine": "scan-double",
+      "add_us": 0.08,
+      "search_us": 300.2,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "current-kdtree",
+      "add_us": 1.03,
+      "search_us": 288.8,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "index-128",
+      "add_us": 0.8,
+      "search_us": 166.8,
+      "match": true
+     },
+     {
+      "size": 50000,
+      "engine": "scan-double",
+      "add_us": 0.87,
+      "search_us": 300.4,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "current-kdtree",
+      "add_us": 0.87,
+      "search_us": 843.2,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "index-128",
+      "add_us": 0.54,
+      "search_us": 230.4,
+      "match": true
+     },
+     {
+      "size": 100000,
+      "engine": "scan-double",
+      "add_us": 0.42,
+      "search_us": 566.0,
+      "match": true
+     }
+    ]
+   ]
+  },
+  {
+   "id": "surf-512",
+   "label": "Surf-like: 9 axes, k 35, 512-bit vectors",
+   "dims": 9,
+   "k": 35,
+   "vec": 64,
+   "runs": [
+    [
+     {
+      "size": 500,
+      "engine": "current-kdtree",
+      "add_us": 3.06,
+      "search_us": 13.7,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "index-128",
+      "add_us": 3.95,
+      "search_us": 12.7,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "scan-double",
+      "add_us": 0.52,
+      "search_us": 9.8,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "current-kdtree",
+      "add_us": 0.64,
+      "search_us": 20.6,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "index-128",
+      "add_us": 1.28,
+      "search_us": 12.7,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "scan-double",
+      "add_us": 0.21,
+      "search_us": 11.1,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "current-kdtree",
+      "add_us": 0.5,
+      "search_us": 19.1,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "index-128",
+      "add_us": 1.45,
+      "search_us": 10.9,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "scan-double",
+      "add_us": 0.18,
+      "search_us": 16.3,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "current-kdtree",
+      "add_us": 0.53,
+      "search_us": 21.9,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "index-128",
+      "add_us": 1.51,
+      "search_us": 13.2,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "scan-double",
+      "add_us": 0.69,
+      "search_us": 18.8,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "current-kdtree",
+      "add_us": 0.59,
+      "search_us": 40.0,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "index-128",
+      "add_us": 0.74,
+      "search_us": 20.9,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "scan-double",
+      "add_us": 0.1,
+      "search_us": 34.2,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "current-kdtree",
+      "add_us": 1.35,
+      "search_us": 57.4,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "index-128",
+      "add_us": 0.52,
+      "search_us": 28.2,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "scan-double",
+      "add_us": 0.23,
+      "search_us": 47.3,
+      "match": true
+     }
+    ]
+   ]
+  },
+  {
+   "id": "surf-128",
+   "label": "Surf-like: 9 axes, k 35, vectors limited to 128 bits",
+   "dims": 9,
+   "k": 35,
+   "vec": 16,
+   "runs": [
+    [
+     {
+      "size": 500,
+      "engine": "current-kdtree",
+      "add_us": 3.0,
+      "search_us": 13.5,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "index-128",
+      "add_us": 3.25,
+      "search_us": 13.2,
+      "match": true
+     },
+     {
+      "size": 500,
+      "engine": "scan-double",
+      "add_us": 0.77,
+      "search_us": 9.9,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "current-kdtree",
+      "add_us": 0.9,
+      "search_us": 21.7,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "index-128",
+      "add_us": 1.7,
+      "search_us": 15.7,
+      "match": true
+     },
+     {
+      "size": 1000,
+      "engine": "scan-double",
+      "add_us": 0.18,
+      "search_us": 11.5,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "current-kdtree",
+      "add_us": 0.53,
+      "search_us": 27.8,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "index-128",
+      "add_us": 1.47,
+      "search_us": 11.4,
+      "match": true
+     },
+     {
+      "size": 2000,
+      "engine": "scan-double",
+      "add_us": 0.2,
+      "search_us": 13.0,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "current-kdtree",
+      "add_us": 0.62,
+      "search_us": 21.7,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "index-128",
+      "add_us": 1.08,
+      "search_us": 12.8,
+      "match": true
+     },
+     {
+      "size": 4000,
+      "engine": "scan-double",
+      "add_us": 0.17,
+      "search_us": 19.8,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "current-kdtree",
+      "add_us": 0.57,
+      "search_us": 35.4,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "index-128",
+      "add_us": 1.42,
+      "search_us": 20.7,
+      "match": true
+     },
+     {
+      "size": 8000,
+      "engine": "scan-double",
+      "add_us": 0.69,
+      "search_us": 35.6,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "current-kdtree",
+      "add_us": 1.63,
+      "search_us": 55.9,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "index-128",
+      "add_us": 1.09,
+      "search_us": 44.2,
+      "match": true
+     },
+     {
+      "size": 16000,
+      "engine": "scan-double",
+      "add_us": 0.73,
+      "search_us": 102.2,
+      "match": true
+     }
+    ]
+   ]
+  }
+ ]
+}
