@@ -35,16 +35,16 @@ class PathMoverTest {
 
     @Test
     @Tag("THIRD-LEG")
-    @DisplayName("the searched third leg is its own bit, off until asked for, and independent of the steering bit")
-    void thirdLegPart() {
+    @DisplayName("the searched third leg is off until it is asked for, and the steering part does not turn it on")
+    void thirdLegSwitch() {
         PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
-        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
+        assertTrue(!mover.thirdLeg());
         mover.setSearch(PathMover.SEARCH_STEER);
-        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
-        mover.setSearch(PathMover.SEARCH_STEER | PathMover.SEARCH_THIRD_LEG);
-        assertTrue(mover.searches(PathMover.SEARCH_STEER) && mover.searches(PathMover.SEARCH_THIRD_LEG));
-        mover.setSearch(0);
-        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
+        assertTrue(!mover.thirdLeg());
+        mover.setThirdLeg(true);
+        assertTrue(mover.thirdLeg());
+        mover.setThirdLeg(false);
+        assertTrue(!mover.thirdLeg());
     }
 
     @Test

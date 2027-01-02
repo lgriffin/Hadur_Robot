@@ -108,8 +108,6 @@ public final class PathMover {
 
     /** {@link #setSearch}: how a leg is steered: the orbit shape's wall rule looks a step on (ORBIT-4). */
     public static final int SEARCH_STEER = 1;
-    /** THIRD-LEG: the third wave is priced on the cheapest third leg searched, not on the rough place. */
-    public static final int SEARCH_THIRD_LEG = 2;
 
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
@@ -188,6 +186,9 @@ public final class PathMover {
     private long stream = 1;
     /** Whether prices are read off the crowd's running sum; off only while the audit re-runs a search on the full read. */
     private boolean quick = true;
+
+    /** THIRD-LEG: whether the third wave is priced on the cheapest third leg searched, not on the rough place. */
+    private boolean thirdLeg;
     private final double[] headingsOn = new double[LEG_CAP];
     private final double[] headingsBack = new double[LEG_CAP];
     /** The state of a run played on plain numbers ({@link #reach}), and its place. */
@@ -275,6 +276,20 @@ public final class PathMover {
     public void setSearch(int bits) {
         this.search = bits;
         if (shape != null) shape.setEarly(searches(SEARCH_STEER));
+    }
+
+    /**
+     * THIRD-LEG: prices the third wave on a searched third leg when on; off, the default, it is priced on the rough place.
+     *
+     * @param on whether the third leg is searched
+     */
+    public void setThirdLeg(boolean on) {
+        this.thirdLeg = on;
+    }
+
+    /** Whether the third wave is priced on a searched third leg. */
+    boolean thirdLeg() {
+        return thirdLeg;
     }
 
     /** Whether the search part {@code part} is on. */
@@ -682,7 +697,7 @@ public final class PathMover {
                     Track on = s.states.n == 0 ? path : s.states;
                     int last = on.n - 1;
                     int sideAfter = s.drive.sideAt(Math.max(path.time[end], on.time[last] - 1));
-                    sum += searches(SEARCH_THIRD_LEG) ? thirdLeg(owed[j], on, last, sideAfter, 64 + i * 8 + j)
+                    sum += thirdLeg ? thirdLeg(owed[j], on, last, sideAfter, 64 + i * 8 + j)
                         : third(owed[j], on, last, sideAfter);
                 }
                 double price = (FLOOR + sum) * factor[i];

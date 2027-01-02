@@ -204,8 +204,10 @@ public enum Knob {
     MOV_SHAPE("mov.shape", 0, 1, true),
     /** CROWD-17: the path mover's later parts as a sum: 1 the kept plan carried as its orders across a change of waves, 2 the foreseen enemy keeps its turn, 4 a stop is dearer with no wave in the air, 8 the angles of a wave that have crossed us are left out of its price, 16 with 8 the slice of a passing wave that meets our body on the present tick counts as crossed too (off when not set). */
     MOV_PATH("mov.path", 0, 31, true),
-    /** CROWD-32: the path mover's search parts as a sum of {@code PathMover.SEARCH_*}: 1 the orbit shape's wall rule looks a step on, ORBIT-4, 2 the third wave is priced on a searched third leg (off when not set). */
-    MOV_SEARCH("mov.search", 0, 3, true),
+    /** CROWD-32: the path mover's search parts as a sum of {@code PathMover.SEARCH_*}: 1 the orbit shape's wall rule looks a step on, ORBIT-4 (off when not set). */
+    MOV_SEARCH("mov.search", 0, 1, true),
+    /** THIRD-LEG: with {@code mov.engine=2}, the path mover prices the third wave on a searched third leg (off when 0 or not set). */
+    MOV_THIRD("mov.third", 0, 1, true),
     /** GLIDE-1 at 1, with {@code mov.engine=2}: between shots the body slides along a wall and every slide ends on the wall as the gun cools (off when 0 or not set). */
     MOV_GLIDE("mov.glide", 0, 1, true),
     /** GLIDE-3: with {@code mov.glide=1}, the ticks a safer wall is counted for when the glide weighs leaving its wall for it (off when 0 or not set). */
