@@ -1,0 +1,15 @@
+# pc-glide-wall-2 (BENCH-685): one line a robot, merged key by key over the robot's shipped glide line (build-ablation.sh cfglist).
+mov.glide-wall=80 nn.PokerFace 1.9.1
+mov.glide-wall=80 florent.test.Toad 0.14t
+mov.glide-wall=80 cx.Lacrimas 1.36
+mov.glide-wall=80 cz.libors.Ogi v1
+mov.glide-wall=80 lrem.micro.FalseProphet Alpha
+mov.glide-wall=80 synnalagma.NeuralPremier 0.51
+mov.glide-wall=80 staticline.whiskey.Whiskey 0.6
+mov.glide-wall=80 cs.Nene 1.1.0
+mov.glide-wall=80 mn.Combat 3.25.0
+mov.glide-wall=80 whind.StrengthBee 0.6.4
+mov.glide-wall=80 divineomega.DivineBot 1.9.5
+mov.glide-wall=80 cs.s2.Seraphim 2.4.0
+mov.glide-wall=80 seed.Anastasia 1.0
+mov.glide-wall=80 cx.BlestPain 1.41

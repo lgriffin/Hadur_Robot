@@ -1,0 +1,4 @@
+# pc-glide-wall-2 (BENCH-685) arms: c master 3.27.4, aa its A/A copy, gw = master with the lines of plans/glide-wall-2-lines.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+gw | hadur117.Hadur 3.27.4gw | bisect/hadur117.Hadur_3.27.4gw.jar
