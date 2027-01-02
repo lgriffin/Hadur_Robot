@@ -64,7 +64,7 @@ class PcOpenLinesPlanTest {
         }
         String table = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
         String stopGo = table.substring(table.indexOf("static String[] stopGos()"), table.indexOf("static String[] heatJits()"));
-        for (String l : lines) if (l.contains("mov.stop-go=1")) assertTrue(!stopGo.contains(""" + l.substring(l.indexOf(' ') + 1) + """), "already plays stop-and-go: " + l);
+        for (String l : lines) if (l.contains("mov.stop-go=1")) assertTrue(!stopGo.contains("\"" + l.substring(l.indexOf(' ') + 1) + "\""), "already plays stop-and-go: " + l);
         assertTrue(queue.contains("fault_check.py ${W}-scan-$t || exit 1"), "a fault in the stage that counts stops the read");
         try (var plans = Files.list(Path.of("plans"))) {
             for (Path other : plans.filter(p -> p.toString().endsWith(".queue") && !p.endsWith("pc-open-lines.queue")).collect(Collectors.toList())) {
