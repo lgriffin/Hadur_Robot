@@ -15,3 +15,8 @@
 00:06:50 scan exit=0 in 7229 s
 00:06:50 start ordinary
 00:06:50 watching ordinary: 4 stop rule(s)
+00:15:16 ordinary exit=0 in 506 s
+00:15:16 start pick
+00:15:34 pick exit=0 in 17 s
+00:15:34 start doubt
+00:15:34 watching doubt: 4 stop rule(s)
