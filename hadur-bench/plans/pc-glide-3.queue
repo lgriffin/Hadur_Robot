@@ -1,0 +1,52 @@
+# pc-glide-3 (BENCH-687): the wall glide with a choice of wall (mov.glide=1,mov.glide-wall=80) on five robots that never had a fair read on it: Knight was left out of the earlier scans for its long battles, and the others were only played on the plain glide, or with weak shots. With them, JKHydra 1.4 with its shot power limit lifted (pow.cap=3.0). One stage, 24 seeds.
+# Arms (plans/pc-glide-3.arms): c master 3.27.4, aa its A/A copy, gh = master with the lines of plans/glide-3-lines.txt, merged key by key over each robot's shipped line (build-ablation.sh cfglist); the robots of plans/glide-3-shield-drop.txt leave the shield list in this arm.
+# Panel (panel-glide-3.txt), with the cloud lock on 12 fresh seeds, share v master / v the copy (95% low ends). None of them counts here:
+#   rsalesc.mega.Knight 0.6.28: +13.54 (+12.26) / +13.80 (+12.58), 12 of 12 up, share 93.4; its first read on the glide.
+#   jk.melee.Neuromancer 7.12: +9.08 (+6.31) / +10.10 (+7.10), 12 of 12 up, share 86.2.
+#   whind.Wisdom 0.5.1: +9.02 (+6.49) / +8.72 (+6.94), 12 of 12 up, share 93.6.
+#   jk.precise.Wintermute 0.8: +6.54 (+4.55) / +5.29 (+2.77), 12 of 12 and 11 of 12 up, share 85.5.
+#   tw.Exterminator 1.0: +3.21 (+2.53) / +3.72 (+3.21), 12 of 12 up, share 99.0, off the shield list; its earlier scan fired weak shots from the wall.
+#   jkong.JKHydra 1.4: pow.cap=3.0: +2.10 (+0.93) / +2.60 (+1.22) on seeds 6520001-12; damage dealt 17.9 to 25.0 a round.
+# Why this is not a closed lever (ledger C7, C8): the glide is banked on 58 robots and closed robot by robot; none of these glide robots had a read with the choice of wall. JKHydra's line is the lift of a cap chosen before its present movement (ledger C6, C8), with no floor under the power.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the host check clean (tools/hold_read.py, tools/host_level.py). Robot by robot, no group read.
+# Credit: from this card's fresh seeds only, the lead over the mean of master and the copy / 1,219 APS a robot. The switch-on is a separate PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished and no battle logged a fault (tools/fault_check.py).
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5740000, outside the cloud tests' 6400000s and 6500000s and the other PC cards. A rerun needs a new work directory and new seeds.
+# Size: live-match check 248 battles and 432 on the panel: 680 battles, about an hour with the build.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-glide-3 --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-glide-3
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_GLIDE_WALL" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && SHIELD_DROP=plans/glide-3-shield-drop.txt CONFIG=plans/glide-3-lines.txt CONFIG_SUFFIX=gh bash ./build-ablation.sh slistdrop,cfglist > ${W}/build-gh.log 2>&1 && ! grep -q "would be dropped" ${W}/build-gh.log && test -f bisect/hadur117.Hadur_${V}mdgh.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-glide-3.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24640 --arms plans/livematch.arms --out ${W}-livematch --label pc-glide-3-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-glide-3-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-glide-3.txt --seeds 24 --seed-base 5740000 --arms plans/pc-glide-3.arms --out ${W}-scan --label pc-glide-3 --shuffle-jobs
+  after: livematch
+  watch: field=6
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms gh
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-glide-3.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-glide-3-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-glide-3-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm gh --control c --copy aa --max-skips 60 --out ${OUT}/pc-glide-3-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-glide-3-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-glide-3-hold.md ${OUT}/pc-glide-3-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms gh --out ${OUT}/pc-glide-3-per-robot.md --out-tsv ${OUT}/pc-glide-3-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-glide-3-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-glide-3-results "The wall glide with a choice of wall on five more robots, and JKHydra 1.4 with its shot power limit lifted, read on the PC v master and its A/A copy" ${OUT}/pc-glide-3-livematch.md ${OUT}/pc-glide-3-hold.md ${OUT}/pc-glide-3-per-robot.md ${OUT}/pc-glide-3-per-robot.tsv ${OUT}/pc-glide-3-skips.txt ${OUT}/pc-glide-3-host.md ${OUT}/pc-glide-3-arms.tsv.gz
+  after: read

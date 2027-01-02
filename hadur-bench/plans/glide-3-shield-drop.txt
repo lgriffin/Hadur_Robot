@@ -1,0 +1,2 @@
+# pc-glide-3 (BENCH-687): robots on master's shield list that leave it in the line arm (build-ablation.sh slistdrop), because the shield drives first and would keep the glide out.
+tw.Exterminator 1.0

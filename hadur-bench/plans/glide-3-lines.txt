@@ -1,0 +1,7 @@
+# pc-glide-3 (BENCH-687): one line a robot, merged key by key over the robot's shipped line; the glide lines are written out whole, since a line of its own takes a robot off its group's line (build-ablation.sh cfglist).
+pow.cap=0.5,gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5,gun.span=1,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 rsalesc.mega.Knight 0.6.28
+mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 jk.melee.Neuromancer 7.12
+mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 whind.Wisdom 0.5.1
+mov.gear=4,mov.visit=0.5,gun.span=3,mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 jk.precise.Wintermute 0.8
+mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25,shd.heavy-first=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 tw.Exterminator 1.0
+pow.cap=3.0 jkong.JKHydra 1.4

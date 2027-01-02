@@ -1,0 +1,7 @@
+# pc-glide-3 (BENCH-687): five robots on the wall glide with a choice of wall, and JKHydra 1.4 with its shot power limit lifted.
+rsalesc.mega.Knight 0.6.28 | glide | rsalesc.mega.Knight_0.6.28.jar
+jk.melee.Neuromancer 7.12 | glide | jk.melee.Neuromancer_7.12.jar
+whind.Wisdom 0.5.1 | glide | whind.Wisdom_0.5.1.jar
+jk.precise.Wintermute 0.8 | glide | jk.precise.Wintermute_0.8.jar
+tw.Exterminator 1.0 | glide | tw.Exterminator_1.0.jar
+jkong.JKHydra 1.4 | power | jkong.JKHydra_1.4.jar
