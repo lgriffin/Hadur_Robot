@@ -1,0 +1,60 @@
+# pc-third-leg-wide (BENCH-683): the path mover pricing its third wave on a searched third leg (THIRD-LEG, `mov.third=1`), robot by robot, on 120 robots that have never had it. Two stages; only stage 2 counts. The switch is off by default and stays off unless it holds on a robot here.
+# Needs THIRD-LEG (PR 3550) on master. Runs after pc-third-leg, which reads the same switch on 20 strong or learning robots; none of them is here.
+# Start rule (tools/third_leg_wide.py, run by prep): when pc-third-leg's scan on this machine shows the third leg clearly worse, that is, its mean share gap over those robots has its 95% HIGH end below zero against master and against the copy, this card stops before its first battle. No scan, or under 10 robots in it, is no evidence and the card plays.
+# Robots (panel-third-leg-wide.txt): the 120 with the most room left among unshielded robots that play the path mover on master with the wall rule (PR 3552). On the day, prep drops any robot whose line has moved off the path mover or onto the wall glide or stop-and-go, where the third leg does nothing; under 60 left, the card stops.
+# Arms (plans/pc-third-leg-wide.arms): c = master, aa = its A/A copy, tw = master with each robot's whole line as master has it that day plus `mov.third=1`, so the only difference is the third leg.
+# Stage 1 (filter, credits nothing): 3 seeds from 5720000, 120 x 3 x 3 = 1,080 battles. Selection rule, fixed here (tools/sweep_select.py): a robot goes to stage 2 when tw's mean lead over c reaches the bar and it leads on at least 2 of the 3 seeds, all 3 pairs finished. The bar is the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 24 leads are kept. About one robot in 15 with no real gain passes by chance. Stage 1 also gives the class read: the mean over all the robots v both controls, and damage taken from bullets (tools/third_leg_read.py). A class lead with both low ends above zero credits nothing by itself and asks for a class card on fresh seeds.
+# Stage 2 (the only stage that counts): the picks on 24 fresh seeds from 5722000, c, aa and tw: at most 24 x 3 x 24 = 1,728 battles. Bank rule: the third leg holds on a robot when its 95% low end is above zero against master and against the A/A copy on these seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with it (tools/host_level.py). False holders to expect: under one.
+# Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS. The switch-on is a separate PR.
+# Why it could win (ledger C7), and the odds: the path mover already searches a two-leg path over the first two waves and prices the third roughly; searching that leg is the deeper lookahead nobody has read on these robots. The odds are modest: a one-seed cloud screen on nine strong robots was level (+0.1 hits per 100), and the closed third-wave price on the old surf (`mov.wave-depth=3`) was flat.
+# Size: 248 live-match + 1,080 + up to 1,728 = up to 3,056 battles: one to two hours, with 20 minutes of builds and fetch.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of stage 2 has at least 22 of its 24 battles finished and no stage-2 battle logged a fault (tools/fault_check.py); faults in stage 1 are listed in the PR and stop nothing.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over 100 battles on tw in stage 1 and over 24 in stage 2, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop, the start rule included.
+# Seeds: PC seeds from 5720000, on no other PC card and outside the cloud's 6400000s. A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-third-leg-wide --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-third-leg-wide
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_THIRD" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && python3 tools/third_leg_wide.py panel-third-leg-wide.txt --prior work/pc-third-leg-scan/arms.tsv --out-panel ${W}/panel.txt --out-lines ${W}/lines.txt && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=${W}/lines.txt CONFIG_SUFFIX=tw bash ./build-ablation.sh cfglist > ${W}/build-tw.log 2>&1 && ! grep -q "would be dropped" ${W}/build-tw.log && test -f bisect/hadur117.Hadur_${V}tw.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set ${W}/panel.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24600 --arms plans/livematch.arms --out ${W}-livematch --label pc-third-leg-wide-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-third-leg-wide-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set ${W}/panel.txt --seeds 3 --seed-base 5720000 --arms plans/pc-third-leg-wide.arms --out ${W}-screen --label pc-third-leg-wide-screen --shuffle-jobs
+  after: livematch
+  watch: field=120
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms tw
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel ${W}/panel.txt --arms tw --control c --copy aa --seeds 3 --min-bar 1.0 --sd-mult 1.5 --min-wins 2 --max 24 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-third-leg-wide-stage1.tsv && python3 tools/third_leg_read.py ${W}-screen/arms.tsv --arm tw --control c --copy aa --out ${OUT}/pc-third-leg-wide-stage1-damage.md && python3 ../data/tools/multiarm.py ${W}-screen/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-third-leg-wide-stage1-class.md
+  after: screen
+
+scan | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-tw.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-tw.txt --seeds 24 --seed-base 5722000 --arms plans/pc-third-leg-wide.arms --out ${W}-scan --label pc-third-leg-wide --shuffle-jobs; fi
+  after: select
+  watch: field=24
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms tw
+  stop: stall 30m
+
+read | (python3 tools/fault_check.py ${W}-screen > ${OUT}/pc-third-leg-wide-stage1-faults.txt || true) && if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-tw.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-tw.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && python3 tools/fault_check.py ${W}-scan && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-third-leg-wide-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-third-leg-wide-skips.txt && python3 tools/third_leg_read.py ${W}-scan/arms.tsv --arm tw --control c --copy aa --out ${OUT}/pc-third-leg-wide-damage.md && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm tw --control c --copy aa --max-skips 60 --out ${OUT}/pc-third-leg-wide-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-third-leg-wide-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-third-leg-wide-hold.md ${OUT}/pc-third-leg-wide-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms tw --out ${OUT}/pc-third-leg-wide-per-robot.md --out-tsv ${OUT}/pc-third-leg-wide-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-third-leg-wide-hold.md || exit 1; else echo "No robot passed stage 1: nothing was read in stage 2." > ${OUT}/pc-third-leg-wide-hold.md; fi && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-third-leg-wide-stage1-arms.tsv.gz
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-third-leg-wide-results "The searched third leg on 120 more path-mover robots: stage-1 screen and stage-2 reads v master and its A/A copy" $(ls ${OUT}/pc-third-leg-wide-livematch.md ${OUT}/pc-third-leg-wide-stage1.tsv ${OUT}/pc-third-leg-wide-stage1-class.md ${OUT}/pc-third-leg-wide-stage1-damage.md ${OUT}/pc-third-leg-wide-stage1-faults.txt ${OUT}/pc-third-leg-wide-stage1-arms.tsv.gz ${OUT}/pc-third-leg-wide-hold.md ${OUT}/pc-third-leg-wide-damage.md ${OUT}/pc-third-leg-wide-per-robot.md ${OUT}/pc-third-leg-wide-per-robot.tsv ${OUT}/pc-third-leg-wide-skips.txt ${OUT}/pc-third-leg-wide-host.md ${OUT}/pc-third-leg-wide-arms.tsv.gz 2>/dev/null)
+  after: read

@@ -1,0 +1,4 @@
+# pc-third-leg-wide (BENCH-683) arms, both stages: c = master, aa = its A/A copy, tw = master with each robot's whole line of the day plus mov.third=1 (written by prep, tools/third_leg_wide.py).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+tw | hadur117.Hadur 3.27.4tw | bisect/hadur117.Hadur_3.27.4tw.jar
