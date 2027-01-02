@@ -1,5 +1,4 @@
-# pc-lines-jan2 (BENCH-690): three robots read one by one (holder), and the robots where the pass gun read best in a replay, read as one group (pass).
-dev.kurtw.KurtBot 0.2 | holder | dev.kurtw.KurtBot_0.2.jar
+# pc-lines-jan2 (BENCH-690): two robots read one by one (holder), and the robots where the pass gun read best in a replay, read as one group (pass).
 EBBU.Sim2 1.02 | holder | EBBU.Sim2_1.02.jar
 rh.abs.Xwing 2.1 | holder | rh.abs.Xwing_2.1.jar
 tjk.deBroglie rev0108 | pass | tjk.deBroglie_rev0108.jar

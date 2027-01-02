@@ -22,7 +22,7 @@ class PcLinesJan2PlanTest {
 
     @Test
     @Tag("BENCH-690")
-    @DisplayName("pc-lines-jan2: three lines read one by one and the pass gun on 18 robots read as one group, the day's lines checked, 24 seeds v c and v A/A")
+    @DisplayName("pc-lines-jan2: two lines read one by one and the pass gun on 18 robots read as one group, the day's lines checked, 24 seeds v c and v A/A")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-lines-jan2.queue"));
         String arms = Files.readString(Path.of("plans/pc-lines-jan2.arms"));
@@ -33,7 +33,7 @@ class PcLinesJan2PlanTest {
         assertTrue(queue.contains("  stop: skips 60 over 100 arms ln\n"), "skip stop on the line arm");
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("want=$((3 * N))") && queue.contains("fault_check.py ${W}-scan && "), "22 of 24 battles in each cell and no fault");
         assertTrue(queue.contains("for r in holder pass; do ") && queue.contains("> ${W}/$r.tsv || exit 1; done"), "the two reads see their own robots only");
-        assertTrue(queue.contains("hold_read.py ${W}/holder.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-jan2-hold.md"), "the three robots one by one");
+        assertTrue(queue.contains("hold_read.py ${W}/holder.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-jan2-hold.md"), "the two robots one by one");
         assertTrue(queue.contains("wall_group.py read ${W}/pass.tsv --arm ln --seeds 24 --host ${OUT}/pc-lines-jan2-host.md"), "the group read with this card's seeds");
         assertTrue(queue.contains("verdict.py ${OUT}/pc-lines-jan2-hold.md ${OUT}/pc-lines-jan2-host.md && "), "a HOLD the host check rejected is published as NOT COUNTED");
         assertTrue(queue.contains("# The reading, fixed before the run") && queue.contains("Why this is not a closed lever"), "the header states the rule and the reason");
@@ -42,8 +42,8 @@ class PcLinesJan2PlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-lines-jan2-results") && queue.contains("set ALERT = lgriffin"));
 
         List<String> panel = rows("panel-lines-jan2.txt");
-        assertEquals(21, new HashSet<>(panel).size(), "no robot twice");
-        assertEquals(3, panel.stream().filter(r -> r.contains(" | holder | ")).count(), "robots read one by one");
+        assertEquals(20, new HashSet<>(panel).size(), "no robot twice");
+        assertEquals(2, panel.stream().filter(r -> r.contains(" | holder | ")).count(), "robots read one by one");
         assertEquals(18, panel.stream().filter(r -> r.contains(" | pass | ")).count(), "robots in the group");
         assertTrue(queue.contains("watch: field=" + panel.size() + "\n"), "the scan watches the panel's size");
         List<String> keys = rows("plans/lines-jan2-keys.txt");
