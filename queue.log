@@ -9,3 +9,11 @@
 07:21:52 start screen
 07:21:52 watching screen: 4 stop rule(s)
 07:38:36 progress screen: 1201/2340 (51%) battles, 4305/h, ETA 16 min, 0 failed, skips 24.6/battle (last 100), aa -0.27, k1 -3.71, k2 -9.45, k3 -0.65, k4 -1.25
+07:57:00 screen exit=0 in 2108 s
+07:57:00 start select
+07:57:00 select exit=0 in 0 s
+07:57:00 start scan-k1
+07:57:00 watching scan-k1: 4 stop rule(s)
+08:01:53 scan-k1 exit=0 in 292 s
+08:01:53 start scan-k2
+08:01:53 watching scan-k2: 4 stop rule(s)
