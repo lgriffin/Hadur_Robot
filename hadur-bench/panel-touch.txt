@@ -1,0 +1,3 @@
+# pc-touch (BENCH-684): robots whose line held on 12 fresh cloud seeds; each needs its line in plans/touch-lines.txt.
+kc.mega.BeepBoop 2.0 | touch | kc.mega.BeepBoop_2.0.jar
+pl.Patton.GeneralPatton 1.54 | touch | pl.Patton.GeneralPatton_1.54.jar
