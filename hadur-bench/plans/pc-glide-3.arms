@@ -1,0 +1,4 @@
+# pc-glide-3 (BENCH-687) arms: c master 3.27.4, aa its A/A copy, gh = master with the lines of plans/glide-3-lines.txt and the robots of plans/glide-3-shield-drop.txt off the shield list.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+gh | hadur117.Hadur 3.27.4mdgh | bisect/hadur117.Hadur_3.27.4mdgh.jar
