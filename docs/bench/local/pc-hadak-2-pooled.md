@@ -1,5 +1,7 @@
 # hk against c and aa, pooled over 30 robots
 
+> Correction, 2 January 2027: arm `hk` used Hadak only on robots that have a settings line, which is 29 of the 30 here. On MagicD3 0.41, which has none, it was a copy of master. Robots with no line are read by `pc-hadak-3` (BENCH-684).
+
 Pooled v c: +0.31 (95% low end -0.13). Pooled v aa: +0.22 (95% low end -0.15). Verdict: NOT PASSED (PASS = both low ends above zero).
 
 Skipped turns a battle: aa 13.7, c 14.2, hk 14.3.
