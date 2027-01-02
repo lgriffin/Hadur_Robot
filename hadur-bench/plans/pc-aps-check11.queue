@@ -1,0 +1,54 @@
+# 1v1, APS check 11 (BENCH-691): master with Hadak, our own neighbour search, in place of KdTree (PR 3571), against the robot live on LiteRumble (the v3.27.4 release asset,
+# which still searches with KdTree), over today's live field. Check 10's shape (BENCH-675). Started by the PC card runner from plans/pc-run-list.txt (plain "queue.ps1 run"); by hand:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-aps-check11 --fresh
+# One bench queue, RoboRumble workers at 0, unpinned, 16 workers, truth log off. Every step resumes; no step needs a decision. 1,219 robots x 3 arms x 2 fresh seeds from 3950000 =
+# 7,314 battles plus 124 live-match battles. Check 10 played the same 7,314 in 10.9 h (564 an hour) with its live-match step, so this takes about 11 hours with the master build
+# and the jar fetch.
+#
+# Why it should win (the PC card rule): it measures, it ships nothing. c is the release asset downloaded from GitHub and checked by its sha256 (8d62b4cfcb6033ae...). aa is that jar
+# renamed 3.27.4aa (the A/A pair), and m is master as the next release would ship it, renamed 3.27.4m. m is built from master when the card starts; tools/aps11_jars.sh prints
+# the commit and keeps it in bisect/aps11/m-commit.txt, and the read prints it again. The jar script stops unless c and aa carry the KdTree class and m does not.
+# The field is census-live-2jan.txt: every robot on the LiteRumble rankings at 08:05 UTC on 2 Jan, the same names as check 10's 1 Jan field except stelo.EtudeNano 1.1 for 1.0,
+# every jar fetched in the prep before any battle. The v3.27.4 tag is on no branch, so the prep fetches it for the changed-robot split.
+# This card is a measurement and carries no bar. The read prints m - c and aa - c over the robots with 95% intervals and the A/A band (multiarm.py, which also gives skipped turns
+# a battle and engine disables per arm), per-robot differences, tools/aps_split.py (expected APS and PWIN for each arm, the robots under 50, m - c against check 10's +0.135, and
+# the split between robots whose settings changed since v3.27.4 and everyone else), and, because Hadak is the change on trial, skipped turns per 1,000 ticks by arm
+# (tools/skip_rate.py) and every battle whose robot logged a fault (tools/fault_check.py; a fault is reported, it does not stop the read).
+# Stop rules (docs/bench/watch.md), as check 10: the census step halts on 30 failed battles, an arm scoring nothing in 8, no battle in 30 minutes, an A/A outside its z 3 band after 20%,
+# and on skipped turns only when the machine is sick: 200+ a battle over the last 400 of c, aa and m, or 80+ that is also twice the first 400's (a build-up).
+# Every battle fought is kept and a rerun resumes. ALERT opens an issue for the owner on any stop.
+
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-aps-check11
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && git fetch -q origin tag v3.27.4 && git rev-parse -q --verify "v3.27.4^{commit}" && mkdir -p bisect work && (cd .. && mvn -q -DskipTests package) && bash tools/aps11_jars.sh && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set census-live-2jan.txt && test -f opponents/fnh.mega.DumDum_2.0.jar && test -f opponents/stelo.EtudeNano_1.1.jar && mvn -q compile
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 2 --seed-base 23980 --arms plans/livematch.arms --out ${W}-livematch --label pc-aps-check11-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-aps-check11-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+census | ./bench-top20.sh ${C} ${P} --set census-live-2jan.txt --seeds 2 --seed-base 3950000 --arms plans/pc-aps-check11.arms --out ${W} --label pc-aps-check11 --shuffle-jobs
+  after: livematch
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: skips 200 over 400 arms c aa m
+  stop: skips 80 over 400 rise 2 arms c aa m
+  stop: stall 30m
+  stop: aa after 20%
+
+read | python3 ../data/tools/multiarm.py ${W}/arms.tsv --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check11.md && python3 tools/per_robot.py ${W}/arms.tsv --arms m --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check11-per-robot.md --out-tsv ${OUT}/pc-aps-check11-per-robot.tsv && python3 tools/aps_split.py ${W}/arms.tsv --ref v3.27.4 --prior 0.135 --prior-label "check 10 (1 Jan, master e546f0d9b3e against v3.27.3)" --field 1219 --commit bisect/aps11/m-commit.txt --title "pc-aps-check11: expected APS, PWIN and the changed-robot split" --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check11-split.md --out-changed ${OUT}/pc-aps-check11-changed.tsv && python3 tools/skip_rate.py ${W} --out ${OUT}/$(date +%Y-%m-%d)_pc-aps-check11-skips.md && (python3 tools/fault_check.py ${W} > ${OUT}/$(date +%Y-%m-%d)_pc-aps-check11-faults.md || test $? -eq 1)
+  after: census
+
+pr | bash tools/open_results_pr.sh claude/pc-aps-check11-results "1v1 APS check 11: master with Hadak against the live v3.27.4 release over today's live field" ${OUT}/*_pc-aps-check11*.md ${OUT}/pc-aps-check11-livematch.md ${OUT}/pc-aps-check11-per-robot.tsv ${OUT}/pc-aps-check11-changed.tsv
+  after: read
