@@ -3442,7 +3442,8 @@ public final class DuelController {
         // END-4: the last of our lead is kept once the enemy can no longer fire.
         double firePower = PowerPolicy.payable(bulletPower, in.energy());
         // POW-16: an x.x5 power whose speed the opponent misreads from our energy drop, for an opponent the table names.
-        if (x5Power && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
+        // GLIDE-1: a shot on a touch keeps its full power.
+        if (x5Power && !gliding && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
         boolean end4 = !Double.isNaN(firePower) && PowerPolicy.holdsLastShot(in.energy(), firePower,
             lastEnemyEnergy, smallestEnemyPower);
         if (end4 != end4Holding) {
@@ -3452,7 +3453,8 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = gapHolds(in) || raceHold;
+        // GLIDE-1: the glide times each slide to end as the gun cools, so no gap is waited for.
+        boolean gapHold = (gapHolds(in) && !gliding) || raceHold;
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0

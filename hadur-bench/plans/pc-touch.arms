@@ -1,0 +1,4 @@
+# pc-touch (BENCH-684) arms: c master 3.27.4, aa its A/A copy, ln = master with the lines of plans/touch-lines.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ln | hadur117.Hadur 3.27.4ln | bisect/hadur117.Hadur_3.27.4ln.jar
