@@ -213,6 +213,7 @@ public class MoveController {
     private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
 
     /** CROWD-1: the danger crowd, null while off (duel only). */
+    private ChargerAims chargerAims;
     private DangerCrowd crowd;
 
     /**
@@ -416,6 +417,16 @@ public class MoveController {
         }
         shot.aimStates = aims;
         crowd.tag(shot, raw, state);
+    }
+
+    /** RAM-42: close shots are priced by the plain aims the opponent was seen to use (off unless a line says so). */
+    public void setChargerAims(boolean on) {
+        chargerAims = on ? new ChargerAims() : null;
+    }
+
+    /** RAM-42: what the opponent's close shots have shown, or null while it is off. */
+    ChargerAims chargerAims() {
+        return chargerAims;
     }
 
     /** CROWD-1: the crowd, or null while it is off; for tests and records. */
@@ -1504,6 +1515,7 @@ public class MoveController {
         teach(view -> view.logBulletHits, hitWave, hitGF, currentRound, currentTime);
         // CROWD-3: a bullet seen scores every member of the crowd and teaches the bullet-taught ones.
         if (crowd != null) crowd.onBullet(hitWave, DiaUtils.absoluteBearing(hitWave.sourceLocation, bulletLocation));
+        if (chargerAims != null) chargerAims.onBullet(hitWave, DiaUtils.absoluteBearing(hitWave.sourceLocation, bulletLocation));
         if (sampleSink != null) {
             // Laid out as setSampleSink says: the flattener point, then two extra slots.
             double[] sample = Arrays.copyOf(sampleFormula.dataPointFromWave(hitWave), SAMPLE_WIDTH);
@@ -2182,6 +2194,7 @@ public class MoveController {
         if (owner != null && !owner.isEmpty() && !owner.equals(w.botName)) return;
         teach(view -> view.logBulletHits, w, w.guessFactor(bulletLocation), currentRound, currentTime);
         if (crowd != null) crowd.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
+        if (chargerAims != null) chargerAims.onBullet(w, DiaUtils.absoluteBearing(w.sourceLocation, bulletLocation));
     }
 
     /** Floor for a neighbour's squared distance, so an exact match weighs a lot but not infinitely. */

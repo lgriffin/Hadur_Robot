@@ -302,7 +302,7 @@ public final class NearDrive {
                 swept.from(opening.under[k]);
                 // The second leg's first state is the first leg's last.
                 swept.add(w, plan.two.ours, 1);
-                price += Rules.getBulletDamage(w.bulletPower()) * mass(ctrl.crowd(), w, swept, plan.two.ours);
+                price += Rules.getBulletDamage(w.bulletPower()) * mass(ctrl.crowd(), ctrl.chargerAims(), w, swept, plan.two.ours);
             }
             if (price >= least) continue;
             Wave shot = opening.shot;
@@ -312,7 +312,7 @@ public final class NearDrive {
                     shots.add(shot);
                     ctrl.readAhead(shot, opening.run.states(), air);
                 }
-                price += damage * mass(ctrl.crowd(), shot, plan.two.ours);
+                price += damage * mass(ctrl.crowd(), ctrl.chargerAims(), shot, plan.two.ours);
             }
             if (price < least) {
                 least = price;
@@ -468,9 +468,13 @@ public final class NearDrive {
 
     /** {@link #mass(DangerCrowd, Wave, Swept, Track)} over one leg. */
     static double mass(DangerCrowd crowd, Wave w, Track way) {
+        return mass(crowd, null, w, way);
+    }
+
+    private static double mass(DangerCrowd crowd, ChargerAims aims, Wave w, Track way) {
         Swept swept = new Swept();
         swept.add(w, way, 0);
-        return mass(crowd, w, swept, way);
+        return mass(crowd, aims, w, swept, way);
     }
 
     /**
@@ -480,16 +484,22 @@ public final class NearDrive {
      * @param swept what the wave sweeps over the whole plan
      * @param way the plan's last leg
      */
-    private static double mass(DangerCrowd crowd, Wave w, Swept swept, Track way) {
+    private static double mass(DangerCrowd crowd, ChargerAims aims, Wave w, Swept swept, Track way) {
         if (!swept.any) {
             double x = way.x[way.n - 1];
             double y = way.y[way.n - 1];
             if (w.checkWavePosition(x, y, way.time[way.n - 1], false, null) != Wave.WavePosition.MIDAIR) return 0;
             double at = Math.atan2(x - w.sourceLocation.x, y - w.sourceLocation.y);
             double half = Math.atan(18.0 / Math.max(18.0, w.sourceLocation.distance(x, y)));
-            return crowd.window(w, at - half, at + half);
+            return window(crowd, aims, w, at - half, at + half);
         }
         Wave.Intersection span = swept.angles.span();
-        return span == null ? 0 : crowd.window(w, span.angle - span.bandwidth, span.angle + span.bandwidth);
+        return span == null ? 0 : window(crowd, aims, w, span.angle - span.bandwidth, span.angle + span.bandwidth);
+    }
+
+    /** RAM-42: a close shot is read by the plain aims it was seen to use, any other by the crowd. */
+    private static double window(DangerCrowd crowd, ChargerAims aims, Wave w, double low, double high) {
+        double mass = crowd.window(w, low, high);
+        return aims == null || !ChargerAims.close(w) ? mass : aims.mass(w, low, high, mass);
     }
 }
