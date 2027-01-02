@@ -1,0 +1,1 @@
+fault_check: work/pc-hadak-3-scan: 0 of 1080 battles logged a fault
