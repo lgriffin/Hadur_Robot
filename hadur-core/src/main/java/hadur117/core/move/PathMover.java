@@ -108,6 +108,8 @@ public final class PathMover {
 
     /** {@link #setSearch}: how a leg is steered: the orbit shape's wall rule looks a step on (ORBIT-4). */
     public static final int SEARCH_STEER = 1;
+    /** THIRD-LEG: the third wave is priced on the cheapest third leg searched, not on the rough place. */
+    public static final int SEARCH_THIRD_LEG = 2;
 
     private static final double FULL = 8.0;
     /** The enemy hit rate on us under which the orbit shape looks far ahead for walls. */
@@ -679,7 +681,9 @@ public final class PathMover {
                 if (owed[j] != null) {
                     Track on = s.states.n == 0 ? path : s.states;
                     int last = on.n - 1;
-                    sum += third(owed[j], on, last, s.drive.sideAt(Math.max(path.time[end], on.time[last] - 1)));
+                    int sideAfter = s.drive.sideAt(Math.max(path.time[end], on.time[last] - 1));
+                    sum += searches(SEARCH_THIRD_LEG) ? thirdLeg(owed[j], on, last, sideAfter, 64 + i * 8 + j)
+                        : third(owed[j], on, last, sideAfter);
                 }
                 double price = (FLOOR + sum) * factor[i];
                 int key = i * 8 + 1 + j;
@@ -1049,6 +1053,18 @@ public final class PathMover {
     /** A third wave's part of a price: its weight on the cheapest place the path could still reach, at a discount. */
     private double third(Wave w, Track on, int end, int side) {
         return THIRD * weight(w) * roughly(w, on, end, side);
+    }
+
+    /** THIRD-LEG: a third wave's part of a price on the cheapest third leg searched from state {@code end} of {@code on}, at the same discount. */
+    private double thirdLeg(Wave w, Track on, int end, int side, int key) {
+        double least = Double.POSITIVE_INFINITY;
+        for (Leg leg : legs(on, end, side, w, null, key)) {
+            Wave.Intersection swept = sweptBy(w, leg.states);
+            if (swept == null) continue;
+            least = Math.min(least, mass(w, swept, Math.min(2, MoveController.PASSING_SLOT)));
+        }
+        if (least == Double.POSITIVE_INFINITY) return third(w, on, end, side);
+        return THIRD * weight(w) * least;
     }
 
     /** The cheapest body-wide place on {@code w} between where the two orbits from state {@code end} of {@code on} would meet it. */
