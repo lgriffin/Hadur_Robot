@@ -1,0 +1,6 @@
+aa v kinsen.melee.Angsaichmophobia 1.8c skips 17.2 a battle (limit 60: PASS)
+aa v md.November 1.0 skips 17.0 a battle (limit 60: PASS)
+c v kinsen.melee.Angsaichmophobia 1.8c skips 16.9 a battle (limit 60: PASS)
+c v md.November 1.0 skips 20.1 a battle (limit 60: PASS)
+k2 v kinsen.melee.Angsaichmophobia 1.8c skips 22.2 a battle (limit 60: PASS)
+k2 v md.November 1.0 skips 17.5 a battle (limit 60: PASS)
