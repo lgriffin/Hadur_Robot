@@ -1,0 +1,10 @@
+fnh.mega.DumDum 2.0 | rumble-1 | fnh.mega.DumDum_2.0.jar
+jk.mega.DrussGT 4.0.2 | rumble-1 | jk.mega.DrussGT_4.0.2.jar
+nn.PokerFace 1.9.1 | rumble-1 | nn.PokerFace_1.9.1.jar
+cb.fire.Firestarter 2.0f | rumble-1 | cb.fire.Firestarter_2.0f.jar
+dft.Immortal 1.40 | rumble-1 | dft.Immortal_1.40.jar
+rh.Intra 2.1DomoKN | rumble-1 | rh.Intra_2.1DomoKN.jar
+abc.tron3.Tron 3.11 | rumble-1 | abc.tron3.Tron_3.11.jar
+damij.mega.Boque aaah | rumble-1 | damij.mega.Boque_aaah.jar
+cb.Domogled 1.2 | rumble-1 | cb.Domogled_1.2.jar
+rampancy.Durandal 2.2d | rumble-1 | rampancy.Durandal_2.2d.jar
