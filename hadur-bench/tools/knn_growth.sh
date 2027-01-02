@@ -4,6 +4,9 @@
 # The tree is gone from master (PR 3571), so its source and Hadak's, as they were just before that PR, are taken out of
 # history (git archive, nothing checked out) and compiled with the driver docs/hadak/growth-run/Growth.java from master.
 # Each setting runs RUNS times in fresh JVMs, alternating the fill and timing order (fwd, rev), into OUTDIR/*.tsv.
+# Windows (Git Bash, as the queue runner uses): the classpath separator is ";", the java output's CRLF is read by Python's text mode,
+# the locale is pinned so printf writes decimal points, and any failure (compile, a run over 25 minutes, a missing commit) exits non-zero
+# so the step fails cleanly and the runner goes on to the next card.
 # KNN_GROWTH_QUICK=1 shortens the sizes for a dry run; its output is never a result.
 set -euo pipefail
 work="$1"; out="$2"; runs="${3:-7}"
@@ -29,7 +32,7 @@ fi
   echo "cpu=$cpu"
   echo "logical_processors=$( (nproc 2>/dev/null || echo "${NUMBER_OF_PROCESSORS:-?}") )"
   echo "os=$(uname -sr)"
-  echo "java=$(java -version 2>&1 | grep -i 'version' | head -1)"
+  echo "java=$(java -version 2>&1 | tr -d '\r' | grep -i 'version' | head -1)"
   echo "default_max_vector_size_bytes=$defvec"
   echo "commit=$(git rev-parse --short HEAD)"
   echo "source_commit=$pre^"
@@ -44,7 +47,7 @@ for i in $(seq 1 "$runs"); do
   for cfg in "$gun" "$surf"; do
     for vec in $vecs; do
       f="$out/${cfg// /_}-v$vec-r$i-$order.tsv"
-      java -XX:MaxVectorSize="$vec" -cp "$work/cls" hadak.bench.Growth $cfg "$order" > "$f"
+      timeout 1500 java -Duser.language=en -Duser.country=US -XX:MaxVectorSize="$vec" -cp "$work/cls" hadak.bench.Growth $cfg "$order" > "$f"
       echo "knn_growth: run $i/$runs ${cfg// /_} vec $vec $order done"
     done
   done

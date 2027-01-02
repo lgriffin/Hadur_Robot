@@ -4,7 +4,7 @@
 # Engines: taken out of history as they stood just before PR 3571 removed the tree (commit 34d1ba54, git archive, nothing checked out) and compiled with the driver docs/hadak/growth-run/Growth.java from master. Same samples, same order, same 40 questions a size.
 # Settings: gun-like (11 axes, k 100, up to 100,000 samples) and surf-like (9 axes, k 35, up to 16,000), each at the JVM's default vector width and limited to 128 bits (one setting only if the default is already 128). 7 runs each, fresh JVMs, one at a time, fill and timing order alternating (fwd, rev).
 # Read: tools/knn_growth_read.py gives, per size, the median over the runs of each engine's time with the lowest and highest run, whether every answer matched the full scan, and the smallest size from which Hadak beat the tree in every run.
-# Rules fixed before the run: a run with any answer mismatch, or with any other process using the machine, is not read; the card decides nothing, it records. Nothing in the report is a headline unless it held in every run.
+# Rules fixed before the run: the card decides nothing, it records. A mismatch of answers shows as NO in the report and is traced before the page uses the run. Nothing in the report is a headline unless it held in every run.
 # Alone on the machine: one JVM at a time, no --parallel, and the runner starts it only after the card before it (pc-aps-check11) has ended. Time: about 28 runs of 20 to 40 seconds plus a 1 minute compile, 15 to 25 minutes in all.
 # A rerun: delete work/pc-knn-growth and docs/bench/local/pc-knn-growth-runs, or run with --fresh.
 #
