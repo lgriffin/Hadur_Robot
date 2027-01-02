@@ -1,0 +1,4 @@
+eem.zapper v6.06 | next | eem.zapper_v6.06.jar
+jkong.JKHydra 1.4 | next | jkong.JKHydra_1.4.jar
+jk.melee.Neuromancer 7.12 | next | jk.melee.Neuromancer_7.12.jar
+kc.micro.rammer.MaxRisk 0.6 | next | kc.micro.rammer.MaxRisk_0.6.jar
