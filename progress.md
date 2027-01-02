@@ -1,6 +1,6 @@
 # Queue pc-losses-jan2: progress
 
-Updated 2027-01-02 02:10:11 PC time (02:10 UTC), runner pid 38644.
+Updated 2027-01-02 02:25:20 PC time (02:25 UTC), runner pid 38644.
 
 - `prep` done, exit 0 in 1 min
 - `livematch` done, exit 0 in 14 min
@@ -34,25 +34,27 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**0 of 4824 battles** (0%), 0 failed. Running 0 min. Last battle 0 min ago.
+**486 of 4824 battles** (10%), 0 failed. Running 15 min, 1911 battles/h, about 2.3 h left (ends ~04:41 PC time). Last battle 0 min ago.
+Skipped turns a battle: 16.5 overall, first 100 20.2, last 100 14.4; engine disables 19.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 0 | 0 | - | - | - | - | - |
-| aa | 0 | 0 | - | - | - | - | - |
-| m | 0 | 0 | - | - | - | - | - |
+| c | 161 | 0 | 91.55 | - | - | - | 16.6 |
+| aa | 160 | 0 | 90.68 | -0.68 (54 robots) | ±0.57 | -1.56 .. +0.19 | 16.6 |
+| m | 165 | 0 | 90.17 | -0.81 (54 robots) | ±0.96 | -2.28 .. +0.67 | 16.4 |
 
 APS = mean difference over the robots read x 67 panel robots / 67 pairings.
+A/A: aa - c -0.68 pts over 54 robots; 1% band ±0.92 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 0 |
+| `fails 30` | halt | ok | 0 failed of 486 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 200 over 400 arms c aa m` | halt | waiting | 0 of 400 battles to read |
-| `skips 80 over 400 rise 2 arms c aa m` | halt | waiting | 0 of 400 battles to read |
+| `skips 200 over 400 arms c aa m` | halt | ok | 15.6 a battle over the last 400 (first 400: 17.0) |
+| `skips 80 over 400 rise 2 arms c aa m` | halt | ok | 15.6 a battle over the last 400 (first 400: 17.0), trips at 80+ and 2x the first |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 4824 battles unrun; every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 4338 battles unrun (about 2.3 h); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
