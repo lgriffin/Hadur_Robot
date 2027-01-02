@@ -1,0 +1,8 @@
+oog.micro.MagicD3 0.41 | lost | oog.micro.MagicD3_0.41.jar
+am.Miedzix 3.0 | lost | am.Miedzix_3.0.jar
+exauge.Leopard 1.1.019 | lost | exauge.Leopard_1.1.019.jar
+test.Fuzzer 1.0.1 | lost | test.Fuzzer_1.0.1.jar
+elloco.Flower 0.1r1 | lost | elloco.Flower_0.1r1.jar
+dhn.Immortal 1.0 | lost | dhn.Immortal_1.0.jar
+maribo.FollowFire 1.11 | lost | maribo.FollowFire_1.11.jar
+mld.LittleBlackBook 1.69e | lost | mld.LittleBlackBook_1.69e.jar

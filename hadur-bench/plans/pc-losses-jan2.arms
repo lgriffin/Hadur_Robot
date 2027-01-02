@@ -1,0 +1,4 @@
+# pc-losses-jan2 (BENCH-679) arms: c the live 3.27.3 release, aa that jar renamed, m master as built when the card starts (tools/aps10_jars.sh builds all three).
+c | hadur117.Hadur 3.27.3 | bisect/losses-jan2/hadur117.Hadur_3.27.3.jar
+aa | hadur117.Hadur 3.27.3aa | bisect/losses-jan2/hadur117.Hadur_3.27.3aa.jar
+m | hadur117.Hadur 3.27.3m | bisect/losses-jan2/hadur117.Hadur_3.27.3m.jar

@@ -56,6 +56,10 @@ class TurnLogReadTest(unittest.TestCase):
         self.assertIn("| A | 100 | 200 | 220 | +10.0% |", text)
         self.assertIn("Left out for a missing arm: 1.", text)
 
+    def test_skips_are_split_by_when_they_fell(self):
+        at = [(0, 5), (0, 6), (0, 90)] + [(2, t) for t in range(10, 16)] + [(3, 8)]
+        self.assertEqual([2, 1, 1, 6], t.phase(["%d,1,SYSTEM: Hadur 1.0 skipped turn %d" % a for a in at]))
+
 
 if __name__ == "__main__":
     unittest.main()
