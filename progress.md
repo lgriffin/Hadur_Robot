@@ -1,6 +1,6 @@
 # Queue pc-open-lines: progress
 
-Updated 2027-01-02 08:34:11 PC time (08:34 UTC), runner pid 17832.
+Updated 2027-01-02 08:34:18 PC time (08:34 UTC), runner pid 17832.
 
 - `prep` done, exit 0 in 5 min
 - `livematch` done, exit 0 in 14 min
@@ -11,7 +11,7 @@ Updated 2027-01-02 08:34:11 PC time (08:34 UTC), runner pid 17832.
 - `scan-k3` done, exit 0 in 3 min
 - `scan-k4` done, exit 0 in 27 min
 - `read` done, exit 0 in 0 min
-- `pr` running
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -166,8 +166,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-07:57:00 watching scan-k1: 4 stop rule(s)
-08:01:53 scan-k1 exit=0 in 292 s
 08:01:53 start scan-k2
 08:01:53 watching scan-k2: 4 stop rule(s)
 08:04:18 scan-k2 exit=0 in 145 s
@@ -181,4 +179,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 08:33:45 start read
 08:34:07 read exit=0 in 22 s
 08:34:07 start pr
+08:34:18 pr exit=0 in 10 s
+08:34:18 ALLDONE
 ```
