@@ -3442,7 +3442,7 @@ public final class DuelController {
         // END-4: the last of our lead is kept once the enemy can no longer fire.
         double firePower = PowerPolicy.payable(bulletPower, in.energy());
         // POW-16: an x.x5 power whose speed the opponent misreads from our energy drop, for an opponent the table names.
-        // GLIDE-1: a shot on a touch keeps its full power: any less and the drop is a legal bullet's again.
+        // GLIDE-1: a shot on a touch keeps its full power.
         if (x5Power && !gliding && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
         boolean end4 = !Double.isNaN(firePower) && PowerPolicy.holdsLastShot(in.energy(), firePower,
             lastEnemyEnergy, smallestEnemyPower);
