@@ -40,7 +40,7 @@
 
   function drawOne(q) {
     var o = opts();
-    if (o.n > 30000) o.n = 30000;     // keep the drawing quick; the table above is the full run
+    if (o.n > 30000) { o.n = 30000; $("t-note").textContent = "The drawing uses at most 30,000 samples; the table above is the full run."; } else { $("t-note").textContent = ""; }
     draw(o, q);
   }
 
@@ -84,14 +84,19 @@
   var data = null, ENG = ["current-kdtree", "index-128", "scan-double"], COL = { "current-kdtree": "#888", "index-128": "#b3261e", "scan-double": "#1a6fb5" };
   var NAME = { "current-kdtree": "Reference tree", "index-128": "Hadak, blocks", "scan-double": "Hadak, scan" };
 
-  function best(cfg) {            // per size and engine: the faster of the runs
-    var t = {};
+  function med(v) { var w = v.slice().sort(function (x, y) { return x - y; }), m = w.length >> 1; return w.length % 2 ? w[m] : (w[m - 1] + w[m]) / 2; }
+  function best(cfg) {            // per size and engine: the median over the runs, with the lowest and highest
+    var g = {}, t = {};
     cfg.runs.forEach(function (run) {
       run.forEach(function (r) {
-        var k = r.size + "|" + r.engine, c = t[k];
-        if (!c) t[k] = { size: r.size, engine: r.engine, search: r.search_us, add: r.add_us, match: r.match };
-        else { c.search = Math.min(c.search, r.search_us); c.add = Math.min(c.add, r.add_us); c.match = c.match && r.match; }
+        var k = r.size + "|" + r.engine, c = g[k] || (g[k] = { size: r.size, engine: r.engine, s: [], a: [], match: true });
+        c.s.push(r.search_us); c.a.push(r.add_us); c.match = c.match && r.match;
       });
+    });
+    Object.keys(g).forEach(function (k) {
+      var c = g[k];
+      t[k] = { size: c.size, engine: c.engine, search: med(c.s), smin: Math.min.apply(null, c.s), smax: Math.max.apply(null, c.s),
+        add: med(c.a), amin: Math.min.apply(null, c.a), amax: Math.max.apply(null, c.a), match: c.match };
     });
     return t;
   }
@@ -102,14 +107,16 @@
     var tb = $("rec-table").querySelector("tbody"); tb.innerHTML = "";
     sizes.forEach(function (n) {
       var a = t[n + "|current-kdtree"], b = t[n + "|index-128"], c = t[n + "|scan-double"], tr = document.createElement("tr");
-      [n.toLocaleString(), a.search.toFixed(1), b.search.toFixed(1), c.search.toFixed(1), a.add.toFixed(2), b.add.toFixed(2),
+      var f1 = function (x) { return x.search.toFixed(0) + " [" + x.smin.toFixed(0) + "\u2013" + x.smax.toFixed(0) + "]"; },
+          f2 = function (x) { return x.add.toFixed(2) + " [" + x.amin.toFixed(2) + "\u2013" + x.amax.toFixed(2) + "]"; };
+      [n.toLocaleString(), f1(a), f1(b), f1(c), f2(a), f2(b),
         (a.match && b.match && c.match) ? "yes" : "NO"].forEach(function (x) { var td = document.createElement("td"); td.textContent = x; tr.appendChild(td); });
       tb.appendChild(tr);
     });
     var cv = $("rec-chart"), g = cv.getContext("2d"), W = cv.width, H = cv.height, L = 56, B = 34, T = 12, R = 150;
     g.clearRect(0, 0, W, H);
     var fg = getComputedStyle(document.body).color, maxY = 0; T = 22;
-    sizes.forEach(function (n) { ENG.forEach(function (e) { maxY = Math.max(maxY, t[n + "|" + e].search); }); });
+    sizes.forEach(function (n) { ENG.forEach(function (e) { maxY = Math.max(maxY, t[n + "|" + e].smax); }); });
     var lx = function (n) { return L + (Math.log(n) - Math.log(sizes[0])) / (Math.log(sizes[sizes.length - 1]) - Math.log(sizes[0])) * (W - L - R); };
     var ly = function (v) { return H - B - v / maxY * (H - B - T); };
     g.strokeStyle = "rgba(128,128,128,.4)"; g.fillStyle = fg; g.font = "12px system-ui"; g.lineWidth = 1;
@@ -120,7 +127,8 @@
       g.strokeStyle = COL[e]; g.fillStyle = COL[e]; g.lineWidth = 2; g.beginPath();
       sizes.forEach(function (n, i) { var x = lx(n), y = ly(t[n + "|" + e].search); if (i) g.lineTo(x, y); else g.moveTo(x, y); });
       g.stroke();
-      sizes.forEach(function (n) { g.beginPath(); g.arc(lx(n), ly(t[n + "|" + e].search), 3, 0, 6.283); g.fill(); });
+      sizes.forEach(function (n) { var c = t[n + "|" + e]; g.beginPath(); g.arc(lx(n), ly(c.search), 3, 0, 6.283); g.fill();
+        g.lineWidth = 1; g.beginPath(); g.moveTo(lx(n), ly(c.smin)); g.lineTo(lx(n), ly(c.smax)); g.stroke(); g.lineWidth = 2; });
       g.fillRect(W - R + 12, 30 + j * 20, 12, 3); g.fillStyle = fg; g.fillText(NAME[e], W - R + 30, 35 + j * 20);
     });
   }

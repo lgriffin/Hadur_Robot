@@ -57,12 +57,24 @@ the table checks the answers: every distance of every answer matched the full sc
 <label>Setting <select id="rec-cfg"></select></label>
 <canvas id="rec-chart" width="760" height="320" aria-label="Search time against store size"></canvas>
 <table id="rec-table"><thead><tr><th>Samples</th><th>Tree, us a search</th><th>Hadak blocks, us a search</th><th>Hadak scan, us a search</th><th>Tree, us an add</th><th>Hadak blocks, us an add</th><th>Answers match</th></tr></thead><tbody></tbody></table>
-<p><b>Read it with care.</b> This is one cloud machine (not the bench PC), single runs per setting except the first, which was run twice:
-each cell shows the faster of its runs, for every engine alike. Timings in a shared container wander by tens of percent
-(the two runs of the first setting differ by up to 2x at some sizes), so trust the shape more than any one cell. It times a
-search alone. In battle, the search is a small part of a turn, and the bench PC showed the turn itself level on robots with
-heavy path search. On the cloud machine's 512-bit vectors the battle replays once showed Hadak about 21 us a turn slower,
-which this isolated run does not show. Both are measured; they measure different things.</p>
+<p>Each cell is the median of five runs, with the lowest and highest run in brackets. Every setting was run five times in
+fresh JVMs on an otherwise idle box, with the order the engines are filled and timed alternating between runs.</p>
+<p><b>What holds in every run</b> (all four settings, five runs each):</p>
+<ul>
+<li>The three engines returned the same neighbours' distances as the full scan, at every size.</li>
+<li>From 1,000 samples up, Hadak with its block directory answered faster than the reference tree in every run. The typical ratio is about 0.5 (blocks take about half the tree's time); across the runs it ranges from 0.22 to 0.89. At 100,000 samples in the gun-like setting the median is 0.42 (512-bit) and 0.37 (128-bit). At 500 samples the two are level.</li>
+<li>Limiting the vector width to 128 bits did not change that picture.</li>
+</ul>
+<p><b>What does not hold.</b></p>
+<ul>
+<li>The plain Hadak scan is not consistently faster than the tree: it is at most sizes here but level or behind at some (surf-like, 4,000 samples, 512-bit) and only about 10% faster at 100,000 samples in the gun-like setting.</li>
+<li>Adding a sample costs Hadak's directory more than the tree at small and middle sizes: typically 1 to 2.5 us against 0.5 to 0.8 us up to about 8,000 samples, level from about 16,000, and cheaper at 50,000 and 100,000 samples in the gun-like setting. It is a small price beside a search, but it is not a win.</li>
+<li>Single timings in a shared container still move by tens of percent between runs, which is why the page shows ranges.</li>
+</ul>
+<p><b>Limits.</b> This is one cloud machine, not the bench PC, and it times a search alone. In battle the search is a small part of a
+turn, and the bench PC showed the turn itself level on robots with heavy path search. On the cloud machine's 512-bit vectors
+a replay of whole battle turns once showed Hadak about 21 us a turn slower, which this isolated run does not show. Both are
+measured; they measure different things.</p>
 </section>
 
 <section><h2>Simulation: the methods side by side</h2>
@@ -101,6 +113,7 @@ The simulation does not reproduce the robot's turn-time result.</p>
 <h3>One query, drawn</h3>
 <p>The first and third axes of the samples, with a query point (red). Samples an engine looked at are dark, the k answers are ringed.
 Click a panel to move the query.</p>
+<p id="t-note" class="note"></p>
 <div class="three">
 <figure><canvas id="c-tree" width="300" height="300"></canvas><figcaption id="t-tree">Tree</figcaption></figure>
 <figure><canvas id="c-scan" width="300" height="300"></canvas><figcaption id="t-scan">Scan</figcaption></figure>
