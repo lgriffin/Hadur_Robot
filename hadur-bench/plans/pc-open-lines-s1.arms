@@ -1,0 +1,7 @@
+# pc-open-lines (BENCH-681) stage-1 arms: c master 3.27.4, aa its A/A copy, k1 to k4 = master with plans/open-lines-k1.txt to -k4.txt.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+k1 | hadur117.Hadur 3.27.4k1 | bisect/hadur117.Hadur_3.27.4k1.jar
+k2 | hadur117.Hadur 3.27.4k2 | bisect/hadur117.Hadur_3.27.4k2.jar
+k3 | hadur117.Hadur 3.27.4k3 | bisect/hadur117.Hadur_3.27.4k3.jar
+k4 | hadur117.Hadur 3.27.4k4 | bisect/hadur117.Hadur_3.27.4k4.jar
