@@ -1,12 +1,16 @@
 {
  "plan": "pc-hadak-2",
- "updated": 1798850206.4125545,
+ "updated": 1798851113.8808255,
  "steps": {
   "prep": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 180,
+   "end": "2027-01-02T00:39:46"
   },
   "livematch": {
-   "status": "pending"
+   "status": "running",
+   "start": "2027-01-02T00:39:46"
   },
   "scan": {
    "status": "pending"
@@ -18,5 +22,77 @@
    "status": "pending"
   }
  },
- "watched": []
+ "watched": [
+  {
+   "step": "livematch",
+   "started": 1798850386.6956055,
+   "updated": 1798851113.861725,
+   "elapsed": 727.1661195755005,
+   "expected": 248,
+   "panel": 31,
+   "field": 1219,
+   "multiarm": true,
+   "arms": [
+    {
+     "arm": "c",
+     "battles": 122,
+     "failed": 0,
+     "level": 70.45653225806451,
+     "skips": 15.032786885245901,
+     "fresh": 122,
+     "scored": 122,
+     "diff": null
+    },
+    {
+     "arm": "bb",
+     "battles": 120,
+     "failed": 0,
+     "level": 83.73077956989248,
+     "skips": 2.0416666666666665,
+     "fresh": 120,
+     "scored": 120,
+     "diff": 13.274247311827958,
+     "n": 31,
+     "ci95": 2.1857788840490064,
+     "half_stop": 3.345579924564806,
+     "scale": 0.02543068088597211
+    }
+   ],
+   "aa": null,
+   "warnings": [
+    "arm c's jar bisect/live/hadur117.Hadur_3.22.jar was built 1135 h before this step started: check it is not stale",
+    "arm bb's jar opponents/kc.mega.BeepBoop_2.0.jar was built 1122 h before this step started: check it is not stale"
+   ],
+   "battles": 242,
+   "resumed": 0,
+   "failed": 0,
+   "disables": 4,
+   "rate": 1198.0756206141489,
+   "eta": 18.02891205559092,
+   "fraction": 0.9758064516129032,
+   "last_battle_age": 27.242584705352783,
+   "rules": [
+    {
+     "rule": "fails 30",
+     "action": "halt",
+     "state": "ok",
+     "detail": "0 failed of 242"
+    },
+    {
+     "rule": "dead 8",
+     "action": "halt",
+     "state": "ok",
+     "detail": "every arm scoring"
+    },
+    {
+     "rule": "stall 30m",
+     "action": "halt",
+     "state": "ok",
+     "detail": "last battle 0 min ago"
+    }
+   ],
+   "skips_mean": 8.590909090909092,
+   "skips_last100": 7.68
+  }
+ ]
 }
