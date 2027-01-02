@@ -213,8 +213,9 @@ public class MoveController {
     private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
 
     /** CROWD-1: the danger crowd, null while off (duel only). */
-    private ChargerAims chargerAims;
     private DangerCrowd crowd;
+    /** RAM-42: the plain aims a charger's close bullets were seen to use (null while off). */
+    private ChargerAims chargerAims;
 
     /**
      * CROWD-1: turns the danger crowd on or off. On, the views' score at an intersection is the share of

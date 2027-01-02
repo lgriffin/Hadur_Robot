@@ -22,3 +22,4 @@ pc-third-leg
 pc-third-leg-wide
 pc-glide-wall-2
 pc-span-class
+pc-ram-aims
