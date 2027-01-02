@@ -13,7 +13,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-681: four settings a robot that nobody has read on it, on 134 robots, in two stages (plans/pc-open-lines.queue). */
+/** BENCH-681: four settings a robot that nobody has read on it, on 130 robots, in two stages (plans/pc-open-lines.queue). */
 class PcOpenLinesPlanTest {
 
     private static final List<String> ARMS = List.of("k1", "k2", "k3", "k4");
@@ -24,7 +24,7 @@ class PcOpenLinesPlanTest {
 
     @Test
     @Tag("BENCH-681")
-    @DisplayName("pc-open-lines: stage 1 screens 134 robots on 3 seeds against c and A/A, a bar set from the copy picks one arm a robot, stage 2 reads each arm's picks on 24 seeds v c and v A/A")
+    @DisplayName("pc-open-lines: stage 1 screens 130 robots on 3 seeds against c and A/A, a bar set from the copy picks one arm a robot, stage 2 reads each arm's picks on 24 seeds v c and v A/A")
     void twoStageCardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-open-lines.queue"));
         String s1 = Files.readString(Path.of("plans/pc-open-lines-s1.arms"));
@@ -49,19 +49,23 @@ class PcOpenLinesPlanTest {
         assertTrue(queue.contains("open_results_pr.sh claude/pc-open-lines-results") && queue.contains("set ALERT = lgriffin") && queue.contains("Why it could win"));
 
         List<String> panel = rows("panel-open-lines.txt");
-        assertEquals(134, panel.size(), "stage-1 robots");
+        assertEquals(130, panel.size(), "stage-1 robots");
         Set<String> names = panel.stream().map(l -> l.substring(0, l.indexOf(" | "))).collect(Collectors.toSet());
-        assertEquals(134, names.size(), "no robot twice");
-        assertTrue(queue.contains("watch: field=134\n"), "the screen watches the panel's size");
+        assertEquals(130, names.size(), "no robot twice");
+        assertTrue(queue.contains("watch: field=130\n"), "the screen watches the panel's size");
         for (String f : List.of("panel-glide.txt", "panel-glide-2.txt")) for (String r : rows(f)) assertTrue(!names.contains(r.substring(0, r.indexOf(" | "))), "already plays the glide: " + r);
         Set<String> lines = new java.util.HashSet<>();
         for (String a : ARMS) {
             List<String> cfg = rows("plans/open-lines-" + a + ".txt");
             assertEquals(names, cfg.stream().map(l -> l.substring(l.indexOf(' ') + 1)).collect(Collectors.toSet()), "a line for each robot in " + a);
-            assertEquals(134, cfg.size());
+            assertEquals(130, cfg.size());
             for (String l : cfg) assertTrue(lines.add(l), "the same setting twice on a robot: " + l);
             assertTrue(queue.contains("for t in k1 k2 k3 k4; do CONFIG=plans/open-lines-$t.txt CONFIG_SUFFIX=$t"), "prep builds " + a);
         }
+        String table = Files.readString(Path.of("../hadur-robot/src/main/java/hadur117/ShieldTableData.java"));
+        String stopGo = table.substring(table.indexOf("static String[] stopGos()"), table.indexOf("static String[] heatJits()"));
+        for (String l : lines) if (l.contains("mov.stop-go=1")) assertTrue(!stopGo.contains(""" + l.substring(l.indexOf(' ') + 1) + """), "already plays stop-and-go: " + l);
+        assertTrue(queue.contains("fault_check.py ${W}-scan-$t || exit 1"), "a fault in the stage that counts stops the read");
         try (var plans = Files.list(Path.of("plans"))) {
             for (Path other : plans.filter(p -> p.toString().endsWith(".queue") && !p.endsWith("pc-open-lines.queue")).collect(Collectors.toList())) {
                 var m = java.util.regex.Pattern.compile("--seed-base (\\d+)").matcher(Files.readString(other));

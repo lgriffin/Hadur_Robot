@@ -4,7 +4,6 @@ ags.polished.PolishedRuby 1 | open-lines | ags.polished.PolishedRuby_1.jar
 amarok.Rookie 1.1 | open-lines | amarok.Rookie_1.1.jar
 apc.Caan 1.0 | open-lines | apc.Caan_1.0.jar
 apc.LeeroyJenkins2 1.0 | open-lines | apc.LeeroyJenkins2_1.0.jar
-arthord.micro.Muffin 0.6.1 | open-lines | arthord.micro.Muffin_0.6.1.jar
 as.xbots 1.0 | open-lines | as.xbots_1.0.jar
 az.Ololobot 0.2.4 | open-lines | az.Ololobot_0.2.4.jar
 bayen.UbaRamLT 1.0 | open-lines | bayen.UbaRamLT_1.0.jar
@@ -22,12 +21,10 @@ conscience.Bulldozer 1.0a | open-lines | conscience.Bulldozer_1.0a.jar
 cw.megas.Gridd 0.4 | open-lines | cw.megas.Gridd_0.4.jar
 cw.megas.Polar 3.2 | open-lines | cw.megas.Polar_3.2.jar
 cw.megas.Silhouette 1.1 | open-lines | cw.megas.Silhouette_1.1.jar
-davidalves.net.DuelistMicroMkII 1.1 | open-lines | davidalves.net.DuelistMicroMkII_1.1.jar
 demetrix.nano.SledgeHammer 0.22 | open-lines | demetrix.nano.SledgeHammer_0.22.jar
 deo.CloudBot 1.3 | open-lines | deo.CloudBot_1.3.jar
 deo.virtual.RainbowBot 1.0 | open-lines | deo.virtual.RainbowBot_1.0.jar
 dft.Freddie 1.32 | open-lines | dft.Freddie_1.32.jar
-DM.Mijit .3 | open-lines | DM.Mijit_.3.jar
 dmh.robocode.robot.BlueBerry 0.5 | open-lines | dmh.robocode.robot.BlueBerry_0.5.jar
 dsekercioglu.mini.Partial 0.1.3 | open-lines | dsekercioglu.mini.Partial_0.1.3.jar
 e32.Omni 0.08 | open-lines | e32.Omni_0.08.jar
@@ -64,7 +61,6 @@ lion.Kresnanano 1.0 | open-lines | lion.Kresnanano_1.0.jar
 mahrgell.mahrram 1.3 | open-lines | mahrgell.mahrram_1.3.jar
 maribo.FollowFire 1.11 | open-lines | maribo.FollowFire_1.11.jar
 marksteam.Phoenix 1.0 | open-lines | marksteam.Phoenix_1.0.jar
-mb.Monte 0.1.0 | open-lines | mb.Monte_0.1.0.jar
 mbh.Mbh 0.1 | open-lines | mbh.Mbh_0.1.jar
 md.November 1.0 | open-lines | md.November_1.0.jar
 md.Pasta 1.1 | open-lines | md.Pasta_1.1.jar
