@@ -34,7 +34,7 @@ EARS requirements, one row each; [README](README.md) gives the rules. A test nam
 | PROOF-1 | Ubiquitous | Every active requirement shall be named by at least one test. | K0 |
 | PROOF-2 | Ubiquitous | The self-check shall run on a plain JDK, without Maven or any library. | K0 |
 | PROOF-3 | Ubiquitous | A benchmark shall compare implementations on the same samples, queries, scales and neighbour counts, and shall check that their answers agree before it times them. | K1 |
-| KNN-1 | Optional | Where `knn.engine` is 1 (read for every opponent, with a settings line or without), every view of the guns and the surf that holds 4,000 points or fewer shall answer with Hadak, and where it is 2 every view shall, and for the same points and query an answer shall list the same neighbours in the same order as the tree it replaces, up to ties at the k-th place. | K2 |
+| KNN-1 | Ubiquitous | Every nearest-neighbour view of the guns and the surf, and the memory each enemy class shares in the team gun, shall answer with Hadak: the k points at the least weighted squared distance among those still held, nearest first and the older first among equals, where any of the points tied at the k-th place may be the ones kept. | K2 |
 | PURE-4 | Ubiquitous | In exact mode, a result shall depend only on the live samples and the query, never on the index or on how it came about. | K4 |
 | BLOCK-1 | Ubiquitous | The block directory shall return exactly what the scan returns for the same store and query. | K4 |
 | BLOCK-2 | Ubiquitous | The search shall skip a block only when its bound is strictly greater than the current k-th distance. | K4 |

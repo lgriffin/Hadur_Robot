@@ -211,7 +211,7 @@ Hadur does it).
 - Lab 08: a guess-factor gun for Hadurling backed by a small KD-tree, property-tested
   against a brute-force nearest-neighbour search; then a two-option wave surfer. Java:
   generics, arrays for speed, `PriorityQueue`, `Comparator`, complexity.
-- Compare with Hadur: `knn/KdTree`, `gun/MainGun`, `gun/AntiSurferGun`, `move/SurfMover`,
+- Compare with Hadur: `knn/NeighbourMemory`, `gun/MainGun`, `gun/AntiSurferGun`, `move/SurfMover`,
   `move/BulletShadows`.
 
 **Topic 09. Seeing shots as they really are: the energy ledger** (state machines, invariants)

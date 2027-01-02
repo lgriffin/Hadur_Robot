@@ -11,7 +11,7 @@ import hadur117.core.model.BotInput;
 import hadur117.core.model.BotOrders;
 import hadur117.core.model.RobotState;
 import hadur117.core.model.RobotStateLog;
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.NeighbourMemory;
 import io.cucumber.java.en.Given;
 import io.cucumber.java.en.Then;
 import io.cucumber.java.en.When;
@@ -82,11 +82,11 @@ public class ResilienceSteps {
         held = log.size();
     }
 
-    @When("{int} entries are added to a size-limited tree")
-    public void addToTree(int count) {
-        KdTree<Integer> tree = new KdTree<>(1, 100);
-        for (int i = 0; i < count; i++) tree.addPoint(new double[] {i}, i);
-        held = tree.size();
+    @When("{int} entries are added to a size-limited memory")
+    public void addToMemory(int count) {
+        NeighbourMemory<Integer> memory = new NeighbourMemory<>(1, 100);
+        for (int i = 0; i < count; i++) memory.add(new double[] {i}, i);
+        held = memory.size();
     }
 
     @Then("it holds at most {int} entries")

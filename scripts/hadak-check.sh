@@ -9,7 +9,7 @@ rm -rf "$OUT" && mkdir -p "$OUT/core" "$OUT/bench"
 
 javac --release 11 -XDstringConcat=inline -Xlint:all,-strictfp -Werror -d "$OUT/core" $(find hadak-core/src/main/java -name '*.java')
 javac --release 17 -Xlint:all,-strictfp -Werror -cp "$OUT/core" -d "$OUT/bench" \
-    $(find hadak-bench/src/main/java -name '*.java' -not -path '*/jmh/*' -not -path '*/baseline/*')
+    $(find hadak-bench/src/main/java -name '*.java' -not -path '*/jmh/*')
 
 # PURE-1: no import but java.util.Arrays in what ships
 if grep -rnE '^import ' hadak-core/src/main/java \

@@ -51,12 +51,9 @@ class PcHadakPlanTest {
 
     @Test
     @Tag("BENCH-676")
-    @DisplayName("the hadak ablation edits the one line of the duel that reads knn.engine")
-    void ablationFitsTheSource() throws IOException {
-        String duel = text("../hadur-core/src/main/java/hadur117/core/duel/DuelController.java");
-        String line = "c.get(Knob.KNN_ENGINE, 0.0)";
-        assertTrue(text("build-ablation.sh").contains(line));
-        assertEquals(duel.indexOf(line), duel.lastIndexOf(line));
-        assertTrue(duel.contains(line));
+    @DisplayName("Hadak is the only engine, as the cards decided")
+    void hadakIsTheOnlyEngine() throws IOException {
+        assertTrue(text("../hadur-core/src/main/java/hadur117/core/knn/NeighbourMemory.java").contains("new Store(shape)"));
+        assertFalse(text("../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java").contains("knn.engine"), "nothing left to choose");
     }
 }

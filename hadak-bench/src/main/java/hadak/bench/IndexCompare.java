@@ -8,7 +8,7 @@ import hadak.Precision;
 import java.util.Random;
 
 /**
- * The block index beside the plain full scan and the current tree, on full stores that go on evicting. Every
+ * The block index beside the plain full scan, on full stores that go on evicting. Every
  * answer is compared, distance by distance and bit for bit, before any time is printed.
  */
 public final class IndexCompare {
@@ -95,16 +95,13 @@ public final class IndexCompare {
 
     public static void main(String[] args) throws Exception {
         int searches = args.length > 0 ? Integer.parseInt(args[0]) : 2000;
-        System.out.println("kind       stored    scan    tree   index us a search |   scan    tree   index us an add");
+        System.out.println("kind       stored    scan   index us a search |   scan   index us an add");
         for (String kind : KINDS) {
             for (int cap : new int[] {4000, 6000, 12000, 25000, 50000}) {
-                Backend tree = (Backend) Class.forName("hadak.bench.baseline.KdTreeBackend")
-                        .getConstructor(int.class, int.class).newInstance(DIMS, cap);
                 double[] t = run(kind, cap, searches, new Backend[] {
-                    new HadakBackend(DIMS, cap, K, Precision.DOUBLE), tree,
+                    new HadakBackend(DIMS, cap, K, Precision.DOUBLE),
                     new HadakBackend(DIMS, cap, K, Precision.DOUBLE, 128)});
-                System.out.printf("%-9s %7d %7.1f %7.1f %7.1f             | %6.2f %7.2f %7.2f%n", kind, cap, t[0], t[1],
-                        t[2], t[3], t[4], t[5]);
+                System.out.printf("%-9s %7d %7.1f %7.1f             | %6.2f %7.2f%n", kind, cap, t[0], t[1], t[2], t[3]);
             }
         }
     }

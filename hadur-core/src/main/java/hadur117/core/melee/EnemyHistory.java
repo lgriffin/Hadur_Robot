@@ -1,6 +1,7 @@
 package hadur117.core.melee;
 
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.Neighbour;
+import hadur117.core.knn.NeighbourMemory;
 import hadur117.core.physics.BattleField;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
@@ -8,20 +9,20 @@ import java.util.List;
 
 /**
  * One opponent's movement for the {@link FieldGun}: the scans of this round, and a battle-long
- * kd-tree of situations (the melee attribute set) each paired with how the opponent moved
+ * memory of situations (the melee attribute set) each paired with how the opponent moved
  * over the next {@link #HORIZON} ticks, relative to its heading then (MGUN-1).
  *
- * <p>A situation joins the tree once a scan {@link #HORIZON} ticks later has arrived, or at
+ * <p>A situation joins the memory once a scan {@link #HORIZON} ticks later has arrived, or at
  * the round's end with whatever followed it. Each trajectory is stored as the later scans'
- * (ticks, forward, sideways) offsets, so the gun plays it forward by interpolation. The tree
- * is the melee gun's own; the duel's trees never see melee data.</p>
+ * (ticks, forward, sideways) offsets, so the gun plays it forward by interpolation. The memory
+ * is the melee gun's own; the duel's never see melee data.</p>
  */
 public final class EnemyHistory {
 
     /** Ticks of movement a situation records: a slow bullet's flight across 1000 px. */
     static final int HORIZON = 90;
     /** Situations kept per opponent (RES-2). */
-    static final int TREE_LIMIT = 2000;
+    static final int SITUATIONS = 2000;
     /** Scans kept per round (RES-2). */
     static final int MAX_SCANS = 2500;
     /**
@@ -41,13 +42,6 @@ public final class EnemyHistory {
     static final int SEQ_SAMPLES = 4;
     static final int SEQ_GAP = 4;
     static final int SEQ_DIMENSIONS = 2 * SEQ_SAMPLES;
-    /**
-     * MGUN-40 (on since the pc-melee-fast card): the neighbour search runs over a flat list of the tree's points, the last
-     * {@link #TREE_LIMIT} situations, instead of the k-d tree. It finds the same k nearest by the same
-     * weighted distance (only an exact tie at the k-th place may settle on another point), at a cost that
-     * does not grow as the situations crowd onto a few values, as MGUN-35's speed and turn do late in a battle.
-     */
-    public static final boolean FLAT_SEARCH = true;
     static final int DIMENSIONS = 5 + (CROWD_AIM ? CROWD_DIMENSIONS : 0) + (SEQ_AIM ? SEQ_DIMENSIONS : 0);
     /** Attribute weights: distance, speed, turn rate, time since reversing, wall distance (then MGUN-31's, then MGUN-35's). */
     static final double[] WEIGHTS = weights();
@@ -95,54 +89,46 @@ public final class EnemyHistory {
         }
     }
 
-    private final KdTree<float[]> tree = new KdTree<>(DIMENSIONS, TREE_LIMIT);
     /**
-     * MGUN-40: the tree's points packed end to end, {@link #DIMENSIONS} to a point, the oldest overwritten
-     * first; searched only with {@link #FLAT_SEARCH}, and null without it (or a test's ask).
+     * MGUN-40: the last {@link #SITUATIONS} situations packed end to end, {@link #DIMENSIONS} to a point, the
+     * oldest overwritten first. The search reads them all, so its cost does not grow as the situations crowd
+     * onto a few values, as MGUN-35's speed and turn do late in a battle.
      */
-    private final double[] flatPacked;
-    private final float[][] flatValue;
+    private final double[] flatPacked = new double[SITUATIONS * DIMENSIONS];
+    private final float[][] flatValue = new float[SITUATIONS][];
     private int flatCount;
     private int flatNext;
     private final List<Scan> scans = new ArrayList<>();
-    /** Index of the first scan whose situation is not yet in the tree. */
+    /** Index of the first scan whose situation is not yet in the memory. */
     private int pending;
     private long lastReverse = -1;
     private double lastSign;
 
-    /** TMODE-33: the tree of this robot's class, which every committed situation joins too; null for none. */
-    private final KdTree<float[]> pool;
+    /** TMODE-33: the memory of this robot's class, which every committed situation joins too; null for none. */
+    private final NeighbourMemory<float[]> pool;
 
     public EnemyHistory() {
         this(null);
     }
 
-    /** As above, where each committed situation also joins {@code pool}, its class's tree (TMODE-33). */
-    EnemyHistory(KdTree<float[]> pool) {
-        this(pool, FLAT_SEARCH);
-    }
-
-    /** MGUN-40: as above, keeping the flat list of situations when {@code flat}, as the switch does. */
-    EnemyHistory(KdTree<float[]> pool, boolean flat) {
-        tree.setWeights(WEIGHTS);
+    /** As above, where each committed situation also joins {@code pool}, its class's memory (TMODE-33). */
+    EnemyHistory(NeighbourMemory<float[]> pool) {
         this.pool = pool;
-        this.flatPacked = flat ? new double[TREE_LIMIT * DIMENSIONS] : null;
-        this.flatValue = flat ? new float[TREE_LIMIT][] : null;
     }
 
-    /** TMODE-33: a tree for a class of robots, weighted as each robot's own. */
-    static KdTree<float[]> classTree() {
-        KdTree<float[]> t = new KdTree<>(DIMENSIONS, CLASS_TREE_LIMIT);
-        t.setWeights(WEIGHTS);
-        return t;
+    /** TMODE-33: a memory for a class of robots, weighted as each robot's own. */
+    static NeighbourMemory<float[]> classMemory() {
+        NeighbourMemory<float[]> m = new NeighbourMemory<>(DIMENSIONS, CLASS_SITUATIONS);
+        m.setWeights(WEIGHTS);
+        return m;
     }
 
-    /** TMODE-33: a class tree holds up to five robots' worth of situations. */
-    static final int CLASS_TREE_LIMIT = 5 * TREE_LIMIT;
+    /** TMODE-33: a class memory holds up to five robots' worth of situations. */
+    static final int CLASS_SITUATIONS = 5 * SITUATIONS;
 
     /** Situations with a known future. */
     public int size() {
-        return tree.size();
+        return flatCount;
     }
 
     /**
@@ -258,28 +244,23 @@ public final class EnemyHistory {
         if (points.isEmpty()) return;
         float[] t = new float[points.size() * 3];
         for (int k = 0; k < points.size(); k++) System.arraycopy(points.get(k), 0, t, 3 * k, 3);
-        tree.addPoint(s.attributes, t);
-        if (flatPacked != null) {
-            System.arraycopy(s.attributes, 0, flatPacked, flatNext * DIMENSIONS, DIMENSIONS);
-            flatValue[flatNext] = t;
-            flatNext = (flatNext + 1) % TREE_LIMIT;
-            if (flatCount < TREE_LIMIT) flatCount++;
-        }
+        System.arraycopy(s.attributes, 0, flatPacked, flatNext * DIMENSIONS, DIMENSIONS);
+        flatValue[flatNext] = t;
+        flatNext = (flatNext + 1) % SITUATIONS;
+        if (flatCount < SITUATIONS) flatCount++;
         version++;
-        if (pool != null) pool.addPoint(s.attributes, t);
+        if (pool != null) pool.add(s.attributes, t);
     }
 
     /** The {@code k} situations most like {@code attributes}, nearest first. */
-    public List<KdTree.Entry<float[]>> neighbours(double[] attributes, int k) {
-        if (tree.size() == 0) return new ArrayList<>();
-        // MGUN-33: the tree changes only on a commit, and the attributes only on a scan, so
+    public List<Neighbour<float[]>> neighbours(double[] attributes, int k) {
+        if (flatCount == 0) return new ArrayList<>();
+        // MGUN-33: the memory changes only on a commit, and the attributes only on a scan, so
         // between this opponent's scans every query is the last one: answer it from the cache.
         if (attributes == cachedAttributes && k == cachedK && version == cachedVersion) {
             return new ArrayList<>(cachedNear);
         }
-        List<KdTree.Entry<float[]>> near = FLAT_SEARCH
-            ? flatNearest(attributes, Math.min(k, tree.size()))
-            : tree.nearestNeighbor(attributes, Math.min(k, tree.size()), true);
+        List<Neighbour<float[]>> near = flatNearest(attributes, Math.min(k, flatCount));
         cachedAttributes = attributes;
         cachedK = k;
         cachedVersion = version;
@@ -287,27 +268,21 @@ public final class EnemyHistory {
         return near;
     }
 
-    /** The {@code k} nearest by the k-d tree, whatever MGUN-40's switch says: the reference the flat search is tested against. */
-    List<KdTree.Entry<float[]>> treeNearest(double[] at, int k) {
-        if (tree.size() == 0) return new ArrayList<>();
-        return tree.nearestNeighbor(at, Math.min(k, tree.size()), true);
-    }
-
     /**
-     * MGUN-40: the {@code k} nearest of the flat list by the tree's weighted squared distance (NaN axes
-     * skipped), oldest first among equals. A point's sum stops once it reaches the k-th best, since it can
-     * then only tie, and the tree keeps a tie out too.
+     * MGUN-40: the {@code k} nearest of the flat list by weighted squared distance (NaN axes
+     * skipped), in no order, the older kept on a tie at the k-th place. A point's sum stops once it reaches
+     * the k-th best, since it can then only tie.
      */
-    List<KdTree.Entry<float[]>> flatNearest(double[] at, int k) {
-        if (k <= 0 || flatPacked == null) return new ArrayList<>();
+    List<Neighbour<float[]>> flatNearest(double[] at, int k) {
+        if (k <= 0) return new ArrayList<>();
         double[] w = WEIGHTS;
         double[] dist = new double[k];
         int[] index = new int[k];
         int held = 0;
-        int start = flatCount < TREE_LIMIT ? 0 : flatNext;
+        int start = flatCount < SITUATIONS ? 0 : flatNext;
         for (int n = 0; n < flatCount; n++) {
             int i = start + n;
-            if (i >= TREE_LIMIT) i -= TREE_LIMIT;
+            if (i >= SITUATIONS) i -= SITUATIONS;
             double[] p = flatPacked;
             int o = i * DIMENSIONS;
             double limit = held < k ? Double.POSITIVE_INFINITY : dist[0];
@@ -339,8 +314,8 @@ public final class EnemyHistory {
                 }
             }
         }
-        List<KdTree.Entry<float[]>> out = new ArrayList<>(held);
-        for (int n = 0; n < held; n++) out.add(new KdTree.Entry<>(dist[n], flatValue[index[n]]));
+        List<Neighbour<float[]>> out = new ArrayList<>(held);
+        for (int n = 0; n < held; n++) out.add(new Neighbour<>(dist[n], flatValue[index[n]]));
         return out;
     }
 
@@ -353,12 +328,12 @@ public final class EnemyHistory {
         x[b] = u;
     }
 
-    /** MGUN-33: the last query's answer, and the tree's version it was made on. */
+    /** MGUN-33: the last query's answer, and the memory's version it was made on. */
     private double[] cachedAttributes;
     private int cachedK = -1;
     private long cachedVersion = -1;
-    private List<KdTree.Entry<float[]>> cachedNear;
-    /** MGUN-33: commits since the history was made; the tree's version. */
+    private List<Neighbour<float[]>> cachedNear;
+    /** MGUN-33: commits since the history was made; the memory's version. */
     private long version;
 
     static double[] attributes(double distance, double velocity, double turnRate,

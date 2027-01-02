@@ -139,7 +139,7 @@ data directory through `RobocodeFileOutputStream`.
 | `model` | the port values, robot states and their logs, waves and the wave manager, the battle's facts, the round's counters (`RoundStats`, RES-5) and the baton one role hands the next |
 | `ledger` | `EnergyLedger`: explains the enemy's energy changes between scans so only bullet spending becomes a wave (WAVE-1, WAVE-2) |
 | `physics` | `Angles` and `Rules` (bit-identical to Robocode's), battle field, movement prediction |
-| `knn` | KD-tree and KNN views |
+| `knn` | neighbour memory (searched by Hadak) and KNN views |
 | `gun` | main KNN gun, anti-surfer gun, gun selection |
 | `move` | wave-surfing movement and its danger formulas; our bullets in flight and the shadows they cast (MOVE-1); go-to surfing; the rammer escape (`RamEscape`, RAM-2) and the planned path against a mirror mover (`MirrorDrive`, MIR-1) |
 | `role` | the role contract and its resolution (ROLE, WEAVE, GATE-2..5): `Role`, `Tick`, the battle's `Charter`, the `RoleResolver` with its latch (A1, in place of the melee extension's `PostureGate`), `DuelFocus` (the one opponent the duel fights while several are alive), `SentryFence` (the sentry border as a wall for the duel's movement) and `TeammateFence` (T1: a drive that would run into a living teammate is replaced by a brake or a reversal, whichever role drives; WEAVE-8) |
@@ -159,7 +159,7 @@ ArchUnit enforces the boundary on every build: no `robocode.*` in the core, only
 clock; no mutable static fields; model, physics and ports never depend on gun, movement
 or replay; gun and movement never depend on each other; the ledger depends only on
 physics, so nothing but the engine's rules decides which drops become waves; melee depends
-only on the model, physics, the kd-tree and the World, which reads no strand; no duel package depends on melee; memory depends only on
+only on the model, physics, the neighbour memory and the World, which reads no strand; no duel package depends on melee; memory depends only on
 itself and the ports, and no gun, movement, melee, ledger or model code depends on memory;
 the adapt and policy packages see neither `BotInput` nor `BotEvent` (DIAL-2), and no gun,
 movement or lower package depends on them; the `role` package depends only on the model and
@@ -295,9 +295,9 @@ lateral weight rises, so Hadur is already orbiting when the duel takes over (MMO
 ### Melee gun
 
 `melee.FieldGun` has no single target (MGUN-1). Every opponent scanned in the last 8 ticks
-gets three firing solutions: `melee.EnemyHistory` keeps a battle-long kd-tree per opponent
+gets three firing solutions: `melee.EnemyHistory` keeps a battle-long memory per opponent
 (distance, speed, turn rate, time since reversing, wall distance; the melee package may use
-`knn.KdTree` and nothing else of the duel's) of situations paired with the 90 ticks of
+`knn.NeighbourMemory` and nothing else of the duel's) of situations paired with the 90 ticks of
 movement that followed, and the three most like the present are played forward until
 Hadur's bullet would arrive. Each solution covers its angle plus or minus the robot's
 half-width, weighted by 1/distance and by the opponent's weakness, doubled for a finisher,

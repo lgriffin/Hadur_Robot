@@ -42,15 +42,4 @@ class PcHadak3PlanTest {
         assertEquals(30, text("panel-hadak-plain.txt").lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count(), "the panel");
         assertTrue(text("plans/pc-run-list.txt").lines().anyMatch("pc-hadak-3"::equals), "listed");
     }
-
-    @Test
-    @Tag("BENCH-686")
-    @DisplayName("knn.engine is read before the duel's early return for an opponent with no settings line")
-    void settingIsReadForEveryOpponent() throws IOException {
-        String duel = text("../hadur-core/src/main/java/hadur117/core/duel/DuelController.java");
-        int read = duel.indexOf("KNN-1: read before the return below");
-        int set = duel.indexOf("c.get(Knob.KNN_ENGINE, ");
-        int early = duel.indexOf("if (c.isEmpty()) return;");
-        assertTrue(read > 0 && read < set && set < early, "the order prep's check relies on");
-    }
 }

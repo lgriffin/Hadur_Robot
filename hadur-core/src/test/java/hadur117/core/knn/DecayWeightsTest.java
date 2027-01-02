@@ -40,11 +40,11 @@ public class DecayWeightsTest {
     }
 
     /** The map the robot used before TIME-9, written out as it was. */
-    static Map<Timestamped, Double> mapWeights(List<KdTree.Entry<Stamp>> entries, double decayRate) {
+    static Map<Timestamped, Double> mapWeights(List<Neighbour<Stamp>> entries, double decayRate) {
         Map<Timestamped, Double> out = new IdentityHashMap<>();
         int n = entries.size();
         if (decayRate == KnnView.NO_DECAY) {
-            for (KdTree.Entry<Stamp> e : entries) out.put(e.value, 1.0);
+            for (Neighbour<Stamp> e : entries) out.put(e.value, 1.0);
             return out;
         }
         Timestamped[] sorted = new Timestamped[n];
@@ -67,10 +67,10 @@ public class DecayWeightsTest {
             for (int trial = 0; trial < 200; trial++) {
                 List<Stamp> pool = new ArrayList<>();
                 for (int i = 0; i < 1 + r.nextInt(30); i++) pool.add(new Stamp(r.nextInt(3), r.nextInt(5)));
-                List<KdTree.Entry<Stamp>> entries = new ArrayList<>();
+                List<Neighbour<Stamp>> entries = new ArrayList<>();
                 // Draw with replacement, so the same value can come back as two neighbours.
                 for (int i = 0; i < 1 + r.nextInt(40); i++) {
-                    entries.add(new KdTree.Entry<>(r.nextDouble(), pool.get(r.nextInt(pool.size()))));
+                    entries.add(new Neighbour<>(r.nextDouble(), pool.get(r.nextInt(pool.size()))));
                 }
                 Map<Timestamped, Double> want = mapWeights(entries, rate);
                 double[] got = view(rate).getDecayWeights(entries);
@@ -86,8 +86,8 @@ public class DecayWeightsTest {
     @DisplayName("TIME-9: the same list weighed again reuses its weights; a new rate weighs again")
     void reusesTheLastTwoLists() {
         KnnView<Stamp> view = view(1.5);
-        List<KdTree.Entry<Stamp>> a = List.of(new KdTree.Entry<>(0, new Stamp(0, 1)), new KdTree.Entry<>(0, new Stamp(0, 2)));
-        List<KdTree.Entry<Stamp>> b = List.of(new KdTree.Entry<>(0, new Stamp(1, 1)));
+        List<Neighbour<Stamp>> a = List.of(new Neighbour<>(0, new Stamp(0, 1)), new Neighbour<>(0, new Stamp(0, 2)));
+        List<Neighbour<Stamp>> b = List.of(new Neighbour<>(0, new Stamp(1, 1)));
         double[] wa = view.getDecayWeights(a);
         double[] wb = view.getDecayWeights(b);
         assertSame(wa, view.getDecayWeights(a));

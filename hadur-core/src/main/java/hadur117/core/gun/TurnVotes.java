@@ -1,6 +1,6 @@
 package hadur117.core.gun;
 
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.Neighbour;
 import hadur117.core.knn.KnnView;
 import hadur117.core.model.TimestampedFiringAngle;
 import hadur117.core.model.Wave;
@@ -57,7 +57,7 @@ final class TurnVotes {
 
     /** Lets the waves {@code view} finds most like this one vote. */
     void ask(KnnView<TimestampedFiringAngle> view) {
-        for (KdTree.Entry<TimestampedFiringAngle> found : view.nearestNeighbors(wave, true)) {
+        for (Neighbour<TimestampedFiringAngle> found : view.nearestNeighbors(wave, true)) {
             answered = true;
             // ADAPT-3: a seeded wave counts for its seed's weight, a live one for 1.
             double say = view.weight * found.value.weight();

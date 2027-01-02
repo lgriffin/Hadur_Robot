@@ -575,6 +575,10 @@ mvn exec:java -Dexec.args="--record R --set melee-handoff-fixture.txt --melee tr
 mvn exec:java -Dexec.args="--record R --only Walls --rounds 3 --seeds 1 --client duress.txt --fixture duress-sample.Walls"   # duress.txt: "duress | cpu=150000"
 ```
 
+The replay tests give the core no shield list and no settings lines (they live in hadur-robot), so a fixture against a
+robot that has either is recorded with a recorder jar whose `Hadur.shieldList()` returns `ShieldList.NONE`: change it, package
+hadur-robot, record, and change it back.
+
 D2 re-recorded `warm-abc.Shadow_3.83c` (SHIELD-3 latches on Shadow in the warm battle) with the same command as A0's, keeping the `-2` transcript, on 3.8:
 
 ```sh

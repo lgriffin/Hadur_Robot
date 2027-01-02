@@ -10,7 +10,7 @@ import hadur117.core.model.Wave;
  * like the present one with {@link #dataPointFromWave(Wave, boolean)}. Most features come from
  * {@link WaveFeatures} and lie in about [0, 1], so the weights alone say what matters.</p>
  *
- * <p>A point has one value per weight. The view's {@link KdTree} is sized from the weights and reads
+ * <p>A point has one value per weight. The view's {@link NeighbourMemory} is sized from the weights and reads
  * both by position.</p>
  *
  * <p>Credit: parts of this class (names, settings and a few statements) follow Diamond 1.8.22 by Voidious,

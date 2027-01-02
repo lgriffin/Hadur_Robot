@@ -134,7 +134,7 @@ strands under conductor (STRAND-2), enforced by ArchUnit on every build.
 | **Duel strand** | `duel`, `gun`, `move`, `adapt`, `policy`, `shield`, `shieldmode` | Everything against one opponent. |
 | **Melee strand** | `melee` | Everything against a crowd, **and today all team tactics** (TeamModes, TeamConcord, TeamDodge, TeamDanger), gated on having a living teammate. |
 | **Team strand** | none yet (`pins/team.sha256` is empty, `RoleResolver.TEAM_BUILT = false`) | Reserved. Team behaviour lives in the conductor's `TeamLink` and the melee strand. |
-| **Kernel** | `model`, `physics`, `knn`, `ledger`, `memory`, `port`, `world`, `link` | What every strand shares: port values, engine rules, kd-trees, the energy ledger, opponent memory, the World, the link codec. |
+| **Kernel** | `model`, `physics`, `knn`, `ledger`, `memory`, `port`, `world`, `link` | What every strand shares: port values, engine rules, neighbour memories, the energy ledger, opponent memory, the World, the link codec. |
 
 ```mermaid
 flowchart TB
@@ -186,7 +186,7 @@ C4Component
   }
   Container_Boundary(kern, "Kernel") {
     Component(model, "model", "", "BotInput, BotEvent, BotOrders, Wave, WaveManager, BattleFacts, RoundStats, Baton")
-    Component(phys, "physics + knn", "", "Engine-exact Rules, MovementPredictor, SimpleAims; KdTree, KnnView")
+    Component(phys, "physics + knn", "", "Engine-exact Rules, MovementPredictor, SimpleAims; NeighbourMemory, KnnView")
     Component(ledger, "EnergyLedger", "WAVE-1, WAVE-2", "Only unexplained energy drops become enemy waves")
     Component(world, "World", "WORLD-1..9", "EnemyTracker, EnemyInfo, EnemyShot, Roster")
     Component(mem, "memory + port", "MEM-1..5", "ProfileLibrary, codec, lineage keys; ProfileStore, Telemetry")
@@ -490,7 +490,7 @@ C4Component
 | World (`EnemyTracker`) | Kernel. The one picture of the field: position, heading, velocity, energy, scan tick of every opponent. Drops a robot at its death on the same tick; drops a ghost when the engine's count says someone died unheard. Turns unexplained energy drops into `EnemyShot`s with a timing window. The conductor feeds it before any role, whichever role drives. |
 | `MeleeRadar` | Spin while four or more live; with two or three, turn to the one scanned longest ago, rescanning a weak target the gun wants. |
 | `MinimumRiskMovement` | Scores 160 points on rings round Hadur: each opponent's energy over distance squared (doubled where Hadur would be its closest robot), virtual bullets for every inferred shot, walls, centre, own path, a hashed noise field, the posture. With the melee surfer on (MMOVE-15) shots are weighed by who else is nearer the shooter, a shooter with enough learned hits is dodged at its learned aims, and the least risky few candidates are re-ranked by the waves their drive would cross. |
-| `FieldGun` + `EnemyHistory` | No single target. Each fresh opponent's battle-long kd-tree plays its likely movement forward; the gun fires at the peak of all solutions, weighted by distance, weakness and threat. |
+| `FieldGun` + `EnemyHistory` | No single target. Each fresh opponent's battle-long memory plays its likely movement forward; the gun fires at the peak of all solutions, weighted by distance, weakness and threat. |
 | `MeleeEnergyPolicy`, `MeleeEndgame` | Exact kill power, Ogi's crowd power (MGUN-13) with power 3 out to 300 px (MGUN-16), the duel's table with two or fewer left; MEND-3 doubles the closest-robot factor with two left. |
 | `MeleeStrategy` | The posture; it shapes where Hadur goes and never whether or how hard it fires (MGUN-5). |
 | `MeleeMemory` | Conductor-owned because it joins melee blocks to memory's lineage keys and the store. One `.hm` file per opponent beside its `.hp`, under a 16 KB cap, skipped rather than costing a 1v1 profile its room. |

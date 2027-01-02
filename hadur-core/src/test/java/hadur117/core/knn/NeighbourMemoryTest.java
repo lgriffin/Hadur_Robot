@@ -3,116 +3,110 @@ package hadur117.core.knn;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import hadur117.core.knn.NeighbourMemories.Engine;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** The port: both engines answer a recorded sequence of filings and questions with the same lists. */
+/** A memory answers every question as a plain sort of the points it should still hold does. */
 class NeighbourMemoryTest {
-    /** Files points and asks questions on both engines; returns how many answers differed by a tie at the k-th place. */
-    private static int run(long seed, int axes, int limit, int points, boolean gridded) {
+    /** The answer by definition: every held point's distance, sorted by distance and then by age. */
+    private static List<Neighbour<Integer>> sorted(List<double[]> filed, int limit, double[] w, double[] q, int k) {
+        List<Neighbour<Integer>> all = new ArrayList<>();
+        for (int i = Math.max(0, filed.size() - limit); i < filed.size(); i++) {
+            double d = 0;
+            for (int a = 0; a < q.length; a++) {
+                double diff = (filed.get(i)[a] - q[a]) * w[a];
+                if (!Double.isNaN(diff)) d += diff * diff;
+            }
+            all.add(new Neighbour<>(d, i));
+        }
+        all.sort((x, y) -> x.distance != y.distance ? Double.compare(x.distance, y.distance) : x.value - y.value);
+        return all.subList(0, Math.min(k, all.size()));
+    }
+
+    private static void run(long seed, int axes, int limit, int points, int ask, boolean gridded) {
         Random rnd = new Random(seed);
-        NeighbourMemory<Integer> tree = NeighbourMemories.create(Engine.TREE, axes, limit);
-        NeighbourMemory<Integer> hadak = NeighbourMemories.create(Engine.HADAK, axes, limit);
-        double[] weights = new double[axes];
-        for (int a = 0; a < axes; a++) weights[a] = 0.5 + rnd.nextDouble();
-        tree.setWeights(weights);
-        hadak.setWeights(weights);
-        int tieAtK = 0;
+        NeighbourMemory<Integer> memory = new NeighbourMemory<>(axes, limit);
+        List<double[]> filed = new ArrayList<>();
+        double[] w = new double[axes];
+        for (int a = 0; a < axes; a++) w[a] = 0.5 + rnd.nextDouble();
+        memory.setWeights(w);
         for (int i = 0; i < points; i++) {
-            double[] p = new double[axes];
-            for (int a = 0; a < axes; a++) {
-                p[a] = gridded ? rnd.nextInt(4) : rnd.nextDouble();
-                if (rnd.nextInt(40) == 0) p[a] = Double.NaN;
-            }
-            tree.add(p.clone(), i);
-            hadak.add(p.clone(), i);
-            assertEquals(tree.size(), hadak.size());
-            if (i % 7 == 0) {
-                double[] q = new double[axes];
-                for (int a = 0; a < axes; a++) {
-                    q[a] = gridded ? rnd.nextInt(4) : rnd.nextDouble();
-                    if (rnd.nextInt(40) == 0) q[a] = Double.NaN;
-                }
+            double[] p = place(rnd, axes, gridded);
+            filed.add(p.clone());
+            memory.add(p, i);
+            p[0] = 99; // the memory keeps its own copy
+            assertEquals(Math.min(limit, i + 1), memory.size());
+            if (i % ask == 0) {
+                double[] q = place(rnd, axes, gridded);
                 int k = 1 + rnd.nextInt(30);
-                List<KdTree.Entry<Integer>> a = new java.util.ArrayList<>(tree.nearest(q, k));
-                // The tree promises no order: put it in Hadak's (distance, then age, the value being the age here).
-                a.sort((x, y) -> {
-                    int c = Double.compare(x.distance, y.distance);
-                    return c != 0 ? c : Integer.compare(x.value, y.value);
-                });
-                List<KdTree.Entry<Integer>> b = hadak.nearest(q, k);
-                assertEquals(a.size(), b.size());
-                boolean same = true;
-                for (int j = 0; j < a.size(); j++) {
-                    assertEquals(Double.doubleToLongBits(a.get(j).distance), Double.doubleToLongBits(b.get(j).distance),
-                        "distance " + j + " at point " + i);
-                    same &= a.get(j).value.equals(b.get(j).value);
-                }
-                if (!same) {
-                    // Only a tie at the k-th distance may choose different points.
-                    double kth = a.get(a.size() - 1).distance;
-                    for (int j = 0; j < a.size(); j++) {
-                        if (!a.get(j).value.equals(b.get(j).value)) {
-                            assertEquals(kth, a.get(j).distance, "a difference away from the k-th place");
-                        }
+                List<Neighbour<Integer>> want = sorted(filed, limit, w, q, k);
+                List<Neighbour<Integer>> got = memory.nearest(q, k);
+                assertEquals(want.size(), got.size());
+                for (int j = 0; j < want.size(); j++) {
+                    String at = "place " + j + " after " + i;
+                    assertEquals(want.get(j).distance, got.get(j).distance, 1e-12 * (1 + want.get(j).distance), at);
+                    // Which of the points tied at the last place are kept is the engine's choice.
+                    if (want.size() == memory.size() || want.get(j).distance < want.get(want.size() - 1).distance) {
+                        assertEquals(want.get(j).value, got.get(j).value, at);
                     }
-                    tieAtK++;
                 }
             }
         }
-        return tieAtK;
+    }
+
+    private static double[] place(Random rnd, int axes, boolean gridded) {
+        double[] p = new double[axes];
+        for (int a = 0; a < axes; a++) {
+            p[a] = rnd.nextInt(40) == 0 ? Double.NaN : gridded ? rnd.nextInt(4) : rnd.nextDouble();
+        }
+        return p;
     }
 
     @Test
     @Tag("KNN-1")
-    void bothEnginesGiveTheSameListsOnContinuousPoints() {
-        for (long seed = 1; seed <= 6; seed++) {
-            assertEquals(0, run(seed, 5 + (int) seed, 150, 700, false));
-        }
+    void answersAreTheNearestPointsNearestFirst() {
+        for (long seed = 1; seed <= 6; seed++) run(seed, 5 + (int) seed, 150, 700, 7, false);
     }
 
     @Test
     @Tag("KNN-1")
-    void bothEnginesAgreeThroughTiesAndWrap() {
-        for (long seed = 1; seed <= 6; seed++) {
-            int ties = run(seed, 3, 120, 600, true);
-            assertTrue(ties >= 0);
-        }
+    void equalDistancesComeOldestFirstThroughEviction() {
+        for (long seed = 1; seed <= 6; seed++) run(seed, 3, 120, 600, 7, true);
     }
 
     @Test
     @Tag("KNN-1")
-    void smallEngineAnswersSmallMemoriesWithHadakAndKeepsTheTreeForBigOnes() {
-        assertTrue(NeighbourMemories.create(Engine.HADAK_SMALL, 9, NeighbourMemories.SMALL) instanceof HadakMemory);
-        assertTrue(NeighbourMemories.create(Engine.HADAK_SMALL, 9, NeighbourMemories.SMALL + 1) instanceof TreeMemory);
-        assertTrue(NeighbourMemories.create(Engine.HADAK, 9, 50_000) instanceof HadakMemory);
-        assertTrue(NeighbourMemories.create(Engine.TREE, 9, 10) instanceof TreeMemory);
+    void aBigMemoryAnswersAsASmallOneDoes() {
+        int limit = NeighbourMemory.SCANNED + 500;
+        run(1, 10, limit, 2 * limit, 97, false);
+        run(2, 4, limit, 2 * limit, 97, true);
     }
 
     @Test
     @Tag("KNN-1")
-    void aNegativeWeightGivesTheTreesDistances() {
-        NeighbourMemory<Integer> tree = NeighbourMemories.create(Engine.TREE, 2, 50);
-        NeighbourMemory<Integer> hadak = NeighbourMemories.create(Engine.HADAK, 2, 50);
-        double[] w = {-2.0, 0.5};
-        tree.setWeights(w);
-        hadak.setWeights(w);
-        Random rnd = new Random(7);
-        for (int i = 0; i < 40; i++) {
-            double[] p = {rnd.nextDouble(), rnd.nextDouble()};
-            tree.add(p.clone(), i);
-            hadak.add(p.clone(), i);
-        }
-        double[] q = {0.3, 0.6};
-        List<KdTree.Entry<Integer>> a = new java.util.ArrayList<>(tree.nearest(q, 5));
-        a.sort((x, y) -> Double.compare(x.distance, y.distance));
-        List<KdTree.Entry<Integer>> b = hadak.nearest(q, 5);
-        assertEquals(a.size(), b.size());
-        for (int j = 0; j < a.size(); j++) {
-            assertEquals(a.get(j).distance, b.get(j).distance, 1e-12);
-        }
+    void theSignOfAWeightDoesNotMatter() {
+        NeighbourMemory<Integer> memory = new NeighbourMemory<>(2, 50);
+        memory.setWeights(new double[] {-2.0, 0.5});
+        memory.add(new double[] {1, 2}, 7);
+        assertEquals(4 * 1 + 0.25 * 4, memory.nearest(new double[] {0, 0}, 1).get(0).distance, 1e-12);
+    }
+
+    @Test
+    @Tag("KNN-1")
+    void pointsWithNothingKnownOrInfiniteAreHeldAndNeverStopASearch() {
+        NeighbourMemory<Integer> memory = new NeighbourMemory<>(2, 50_000);
+        for (int i = 0; i < 300; i++) memory.add(new double[] {Double.NaN, Double.NaN}, -1);
+        memory.add(new double[] {Double.POSITIVE_INFINITY, 0}, -2);
+        memory.add(new double[] {3, 4}, 1);
+        assertEquals(302, memory.size());
+        List<Neighbour<Integer>> all = memory.nearest(new double[] {3, 4}, 302);
+        assertEquals(302, all.size());
+        assertEquals(0.0, all.get(300).distance);
+        assertEquals(-2, all.get(301).value);
+        assertTrue(memory.nearest(new double[] {0, 0}, 0).isEmpty());
+        assertTrue(new NeighbourMemory<Integer>(2, 10).nearest(new double[] {0, 0}, 3).isEmpty());
     }
 }

@@ -1,14 +1,14 @@
 /**
- * K-nearest-neighbour learning shared by the duel's gun and movement: a weighted KD-tree
- * and the views built on it.
+ * K-nearest-neighbour learning shared by the duel's gun and movement: a memory of
+ * points that answers with the nearest ones, and the views built on it.
  *
  * <ul>
- * <li>{@link hadur117.core.knn.KdTree}: a weighted squared-Euclidean KD-tree ported from
- *     Diamond's, with a FIFO size limit that evicts the oldest point (RES-2).</li>
+ * <li>{@link hadur117.core.knn.NeighbourMemory}: weighted squared-Euclidean search by Hadak, our
+ *     own engine, with a size limit that evicts the oldest point (RES-2).</li>
  * <li>{@link hadur117.core.knn.DistanceFormula}: turns a wave into a feature point and holds
  *     each feature's weight. The gun's and the surf's formulas live in their own
  *     packages.</li>
- * <li>{@link hadur117.core.knn.KnnView}: one formula, one bounded tree and the settings that
+ * <li>{@link hadur117.core.knn.KnnView}: one formula, one bounded memory and the settings that
  *     say which waves it learns from, how many neighbours it returns (scaled down while the
  *     tick budget is short, TIME-1) and when the surf switches it on. It also
  *     takes the samples an opponent profile replays, at their shared seed weight (ADAPT-3),
@@ -22,7 +22,7 @@
  * (CORE-2, RES-6).</p>
  *
  * <p>Dependencies: this package uses only the model (waves, timestamps, seed weights), the
- * physics helpers and the JDK (CORE-1). The architecture tests forbid it to depend on
+ * physics helpers, Hadak and the JDK (CORE-1). The architecture tests forbid it to depend on
  * {@code memory}, {@code adapt}, {@code policy}, {@code melee} or {@code posture}, and
  * {@code physics} may not depend on it. It is one of the duel packages that
  * {@code DuelIdentityTest} pins.</p>

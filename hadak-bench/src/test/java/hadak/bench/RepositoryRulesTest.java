@@ -85,12 +85,19 @@ class RepositoryRulesTest {
 
     @Test
     @Tag("OWN-3")
-    void nothingThatShipsRepeatsTheTreeItReplaces() throws Exception {
-        Path tree = ROOT.resolve("hadur-core/src/main/java/hadur117/core/knn/KdTree.java");
-        Assumptions.assumeTrue(Files.isRegularFile(tree), "the tree it replaces is gone");
+    void nothingThatShipsRepeatsTheTreeItReplaced() throws Exception {
         Path corpus = Files.createTempDirectory("hadak-sealed");
-        // Copied as bytes for the fingerprint tool; nobody reads it.
-        Files.copy(tree, corpus.resolve("KdTree.java"));
+        // From the last commit that carried it, as bytes for the fingerprint tool; nobody reads it.
+        Process past;
+        try {
+            past = new ProcessBuilder("git", "-C", ROOT.toString(), "show",
+                    "e8c52a89eab:hadur-core/src/main/java/hadur117/core/knn/KdTree.java")
+                    .redirectOutput(corpus.resolve("KdTree.java").toFile())
+                    .redirectError(ProcessBuilder.Redirect.DISCARD).start();
+        } catch (IOException e) {
+            past = null;
+        }
+        Assumptions.assumeTrue(past != null && past.waitFor() == 0, "this clone does not reach back to the tree");
         Process p;
         try {
             p = new ProcessBuilder("python3", "-I", ROOT.resolve("tools/hadak-fingerprint.py").toString(),

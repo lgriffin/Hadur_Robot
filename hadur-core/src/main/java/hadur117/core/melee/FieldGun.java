@@ -1,7 +1,8 @@
 package hadur117.core.melee;
 
 import hadur117.core.world.EnemyInfo;
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.Neighbour;
+import hadur117.core.knn.NeighbourMemory;
 import hadur117.core.physics.Angles;
 import hadur117.core.physics.BattleField;
 import hadur117.core.physics.DiaUtils;
@@ -124,8 +125,8 @@ public class FieldGun {
     private boolean onTeam;
     /** TMODE-33: whether the team modes this tick carry CONCORD. */
     private boolean concord;
-    /** TMODE-33: per enemy class, the tree every copy's situations join. */
-    private final Map<String, KdTree<float[]>> classTrees = new LinkedHashMap<>();
+    /** TMODE-33: per enemy class, the memory every copy's situations join. */
+    private final Map<String, NeighbourMemory<float[]>> classMemories = new LinkedHashMap<>();
     /** TMODE-33: per enemy class, the shots fired at it and the hits on it, this battle. */
     private final Map<String, int[]> classShots = new LinkedHashMap<>();
 
@@ -142,7 +143,7 @@ public class FieldGun {
     public EnemyHistory history(String name) {
         EnemyHistory h = histories.get(name);
         if (h == null && histories.size() < MAX_OPPONENTS) {
-            h = new EnemyHistory(classTrees.computeIfAbsent(TeamModes.key(name), k -> EnemyHistory.classTree()));
+            h = new EnemyHistory(classMemories.computeIfAbsent(TeamModes.key(name), k -> EnemyHistory.classMemory()));
             histories.put(name, h);
         }
         return h;
@@ -231,12 +232,12 @@ public class FieldGun {
             double weight = damageTargets && !onTeam ? damageWeight(power, distance) : weight(e, me, alive, now);
             EnemyHistory h = history(e.name);
             double[] attributes = h == null ? null : h.current();
-            List<KdTree.Entry<float[]>> near;
+            List<Neighbour<float[]>> near;
             if (onTeam && concord && TeamConcord.POOL && attributes != null) {
                 near = pooled(e.name, attributes, k());
             } else {
                 near = attributes == null || h.size() < k()
-                    ? new ArrayList<KdTree.Entry<float[]>>() : h.neighbours(attributes, k());
+                    ? new ArrayList<Neighbour<float[]>>() : h.neighbours(attributes, k());
             }
             if (near.isEmpty()) {
                 MeleeGun.Aim a = fallback.aim(me, e, power, now);
@@ -394,10 +395,10 @@ public class FieldGun {
      * {@code name}'s class, so each copy of a team's robot teaches the gun about the others.
      * Nearest first; with fewer than {@code k} in all, none.
      */
-    List<KdTree.Entry<float[]>> pooled(String name, double[] attributes, int k) {
-        KdTree<float[]> t = classTrees.get(TeamModes.key(name));
+    List<Neighbour<float[]>> pooled(String name, double[] attributes, int k) {
+        NeighbourMemory<float[]> t = classMemories.get(TeamModes.key(name));
         if (t == null || t.size() < k) return new ArrayList<>();
-        return t.nearestNeighbor(attributes, k, true);
+        return t.nearest(attributes, k);
     }
 
     /** MGUN-4: the field gun's own aim at one opponent, which a targeting wave carries. */

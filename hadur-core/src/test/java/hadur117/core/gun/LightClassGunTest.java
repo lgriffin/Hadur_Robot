@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import hadur117.core.knn.KdTree;
+import hadur117.core.knn.Neighbour;
 import hadur117.core.knn.KnnView;
 import hadur117.core.model.RobotState;
 import hadur117.core.model.SeedWeight;
@@ -242,9 +242,9 @@ class LightClassGunTest {
             }
 
             @Override
-            public List<KdTree.Entry<TimestampedFiringAngle>> nearestNeighbors(Wave w, boolean aiming) {
-                List<KdTree.Entry<TimestampedFiringAngle>> out = new ArrayList<>();
-                for (TimestampedFiringAngle t : samples) out.add(new KdTree.Entry<>(0, t));
+            public List<Neighbour<TimestampedFiringAngle>> nearestNeighbors(Wave w, boolean aiming) {
+                List<Neighbour<TimestampedFiringAngle>> out = new ArrayList<>();
+                for (TimestampedFiringAngle t : samples) out.add(new Neighbour<>(0, t));
                 return out;
             }
         };

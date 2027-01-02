@@ -210,7 +210,6 @@ public class MoveController {
 
     /** VISIT-1: the view of our own crossings on the enemy's waves, null while off (duel only). */
     private KnnView<TimestampedGuessFactor> visitView;
-    private NeighbourMemories.Engine knnEngine = NeighbourMemories.Engine.TREE;
 
     /** CROWD-1: the danger crowd, null while off (duel only). */
     private DangerCrowd crowd;
@@ -473,18 +472,8 @@ public class MoveController {
         } else if (visitView == null) {
             visitView = new KnnView<TimestampedGuessFactor>("visit", new VisitFormula())
                 .remember(VISIT_CAP).closest(VISIT_K, VISIT_K_DIVISOR).learnsVisits(false, false);
-            visitView.setKShare(kShare).engine(knnEngine);
+            visitView.setKShare(kShare);
         }
-    }
-
-    /**
-     * The engine every surf view answers with, for the views while they hold no points. Set before the
-     * first wave.
-     */
-    public void setKnnEngine(NeighbourMemories.Engine engine) {
-        knnEngine = engine;
-        for (KnnView<TimestampedGuessFactor> view : views) view.engine(engine);
-        if (visitView != null) visitView.engine(engine);
     }
 
     /** VISIT-1: the visit view's share of the danger. */
@@ -509,10 +498,10 @@ public class MoveController {
     private double withVisits(double score, Wave w, double dangerAngle, double bandwidth, List<double[]> segments,
                               int surfWaveIndex, double scale) {
         if (visitView == null || visitShare <= 0 || visitView.size() < VISIT_MIN) return score;
-        List<KdTree.Entry<TimestampedGuessFactor>> neighbors = answers(visitView, w, surfWaveIndex);
+        List<Neighbour<TimestampedGuessFactor>> neighbors = answers(visitView, w, surfWaveIndex);
         double density = 0;
         double weight = 0;
-        for (KdTree.Entry<TimestampedGuessFactor> entry : neighbors) {
+        for (Neighbour<TimestampedGuessFactor> entry : neighbors) {
             double scanWeight = 1.0 / (VISIT_FLOOR + Math.sqrt(Math.max(entry.distance, 0.0)));
             double angle = DiaUtils.normalizeAngle(w.firingAngle(entry.value.guessFactor), dangerAngle);
             density += scanWeight * kernel(angle, bandwidth, segments);
@@ -1537,14 +1526,14 @@ public class MoveController {
                 if (view.effectiveSize() == 0 || !viewOn(view, estimate)) {
                     parts[i] = new double[] {0, effectiveWeight(i), 0};
                 } else {
-                    List<KdTree.Entry<TimestampedGuessFactor>> neighbors = answers(view, w, FORENSICS_CACHE);
+                    List<Neighbour<TimestampedGuessFactor>> neighbors = answers(view, w, FORENSICS_CACHE);
                     double[] decay = view.getDecayWeights(neighbors);
                     double[] p = new double[3 + 2 * decay.length];
                     p[0] = 1;
                     p[1] = effectiveWeight(i);
                     p[2] = decay.length;
                     for (int k = 0; k < decay.length; k++) {
-                        KdTree.Entry<TimestampedGuessFactor> entry = neighbors.get(k);
+                        Neighbour<TimestampedGuessFactor> entry = neighbors.get(k);
                         p[3 + 2 * k] = entry.value.guessFactor;
                         p[4 + 2 * k] = say(entry, decay[k]);
                     }
@@ -2096,11 +2085,11 @@ public class MoveController {
      * cached: a wave's features are fixed, and the surf asks for the same wave many times a
      * tick (every option, every predicted tick). {@link #clearNeighborCache} empties it.
      */
-    private static List<KdTree.Entry<TimestampedGuessFactor>> answers(
+    private static List<Neighbour<TimestampedGuessFactor>> answers(
             KnnView<TimestampedGuessFactor> view, Wave w, int index) {
-        List<KdTree.Entry<TimestampedGuessFactor>> known = view.cachedNeighbors.get(index);
+        List<Neighbour<TimestampedGuessFactor>> known = view.cachedNeighbors.get(index);
         if (known != null) return known;
-        List<KdTree.Entry<TimestampedGuessFactor>> found = view.nearestNeighbors(w, false);
+        List<Neighbour<TimestampedGuessFactor>> found = view.nearestNeighbors(w, false);
         view.cachedNeighbors.put(index, found);
         return found;
     }
@@ -2110,7 +2099,7 @@ public class MoveController {
      * the square), so nearer situations count for more, times its seed's weight (ADAPT-3; 1 for a live
      * sample). The floor keeps an exact match finite (#50 item 4) while still letting it dominate.
      */
-    private static double say(KdTree.Entry<TimestampedGuessFactor> neighbour, double fade) {
+    private static double say(Neighbour<TimestampedGuessFactor> neighbour, double fade) {
         return fade / Math.sqrt(Math.max(neighbour.distance, MIN_DISTANCE)) * neighbour.value.weight();
     }
 
@@ -2125,13 +2114,13 @@ public class MoveController {
      */
     private void viewLean(KnnView<TimestampedGuessFactor> view, Wave w, int index, Wave.Intersection at,
                           List<double[]> segments, double[] out) {
-        List<KdTree.Entry<TimestampedGuessFactor>> neighbours = answers(view, w, index);
+        List<Neighbour<TimestampedGuessFactor>> neighbours = answers(view, w, index);
         double[] fades = view.getDecayWeights(neighbours);
         double width = viewBandwidth(view, at.bandwidth);
         out[0] = 0;
         out[1] = 0;
         for (int i = 0; i < fades.length; i++) {
-            KdTree.Entry<TimestampedGuessFactor> neighbour = neighbours.get(i);
+            Neighbour<TimestampedGuessFactor> neighbour = neighbours.get(i);
             double say = say(neighbour, fades[i]);
             double aimed = DiaUtils.normalizeAngle(w.firingAngle(neighbour.value.guessFactor), at.angle);
             out[0] += say * kernel(aimed, width, segments);

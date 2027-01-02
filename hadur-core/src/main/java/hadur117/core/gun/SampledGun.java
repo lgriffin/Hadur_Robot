@@ -97,11 +97,11 @@ public final class SampledGun {
      */
     public double aim(Wave w, KnnView<TimestampedFiringAngle> view, Point2D.Double myNextLocation) {
         if (view.effectiveSize() == 0) return w.absBearing;
-        List<KdTree.Entry<TimestampedFiringAngle>> neighbors = view.nearestNeighbors(w, true);
+        List<Neighbour<TimestampedFiringAngle>> neighbors = view.nearestNeighbors(w, true);
         if (neighbors.isEmpty()) return w.absBearing;
         // A neighbour that weighs nothing (a seed the trust has faded out, RES-4) is no data.
         List<TimestampedFiringAngle> live = new ArrayList<>(neighbors.size());
-        for (KdTree.Entry<TimestampedFiringAngle> e : neighbors) {
+        for (Neighbour<TimestampedFiringAngle> e : neighbors) {
             if (e.value.weight() > 0) live.add(e.value);
         }
         double nextAbsBearing = DiaUtils.absoluteBearing(myNextLocation, w.targetLocation);

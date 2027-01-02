@@ -184,12 +184,12 @@ public class MainGun {
      * tick a bullet fired from our next position meets it, and keeps the bearings of the places where a
      * robot can be. The replay runs in a straight line and does not see the walls itself.
      */
-    private Candidates replay(Wave w, List<KdTree.Entry<TimestampedFiringAngle>> neighbors,
+    private Candidates replay(Wave w, List<Neighbour<TimestampedFiringAngle>> neighbors,
                               Point2D.Double muzzle, long currentTime) {
         Candidates c = new Candidates();
         c.bearings = new double[neighbors.size()];
         c.weights = new double[neighbors.size()];
-        for (KdTree.Entry<TimestampedFiringAngle> n : neighbors) {
+        for (Neighbour<TimestampedFiringAngle> n : neighbors) {
             double weight = n.value.weight();
             c.seeded |= weight != 1.0;
             // RES-4: a faded seed is no longer a candidate angle.
