@@ -5,7 +5,7 @@
 #     EBBU.Sim2 1.02, stop-and-go off so the path mover drives: +2.06 (+1.45) / +2.21 (+1.59).
 #     dev.kurtw.KurtBot 0.2, the path mover with the wall rule and the span gun: +1.36 (+0.38) / +1.31 (+0.17).
 #     rh.abs.Xwing 2.1, the pass gun: +1.24 (+0.08) / +1.27 (+0.23).
-#   pass, 18 robots on the older movement: the replay of one recorded battle put the pass gun 2 or more hits per 100 over the gun they fire, ahead in both halves of it. On 4 cloud seeds 18 of the 19 (Xwing among them, one without a full set) read +0.76 (+-0.33) v master and +0.28 (+-0.36) v the copy, so the gain is not shown there.
+#   pass, 18 robots on the older movement: the replay of one recorded battle put the pass gun 2 or more hits per 100 over the gun they fire, ahead in both halves of it. On 4 cloud seeds the 19 (Xwing among them) read +0.71 (+-0.33) v master and +0.27 (+-0.34) v the copy, so the gain is not shown there.
 # On the day prep drops a robot that plays its settings on master already, and a robot of the group that has moved to the path mover; under 12 left in the group, the card stops.
 # Why this is not a closed lever (ledger C6, C8): the pass gun was read on the whole surfed-learner pool and on lined robots and was level on average there; these robots were picked by what it would have hit, and are not that pool. Most of the 18 are on pc-span-class too, with the span gun; if both guns pass, the one with the larger lead over the mean of both controls goes in on that robot.
 # The reading, fixed before the run:
