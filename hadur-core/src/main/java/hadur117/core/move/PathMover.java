@@ -132,6 +132,8 @@ public final class PathMover {
     private static final int RUN_CAP = 50;
     /** How much a missed arrival speed counts against a missed distance, px for each px a tick. */
     private static final double SPEED_WORTH = 3.0;
+    /** What the closed sums of a timed run may be off by in rounding, with much to spare, in px. */
+    private static final double MISS_SLACK = 1e-6;
     /** A heavier bullet is surfed ahead of a lighter one this many ticks earlier for each point of power. */
     private static final double POWER_LEAD = 1.0 / 3.0;
 
@@ -647,6 +649,7 @@ public final class PathMover {
             }
             order[i] = i;
         }
+        if (thirdLeg && pruning && ahead == null && !record) return bestFirst(waves, firsts, paths, under, factor, own, side, next);
         // Cheapest first leg first, so that the best price falls early; the tie rule below keeps the choice the same.
         java.util.Arrays.sort(order, java.util.Comparator.comparingDouble(i -> own[i]));
         double least = Double.POSITIVE_INFINITY;
@@ -716,6 +719,80 @@ public final class PathMover {
         out.first = bestFirst;
         out.second = bestSecond;
         out.least = least;
+        return out;
+    }
+
+    /** TIME-27: a path not yet priced whole, with the least it can still cost: a first leg ({@code j} -1) or a first and a second. */
+    private static final class Open {
+        final double bound;
+        final int i;
+        final int j;
+        final double sum;
+        final Leg second;
+        final Wave owed;
+
+        Open(double bound, int i, int j, double sum, Leg second, Wave owed) {
+            this.bound = bound;
+            this.i = i;
+            this.j = j;
+            this.sum = sum;
+            this.second = second;
+            this.owed = owed;
+        }
+    }
+
+    /**
+     * TIME-27: the rest of {@link #pick} while the third leg is searched. That leg is the dear part of a price, so
+     * the path that can still be cheapest is always taken up next, whatever its first leg, and the search ends
+     * when the best price found is under all that is left. The path chosen is the one {@link #pick} chooses: the
+     * same prices, the same slack, and the same rule for a tie. It is not used while the priced paths' angles are
+     * kept for the next tick's bound, since it prices fewer of them.
+     */
+    private Pick bestFirst(List<Wave> waves, List<Leg> firsts, List<Track> paths, Track[][] under, double[] factor,
+                           double[] own, int[] side, Wave[] next) {
+        List<Open> open = new ArrayList<>(36);
+        for (int i = 0; i < firsts.size(); i++) open.add(new Open(own[i], i, -1, 0, null, null));
+        Pick out = new Pick();
+        out.firsts = firsts;
+        out.paths = paths;
+        out.least = Double.POSITIVE_INFINITY;
+        int bestKey = Integer.MAX_VALUE;
+        while (!open.isEmpty()) {
+            int at = 0;
+            for (int k = 1; k < open.size(); k++) {
+                if (Double.compare(open.get(k).bound, open.get(at).bound) < 0) at = k;
+            }
+            Open o = open.remove(at);
+            if (o.bound > out.least * (1 + 1e-9)) break;
+            int i = o.i;
+            Track path = paths.get(i);
+            int end = path.n - 1;
+            if (o.j < 0 && next[i] != null) {
+                Drive keptSecond = firsts.get(i).drive.kind == Kind.KEPT && kept[1] != null
+                    && ((parts & PLAN_AS_ORDERS) != 0 || keptWaves[1] == next[i]) ? kept[1] : null;
+                List<Leg> seconds = legs(path, end, side[i], next[i], keptSecond, 1 + i);
+                for (int j = 0; j < seconds.size(); j++) {
+                    double room = out.least * (1 + 1e-9) / factor[i] - FLOOR;
+                    double sum = waveSum(i, under[i], seconds.get(j).states, waves, room, false);
+                    open.add(new Open((FLOOR + sum) * factor[i], i, j, sum, seconds.get(j), roughWave));
+                }
+                continue;
+            }
+            double price = o.bound;
+            if (o.owed != null) {
+                Track on = o.second.states.n == 0 ? path : o.second.states;
+                int last = on.n - 1;
+                int sideAfter = o.second.drive.sideAt(Math.max(path.time[end], on.time[last] - 1));
+                price = (FLOOR + (o.sum + thirdLeg(o.owed, on, last, sideAfter, 64 + i * 8 + o.j))) * factor[i];
+            }
+            int key = i * 8 + 1 + o.j;
+            if (price < out.least || (price == out.least && key < bestKey)) {
+                out.least = price;
+                bestKey = key;
+                out.first = i;
+                out.second = o.second;
+            }
+        }
         return out;
     }
 
@@ -1072,14 +1149,51 @@ public final class PathMover {
 
     /** THIRD-LEG: a third wave's part of a price on the cheapest third leg searched from state {@code end} of {@code on}, at the same discount. */
     private double thirdLeg(Wave w, Track on, int end, int side, int key) {
-        double least = Double.POSITIVE_INFINITY;
-        for (Leg leg : legs(on, end, side, w, null, key)) {
-            Wave.Intersection swept = sweptBy(w, leg.states);
-            if (swept == null) continue;
-            least = Math.min(least, mass(w, swept, Math.min(2, MoveController.PASSING_SLOT)));
+        // TIME-27: the drives of legs(), but only their states under the wave are kept: nothing else of a third leg is asked for.
+        long start = on.time[end];
+        Drive onDrive = new Drive(Kind.ON, side, FULL);
+        Drive backDrive = new Drive(Kind.BACK, -side, FULL);
+        Drive brake = new Drive(Kind.BRAKE, side, 0);
+        Track onStates = drive(on, end, onDrive, w, headingsOn);
+        Track backStates = drive(on, end, backDrive, w, headingsBack);
+        double least = Math.min(massOr(w, sweptBy(w, onStates)), massOr(w, sweptBy(w, backStates)));
+        least = Math.min(least, massOr(w, sweptRunning(w, on, end, brake)));
+        if (spots) {
+            for (int k = 0; k < 2; k++) {
+                Drive spot = k == 0 ? spot(on, end, side, w, onStates, headingsOn, 2 * key)
+                    : spot(on, end, -side, w, backStates, headingsBack, 2 * key + 1);
+                if (spot == null || spot.sameFrom(onDrive, start) || spot.sameFrom(backDrive, start) || spot.sameFrom(brake, start)) continue;
+                least = Math.min(least, massOr(w, sweptRunning(w, on, end, spot)));
+            }
         }
         if (least == Double.POSITIVE_INFINITY) return third(w, on, end, side);
         return THIRD * weight(w) * least;
+    }
+
+    /** The mass on {@code swept} under a third wave, or infinite where there is none. */
+    private double massOr(Wave w, Wave.Intersection swept) {
+        return swept == null ? Double.POSITIVE_INFINITY : mass(w, swept, Math.min(2, MoveController.PASSING_SLOT));
+    }
+
+    /**
+     * TIME-27: the firing angles of {@code w} that {@code drive} from state {@code at} of {@code from} sweeps, run on
+     * plain numbers. The states are those of {@link #drive(Track, int, Drive, Wave, double[])}; a body that has come
+     * to rest and is not asked to move again stays where it is, so its steps are not worked out.
+     */
+    private Wave.Intersection sweptRunning(Wave w, Track from, int at, Drive drive) {
+        double[] st = stand(from, at);
+        long time = from.time[at];
+        under.clear();
+        for (int t = 0; t <= LEG_CAP; t++) {
+            Wave.WavePosition on = w.checkWavePosition(st[0], st[1], time, false, null);
+            if (on == Wave.WavePosition.GONE) break;
+            if (t > 0 && on.isBreaking()) under.add(st[0], st[1], st[2], st[3], time);
+            if (t == LEG_CAP) break;
+            boolean atRest = st[3] == 0 && (time >= drive.change ? drive.limit2 == 0 : drive.limit == 0 && drive.change == Long.MAX_VALUE);
+            if (!atRest) predictor.nextLocation(st, drive.limitAt(time), heading(st, time, drive.sideAt(time)), false);
+            time++;
+        }
+        return swept(w, under);
     }
 
     /** The cheapest body-wide place on {@code w} between where the two orbits from state {@code end} of {@code on} would meet it. */
@@ -1246,6 +1360,9 @@ public final class PathMover {
                 // The first order held for `change` ticks (v and x say where that leaves us), then each second order.
                 for (int second = -1; second <= 1; second++) {
                     if (second == first && change < run) continue;
+                    long drawn = nextDraw();
+                    // TIME-27: most runs miss by more than the best so far, which their sums tell without playing them.
+                    if (missOf(v, x, second, run - change, distance, arrive) - MISS_SLACK >= least) continue;
                     double v2 = v;
                     double x2 = x;
                     for (int t = change; t < run; t++) {
@@ -1258,7 +1375,7 @@ public final class PathMover {
                             break;
                         }
                     }
-                    double miss = SPEED_WORTH * Math.abs(v2 - arrive) + Math.abs(x2 - distance) + 1e-3 * draw(1000);
+                    double miss = SPEED_WORTH * Math.abs(v2 - arrive) + Math.abs(x2 - distance) + 1e-3 * (int) (drawn % 1000);
                     if (miss < least) {
                         least = miss;
                         bestFirst = first;
@@ -1272,6 +1389,49 @@ public final class PathMover {
         }
         return new Drive(Kind.SPOT, bestFirst == 0 ? side : side * bestFirst, bestFirst == 0 ? 0 : FULL,
             start + bestChange, bestSecond == 0 ? side : side * bestSecond, bestSecond == 0 ? 0 : FULL);
+    }
+
+    /**
+     * TIME-27: what {@link #timed} counts a run as missing by, its draw left out, from the closed sums of the speed
+     * rule ({@link #speedAfter}): {@code n} ticks of {@code order} from speed {@code v} and place {@code x}. The same
+     * as the run played tick by tick but for rounding.
+     */
+    static double missOf(double v, double x, int order, int n, double distance, double arrive) {
+        double end;
+        double gone;
+        if (order == 0) {
+            double m = Math.abs(v);
+            int k = Math.min(n, (int) (m / 2));
+            end = Math.copySign(Math.max(0, m - 2.0 * n), v);
+            gone = Math.copySign(k * (m - k - 1), v);
+        } else {
+            double u = v * order;
+            double sum = 0;
+            int left = n;
+            if (u < 0 && left > 0) {
+                int k = Math.min(left, (int) (-u / 2));
+                sum = k * (u + k + 1);
+                u += 2.0 * k;
+                left -= k;
+                if (u < 0 && left > 0) {
+                    u = 1 + u / 2;
+                    sum += u;
+                    left--;
+                }
+            }
+            if (left > 0) {
+                int k = Math.min(left, (int) (FULL - u));
+                sum += k * u + k * (k + 1) / 2.0;
+                u += k;
+                if (left > k) {
+                    u = FULL;
+                    sum += FULL * (left - k);
+                }
+            }
+            end = u * order;
+            gone = sum * order;
+        }
+        return SPEED_WORTH * Math.abs(end - arrive) + Math.abs(x + gone - distance);
     }
 
     /**
@@ -1302,9 +1462,13 @@ public final class PathMover {
 
     /** The next draw of the run being made, at least 0 and below {@code bound}. */
     int draw(int bound) {
+        return (int) (nextDraw() % bound);
+    }
+
+    private long nextDraw() {
         stream ^= stream << 13;
         stream ^= stream >>> 7;
         stream ^= stream << 17;
-        return (int) ((stream >>> 11) % bound);
+        return stream >>> 11;
     }
 }
