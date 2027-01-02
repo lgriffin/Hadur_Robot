@@ -32,6 +32,14 @@ class WallGroupTest(unittest.TestCase):
         self.assertEqual({"x.X 1": ["behind"], "y.Y 1": ["skips"]}, out)
         self.assertIn("CREDIT", wall_group.report(passed, pool, rows, cp, band, per))
 
+    def test_the_count_rules_scale_with_the_seeds_a_card_planned(self):
+        t = self.table(self.good() + [("x.X 1", 0.50, 0.50, 0.40, 4)], seeds=8)
+        with self.assertRaises(ValueError):
+            wall_group.decide(t)
+        passed, _, _, _, _, per = wall_group.decide(t, planned=8)
+        self.assertTrue(passed)
+        self.assertEqual(["x.X 1"], [n for n, _, _, _, why in per if why])
+
     def test_a_small_loss_is_not_left_out(self):
         t = self.table(self.good() + [("x.X 1", 0.50, 0.50, 0.49, 4)])
         _, _, _, _, _, per = wall_group.decide(t)
