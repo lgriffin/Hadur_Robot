@@ -1,6 +1,6 @@
 # Queue pc-open-lines: progress
 
-Updated 2027-01-02 08:19:03 PC time (08:19 UTC), runner pid 17832.
+Updated 2027-01-02 08:34:11 PC time (08:34 UTC), runner pid 17832.
 
 - `prep` done, exit 0 in 5 min
 - `livematch` done, exit 0 in 14 min
@@ -9,9 +9,9 @@ Updated 2027-01-02 08:19:03 PC time (08:19 UTC), runner pid 17832.
 - `scan-k1` done, exit 0 in 5 min
 - `scan-k2` done, exit 0 in 2 min
 - `scan-k3` done, exit 0 in 3 min
-- `scan-k4` running
-- `read` pending
-- `pr` pending
+- `scan-k4` done, exit 0 in 27 min
+- `read` done, exit 0 in 0 min
+- `pr` running
 
 ### livematch
 
@@ -140,36 +140,32 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan-k4
 
-**495 of 792 battles** (62%), 0 failed. Running 12 min, 2436 battles/h, about 7 min left (ends ~08:26 PC time). Last battle 0 min ago.
-Skipped turns a battle: 14.7 overall, first 100 16.6, last 100 13.5; engine disables 0.
+**792 of 792 battles** (100%), 0 failed. Running 27 min, 1767 battles/h, about 0 min left (ends ~08:33 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.2 overall, first 100 16.6, last 100 13.2; engine disables 0.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 163 | 0 | 86.44 | - | - | - | 14.4 |
-| aa | 165 | 0 | 86.55 | +0.02 (11 robots) | ±0.06 | -0.07 .. +0.11 | 14.7 |
-| k4 | 167 | 0 | 88.60 | +0.39 (11 robots) | ±0.27 | -0.03 .. +0.80 | 14.8 |
+| c | 264 | 0 | 86.47 | - | - | - | 14.0 |
+| aa | 264 | 0 | 86.46 | -0.00 (11 robots) | ±0.05 | -0.08 .. +0.07 | 14.2 |
+| k4 | 264 | 0 | 88.56 | +0.38 (11 robots) | ±0.27 | -0.03 .. +0.80 | 14.3 |
 
 APS = mean difference over the robots read x 11 panel robots / 60 pairings.
-A/A: aa - c +0.11 pts over 11 robots; 1% band ±0.91 (inside).
+A/A: aa - c -0.01 pts over 11 robots; 1% band ±0.72 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 495 |
+| `fails 30` | halt | ok | 0 failed of 792 |
 | `dead 8` | halt | ok | every arm scoring |
-| `skips 80 over 24 arms k4` | halt | ok | 13.8 a battle over the last 24 (first 24: 17.7) |
+| `skips 80 over 24 arms k4` | halt | ok | 13.0 a battle over the last 24 (first 24: 17.7) |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 297 battles unrun (about 7 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 0 battles unrun (about 0 min); every battle already fought is kept and a rerun resumes from it.
 
 > warning: jobs are in set order (no --shuffle-jobs): running means read the set's first robots
 
 ### Queue log (last lines)
 
 ```
-07:57:00 screen exit=0 in 2108 s
-07:57:00 start select
-07:57:00 select exit=0 in 0 s
-07:57:00 start scan-k1
 07:57:00 watching scan-k1: 4 stop rule(s)
 08:01:53 scan-k1 exit=0 in 292 s
 08:01:53 start scan-k2
@@ -181,4 +177,8 @@ Stopping now would leave 297 battles unrun (about 7 min); every battle already f
 08:06:51 start scan-k4
 08:06:51 watching scan-k4: 4 stop rule(s)
 08:08:57 progress scan-k4: 109/792 (14%) battles, 3135/h, ETA 13 min, 0 failed, skips 16.0/battle (last 100), aa +0.01, k4 +0.28
+08:33:45 scan-k4 exit=0 in 1613 s
+08:33:45 start read
+08:34:07 read exit=0 in 22 s
+08:34:07 start pr
 ```

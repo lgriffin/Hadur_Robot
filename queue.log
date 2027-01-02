@@ -24,3 +24,7 @@
 08:06:51 start scan-k4
 08:06:51 watching scan-k4: 4 stop rule(s)
 08:08:57 progress scan-k4: 109/792 (14%) battles, 3135/h, ETA 13 min, 0 failed, skips 16.0/battle (last 100), aa +0.01, k4 +0.28
+08:33:45 scan-k4 exit=0 in 1613 s
+08:33:45 start read
+08:34:07 read exit=0 in 22 s
+08:34:07 start pr
