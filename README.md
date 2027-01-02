@@ -253,7 +253,7 @@ the credit shown).
 | Mirror drive | breaks a robot that copies our moves | ours |
 | Stop and go | stops against guns that learn our position | ours |
 | Shot dodge planner | steps out of a simple aimed shot | ours |
-| Ghost drive | wall-bump drive | ours |
+| Ghost drive | wall-bump drive; on for no robot since 2 January | ours |
 | Bullet shield | sits still and shoots enemy bullets down | ours |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours |
 
