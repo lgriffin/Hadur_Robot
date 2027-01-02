@@ -2524,7 +2524,7 @@ final class ShieldTableData {
             "mov.glide-wall=80 pez.mini.ChironexFleckeri 0.5", // +1.09
             "mov.glide-wall=80 bvh.mini.Wodan 0.50", // +1.04
             "mov.glide-wall=80 suh.mega.WaveSurferPG 1.06", // +0.88
-            // pc-wall-rule (BENCH-669, results PR #3548): the path mover's wall rule (mov.search=1, ORBIT-4) passed by the card's rule on the 71 robots under 90 share and on 30 ordinary ones, so it is on for every path-mover robot: here the 32 with a line of their own, each over that line; the two older groups of ShieldGroupData carry it in their settings line. Gain over the mean of master and its A/A copy on the card's first stage (16 PC seeds); the switch was decided on the class, not robot by robot. Shera (the card says no) and HadMatter (stop-and-go) do not get it.
+            // pc-wall-rule (BENCH-669, results PR #3548): the path mover's wall rule (mov.search=1, ORBIT-4) passed by the card's rule on the 71 robots under 90 share and on 30 ordinary ones, so it is on for every path-mover robot: here the 32 with a line of their own, each over that line; the two older groups of ShieldGroupData carry it in their settings line. Gain over the mean of master and its A/A copy on the card's first stage (16 PC seeds, 8 for Bulldozer); the switch was decided on the class, not robot by robot. Shera (the card says no) and HadMatter (stop-and-go) do not get it.
             "mov.search=1 fnh.mega.DumDum 2.0", // +3.66
             "mov.search=1 jk.melee.Neuromancer 7.12", // +2.91
             "mov.search=1 zen.Ronin 1.0.0", // +2.83

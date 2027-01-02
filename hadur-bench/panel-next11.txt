@@ -1,0 +1,11 @@
+trab.Crusader 0.1.7 | next | trab.Crusader_0.1.7.jar
+lazarecki.mega.PinkerStinker 0.7 | next | lazarecki.mega.PinkerStinker_0.7.jar
+eem.zapper v6.06 | next | eem.zapper_v6.06.jar
+cb.fire.Firestarter 2.0f | next | cb.fire.Firestarter_2.0f.jar
+slugzilla.SquirmyToad 3.9 | next | slugzilla.SquirmyToad_3.9.jar
+jkong.JKHydra 1.4 | next | jkong.JKHydra_1.4.jar
+lxx.Tomcat 3.68 | next | lxx.Tomcat_3.68.jar
+abc.Shadow 3.83c | next | abc.Shadow_3.83c.jar
+jk.melee.Neuromancer 7.12 | next | jk.melee.Neuromancer_7.12.jar
+mue.Ascendant 1.2.27 | next | mue.Ascendant_1.2.27.jar
+kc.micro.rammer.MaxRisk 0.6 | next | kc.micro.rammer.MaxRisk_0.6.jar
