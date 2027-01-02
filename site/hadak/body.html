@@ -1,0 +1,131 @@
+<section class="hero">
+<h1>Hadak</h1>
+<p class="lede">Hadak is the nearest-neighbour engine inside Hadur: a bounded column store with an exact search that
+allocates nothing while it runs. It answers every aim, surf and melee lookup, and since January 2027 it is the only
+engine in the robot. Before that Hadur carried Rednaxela's public kd-tree library, the long-standing reference for
+this job in Robocode. This page sets the two side by side: what was measured in battle, and a simulation you can run here.</p>
+<p class="cta"><a class="button" href="https://github.com/lgriffin/Hadur_Robot/tree/master/hadak-core">Source: hadak-core</a>
+<a class="button ghost" href="https://github.com/lgriffin/Hadur_Robot/tree/master/hadak-bench">Bench: hadak-bench</a>
+<a class="button ghost" href="https://github.com/lgriffin/Hadur_Robot/blob/master/docs/hadak/README.md">Design notes</a></p>
+</section>
+
+<section><h2>Where the code is</h2>
+<table>
+<tr><th>Path</th><th>Holds</th></tr>
+<tr><td><a href="https://github.com/lgriffin/Hadur_Robot/tree/master/hadak-core"><code>hadak-core/</code></a></td><td>package <code>hadak</code>: <code>Store</code>, <code>Directory</code>, <code>Kernel</code>, <code>Query</code>, <code>Result</code>. Ships inside the robot jar and imports nothing but <code>java.util.Arrays</code>.</td></tr>
+<tr><td><a href="https://github.com/lgriffin/Hadur_Robot/tree/master/hadak-bench"><code>hadak-bench/</code></a></td><td>the oracle, the self-check and the benchmarks. Never ships.</td></tr>
+<tr><td><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/docs/hadak/REFERENCES.md"><code>docs/hadak/REFERENCES.md</code></a></td><td>the published algorithms it was written from.</td></tr>
+<tr><td><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/docs/hadak/PROVENANCE.md"><code>docs/hadak/PROVENANCE.md</code></a></td><td>who wrote each file, when and from what.</td></tr>
+</table>
+<p>Hadak was written from its specification and published papers, without opening the library it replaced. The kd-tree
+library is credited here as the reference it was measured against: it is Rednaxela's work and it served Hadur well.</p>
+</section>
+
+<section><h2>How Hadak finds neighbours</h2>
+<ul>
+<li><b>Store.</b> Samples sit in columns, one array per axis. A search adds each axis's squared, scaled difference into one accumulator array, axis by axis, in the tight loop a JIT turns into vector instructions. It creates no objects.</li>
+<li><b>Directory.</b> Optionally the samples are kept in blocks of nearby samples, each with a box round it. A search prices the boxes, opens the nearest first, and stops when the next box cannot hold anything closer than the k-th best so far. A box that only ties is still opened, so the answer equals the full scan's.</li>
+<li><b>Exact.</b> Both paths return the same neighbours as a plain scan, in distance then slot order. The bench checks this against an oracle.</li>
+</ul></section>
+
+<section><h2>Measured: battles and turn time</h2>
+<p>These are real battle results from the bench PC, 360 battles an arm over 30 robots, read against master with the
+tree (<b>c</b>) and a second copy of master (<b>aa</b>, the noise floor). <b>hk</b> is the same build with Hadak answering.
+Share is our share of the score in points; the low end is the bottom of the 95% interval. <b>No score gain is claimed</b>:
+the aim of the swap was the same play with our own engine.</p>
+<table>
+<tr><th>Run</th><th>Robots</th><th>Mean turn, tree</th><th>Mean turn, Hadak</th><th>Skipped turns a battle, tree / Hadak</th><th>Share v tree (low end)</th><th>Share v copy (low end)</th></tr>
+<tr><td>pc-hadak-2</td><td>30 with a settings line (29 ran Hadak)</td><td>409 us</td><td>408 us</td><td>14.2 / 14.3</td><td>+0.31 (&minus;0.13)</td><td>+0.22 (&minus;0.15)</td></tr>
+<tr><td>pc-hadak-3</td><td>30 with no settings line</td><td>186 us</td><td><b>167 us</b> (&minus;10%)</td><td>22.3 / 22.1</td><td>+0.44 (+0.03)</td><td>+0.22 (&minus;0.17)</td></tr>
+</table>
+<ul>
+<li><b>Turn time</b> is level on robots that run heavy path search, where the engine is about 5% of a turn, and about 10% shorter on light ones, where it is up to 13%.</li>
+<li><b>Skipped turns</b> stayed level with the tree and with the copy. An earlier first run failed the skipped-turn check (20.7 against 18.4); a fault in that test build was fixed and the rerun above passed.</li>
+<li><b>Share</b> is inside the noise against the copy on both runs, and only the no-line run clears zero against the tree. Read it as "no harm found", not as a gain.</li>
+<li><b>Same answers.</b> On 13 recorded fixtures, 16,675 searches returned identical neighbours; only the order of equal-distance neighbours differed, because the tree's list was unsorted.</li>
+<li><b>Cloud versus PC.</b> On a cloud Xeon with 512-bit vectors Hadak ran about 21 us a turn <i>slower</i> than the tree; limiting the vector width to 128 bits made it level or faster. The PC shows no such penalty.</li>
+<li><b>Where a turn goes.</b> Path search is 54 to 62% of a heavy turn, so making the engine faster again buys little; the next speed-up has to come from fewer path searches.</li>
+</ul>
+</section>
+
+<section><h2>Measured: the real reference tree and the real Hadak, as the store grows</h2>
+<p>This is a recording of the two Java engines themselves, not a model. The reference tree is the library Hadur carried
+until PR 3571; Hadak is the code on master. Both were driven through their public calls from the commit just before that
+PR, filled with the same samples in the same order, and at each size asked the same 40 questions. The last column of
+the table checks the answers: every distance of every answer matched the full scan's.</p>
+<p id="rec-meta" class="note"></p>
+<label>Setting <select id="rec-cfg"></select></label>
+<canvas id="rec-chart" width="760" height="320" aria-label="Search time against store size"></canvas>
+<table id="rec-table"><thead><tr><th>Samples</th><th>Tree, us a search</th><th>Hadak blocks, us a search</th><th>Hadak scan, us a search</th><th>Tree, us an add</th><th>Hadak blocks, us an add</th><th>Answers match</th></tr></thead><tbody></tbody></table>
+<p>Each cell is the median of five runs, with the lowest and highest run in brackets. Every setting was run five times in
+fresh JVMs on an otherwise idle box, with the order the engines are filled and timed alternating between runs.</p>
+<p><b>What holds in every run</b> (all four settings, five runs each):</p>
+<ul>
+<li>The three engines returned the same neighbours' distances as the full scan, at every size.</li>
+<li>From 1,000 samples up, Hadak with its block directory answered faster than the reference tree in every run. The typical ratio is about 0.5 (blocks take about half the tree's time); across the runs it ranges from 0.22 to 0.89. At 100,000 samples in the gun-like setting the median is 0.42 (512-bit) and 0.37 (128-bit). At 500 samples the two are level.</li>
+<li>Limiting the vector width to 128 bits did not change that picture.</li>
+</ul>
+<p><b>What does not hold.</b></p>
+<ul>
+<li>The plain Hadak scan is not consistently faster than the tree: it is at most sizes here but level or behind at some (surf-like, 4,000 samples, 512-bit) and only about 10% faster at 100,000 samples in the gun-like setting.</li>
+<li>Adding a sample costs Hadak's directory more than the tree at small and middle sizes: typically 1 to 2.5 us against 0.5 to 0.8 us up to about 8,000 samples, level from about 16,000, and cheaper at 50,000 and 100,000 samples in the gun-like setting. It is a small price beside a search, but it is not a win.</li>
+<li>Single timings in a shared container still move by tens of percent between runs, which is why the page shows ranges.</li>
+</ul>
+<p><b>Limits.</b> This is one cloud machine, not the bench PC, and it times a search alone. In battle the search is a small part of a
+turn, and the bench PC showed the turn itself level on robots with heavy path search. On the cloud machine's 512-bit vectors
+a replay of whole battle turns once showed Hadak about 21 us a turn slower, which this isolated run does not show. Both are
+measured; they measure different things.</p>
+</section>
+
+<section><h2>Simulation: the methods side by side</h2>
+<p>This runs in your browser. It compares three <b>exact</b> methods on the same samples and queries, using
+samples shaped like a robot's (a third of the axes spread out, a third clumped on a few values, a third drifting):</p>
+<ul>
+<li><b>Tree</b>: a textbook bucketed kd-tree filled one sample at a time. It stands in for the reference family; it is generic and is not the library's code.</li>
+<li><b>Scan</b>: Hadak's column store read whole.</li>
+<li><b>Blocks</b>: a model of Hadak's directory (boxes round blocks of nearby samples, opened nearest first).</li>
+</ul>
+<p><b>What is measured and what is simulated.</b> The table above is measured in Java, in battle. Everything below is a
+JavaScript model: "samples looked at" and "boxes priced" are exact counts for the model, and the times are this
+browser's, useful for comparing the three with each other and not comparable with the robot's microseconds.
+The simulation does not reproduce the robot's turn-time result.</p>
+<form id="sim" class="simform">
+<label>Preset <select id="preset">
+<option value="500,9,35">Surf view (500 x 9, k 35)</option>
+<option value="2000,15,24">Melee history (2,000 x 15, k 24)</option>
+<option value="4000,11,50">Flattener (4,000 x 11, k 50)</option>
+<option value="16000,11,100" selected>Main gun early (16,000 x 11, k 100)</option>
+<option value="50000,11,100">Main gun full (50,000 x 11, k 100)</option>
+<option value="custom">Custom</option></select></label>
+<label>Samples <input id="n" type="number" min="50" max="100000" value="16000"></label>
+<label>Axes <input id="d" type="number" min="2" max="24" value="11"></label>
+<label>k <input id="k" type="number" min="1" max="500" value="100"></label>
+<label>Data <select id="shape"><option value="robot">Robot-like</option><option value="uniform">Uniform</option><option value="clumped">Clumped</option><option value="gauss">Gaussian</option></select></label>
+<label>Queries <input id="q" type="number" min="10" max="2000" value="200"></label>
+<button type="submit" class="button">Run</button>
+</form>
+<p id="status" role="status">Press Run.</p>
+<table id="out" hidden>
+<thead><tr><th>Method</th><th>Samples looked at a query</th><th>Share of all samples</th><th>Boxes or nodes priced</th><th>Build, ms</th><th>Time a query, ms</th></tr></thead>
+<tbody></tbody></table>
+<p id="agree"></p>
+
+<h3>One query, drawn</h3>
+<p>The first and third axes of the samples, with a query point (red). Samples an engine looked at are dark, the k answers are ringed.
+Click a panel to move the query.</p>
+<p id="t-note" class="note"></p>
+<div class="three">
+<figure><canvas id="c-tree" width="300" height="300"></canvas><figcaption id="t-tree">Tree</figcaption></figure>
+<figure><canvas id="c-scan" width="300" height="300"></canvas><figcaption id="t-scan">Scan</figcaption></figure>
+<figure><canvas id="c-block" width="300" height="300"></canvas><figcaption id="t-block">Blocks</figcaption></figure>
+</div>
+
+<h3>Reading the simulation</h3>
+<p>A tree or a block directory looks at fewer samples once there are many of them and few axes. With many axes and a few
+hundred samples, the boxes cannot rule anything out and a plain scan does the same work with none of the bookkeeping
+(Weber, Schek and Blott 1998). In this model the scan is the fastest in wall time at every preset, and the
+tree and blocks only save on samples looked at. The robot's Java store can run either path; this model says nothing about which is faster there, which is what the
+battle table above measures.</p>
+</section>
+<script src="sim.js"></script>
+<script src="page.js"></script>
