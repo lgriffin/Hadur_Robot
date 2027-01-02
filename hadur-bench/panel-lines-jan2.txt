@@ -1,0 +1,21 @@
+# pc-lines-jan2 (BENCH-690): two robots read one by one (holder), and the robots where the pass gun read best in a replay, read as one group (pass).
+EBBU.Sim2 1.02 | holder | EBBU.Sim2_1.02.jar
+rh.abs.Xwing 2.1 | holder | rh.abs.Xwing_2.1.jar
+tjk.deBroglie rev0108 | pass | tjk.deBroglie_rev0108.jar
+mladjo.iRobot 0.3 | pass | mladjo.iRobot_0.3.jar
+stelo.Spread 1.1 | pass | stelo.Spread_1.1.jar
+element.Earth 1.1 | pass | element.Earth_1.1.jar
+mladjo.AIR 0.7 | pass | mladjo.AIR_0.7.jar
+lxx.ConceptA 0.8 | pass | lxx.ConceptA_0.8.jar
+jam.RaikoMX 0.32 | pass | jam.RaikoMX_0.32.jar
+ab.DengerousRoBatra 1.3 | pass | ab.DengerousRoBatra_1.3.jar
+barontrozo.BaronTrozo 1.7.6 | pass | barontrozo.BaronTrozo_1.7.6.jar
+deo.CloudBot 1.3 | pass | deo.CloudBot_1.3.jar
+theo.Hydrogen 2.1r | pass | theo.Hydrogen_2.1r.jar
+stelo.Liblix 0.3.1 | pass | stelo.Liblix_0.3.1.jar
+stelo.PastFuture 2.3.2 | pass | stelo.PastFuture_2.3.2.jar
+infovk.s_schwarzm16.silverbird 1.0 | pass | infovk.s_schwarzm16.silverbird_1.0.jar
+dsekercioglu.mini.Partial 0.1.3 | pass | dsekercioglu.mini.Partial_0.1.3.jar
+davidalves.net.DuelistMicroMkII 1.1 | pass | davidalves.net.DuelistMicroMkII_1.1.jar
+nat.BlackHole 2.0gamma | pass | nat.BlackHole_2.0gamma.jar
+pez.mini2.Pugilist 2.5.15 | pass | pez.mini2.Pugilist_2.5.15.jar

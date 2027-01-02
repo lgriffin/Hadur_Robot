@@ -12,11 +12,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-690: the pc-aps-check11 card (plans/pc-aps-check11.queue), master against the v3.27.4 release asset and its renamed copy over the 2 Jan field. */
+/** BENCH-691: the pc-aps-check11 card (plans/pc-aps-check11.queue), master against the v3.27.4 release asset and its renamed copy over the 2 Jan field. */
 class PcApsCheck11PlanTest {
 
     @Test
-    @Tag("BENCH-690")
+    @Tag("BENCH-691")
     @DisplayName("pc-aps-check11: the release asset by hash (c), its renamed copy (aa), master renamed (m) on the 2 Jan field, 2 fresh seeds, after the live-match check; check 10's stop rules; no own-tables step; a read against check 10 with skipped turns and faults; a results PR; on the PC run list just above pc-ram-aims")
     void cardIsComplete() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-aps-check11.queue"));

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# BENCH-690: the three arms of pc-aps-check11 (as check 10, own folder, release v3.27.4), from hadur-bench after master is built (mvn package).
+# BENCH-691: the three arms of pc-aps-check11 (as check 10, own folder, release v3.27.4), from hadur-bench after master is built (mvn package).
 #   c  = the live release asset v3.27.4, downloaded from the GitHub release and checked by its sha256
 #        (checked by hash so a rebuilt jar of the same name cannot stand in for it);
 #   aa = that same jar with its version renamed 3.27.4aa (tools/plain_name.py): the A/A copy;

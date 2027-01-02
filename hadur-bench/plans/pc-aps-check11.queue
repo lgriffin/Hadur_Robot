@@ -1,4 +1,4 @@
-# 1v1, APS check 11 (BENCH-690): master with Hadak, our own neighbour search, in place of KdTree (PR 3571), against the robot live on LiteRumble (the v3.27.4 release asset,
+# 1v1, APS check 11 (BENCH-691): master with Hadak, our own neighbour search, in place of KdTree (PR 3571), against the robot live on LiteRumble (the v3.27.4 release asset,
 # which still searches with KdTree), over today's live field. Check 10's shape (BENCH-675). Started by the PC card runner from plans/pc-run-list.txt (plain "queue.ps1 run"); by hand:
 #   git checkout master; git pull
 #   cd hadur-bench
