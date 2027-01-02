@@ -171,6 +171,8 @@ public final class PathMover {
     private Kind lastKind = Kind.ON;
     private double lastPrice;
     private int priced;
+    /** TIME-27: how many times the paths were taken up cheapest first, by {@link #bestFirst}. */
+    private long cheapestFirst;
     private long stillTicks;
     private long ticks;
     private final long[] kindTicks = new long[Kind.values().length];
@@ -359,6 +361,11 @@ public final class PathMover {
     /** The price of the path driven last tick. */
     public double lastPrice() {
         return lastPrice;
+    }
+
+    /** TIME-27: how many times the paths were taken up cheapest first, whatever their first leg. */
+    long cheapestFirst() {
+        return cheapestFirst;
     }
 
     /** How many paths the last tick priced. */
@@ -556,7 +563,8 @@ public final class PathMover {
         rangeLast.putAll(rangeNow);
         rangeNow.clear();
         taken = 0;
-        Pick pick = pick(waves, bound, true);
+        // The angles the priced paths sweep are only wanted by the next tick's bound.
+        Pick pick = pick(waves, bound, bound);
         if (audit) {
             quick = false;
             Pick whole = pick(waves, false, false);
@@ -757,7 +765,9 @@ public final class PathMover {
         out.paths = paths;
         out.least = Double.POSITIVE_INFINITY;
         int bestKey = Integer.MAX_VALUE;
+        cheapestFirst++;
         while (!open.isEmpty()) {
+            // A plain scan for the least, on purpose: there are about 36 paths at most, and a tie goes to the first.
             int at = 0;
             for (int k = 1; k < open.size(); k++) {
                 if (Double.compare(open.get(k).bound, open.get(at).bound) < 0) at = k;

@@ -2611,6 +2611,12 @@ public final class DuelController {
         distance.setBand(distMin, distMax);
         finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
         finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
+        // KNN-1: read before the return below, so that an opponent with no line gets the setting too.
+        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
+        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
+            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
+        gunController.setKnnEngine(knnEngine);
+        moveController.setKnnEngine(knnEngine);
         if (c.isEmpty()) return;
         // POW-20 by number: a band knob sets its multiplier over the older band line (or over 1.0 where there is none).
         Knob[] bands = {Knob.POW_B0, Knob.POW_B1, Knob.POW_B2, Knob.POW_B3};
@@ -2724,11 +2730,6 @@ public final class DuelController {
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
         // POISON-5: each go runs a length drawn afresh for every enemy shot.
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
-        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
-        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
-            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
-        gunController.setKnnEngine(knnEngine);
-        moveController.setKnnEngine(knnEngine);
         applyOpeningGun();
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
@@ -3442,7 +3443,8 @@ public final class DuelController {
         // END-4: the last of our lead is kept once the enemy can no longer fire.
         double firePower = PowerPolicy.payable(bulletPower, in.energy());
         // POW-16: an x.x5 power whose speed the opponent misreads from our energy drop, for an opponent the table names.
-        if (x5Power && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
+        // GLIDE-1: a shot on a touch keeps its full power.
+        if (x5Power && !gliding && !Double.isNaN(firePower)) firePower = PowerPolicy.x5(firePower, in.energy());
         boolean end4 = !Double.isNaN(firePower) && PowerPolicy.holdsLastShot(in.energy(), firePower,
             lastEnemyEnergy, smallestEnemyPower);
         if (end4 != end4Holding) {
@@ -3452,7 +3454,8 @@ public final class DuelController {
         // POW-21: against an opponent the table names, a shot waits until the gap since our last real shot is
         // spent (a disabled enemy is shot at once): fewer shots in a long low-power war where both hit rates sit
         // under 1/7, so each shot costs its shooter more energy than it takes.
-        boolean gapHold = gapHolds(in) || raceHold;
+        // GLIDE-1: the glide times each slide to end as the gun cools, so no gap is waited for.
+        boolean gapHold = (gapHolds(in) && !gliding) || raceHold;
         // POW-28: bait holds fire for baitTicks after a heavy shot (the enemy copies the power of our last shot, so it
         // keeps firing heavy while no new shot comes); rhythm follows each normal shot by rhythmTiny tiny ones.
         if (baitTicks > 0 && lastNormalHeavyFireTime > 0 && lastEnemyEnergy > 0

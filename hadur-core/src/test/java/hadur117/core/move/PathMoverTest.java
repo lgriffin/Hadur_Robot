@@ -199,6 +199,7 @@ class PathMoverTest {
                 at = PlanPublishTest.PREDICTOR.nextLocation(at, t % 31 < 5 ? 0.0 : 8.0, pruned.heading(at, side), false);
             }
             assertTrue(fewer > 0, "some paths were left unpriced at seed " + seed);
+            assertEquals(thirdLeg, pruned.cheapestFirst() > 0, "with the third leg, and only then, the cheapest path is taken up first at seed " + seed);
         }
     }
 
