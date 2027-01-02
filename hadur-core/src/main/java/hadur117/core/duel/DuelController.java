@@ -2765,6 +2765,8 @@ public final class DuelController {
         ramFight = c.on(Knob.MOV_RAM_FIGHT, false);
         // RAM-41: the near drive, off unless a line sets its range.
         ramNear = c.get(Knob.MOV_RAM_NEAR, 0);
+        // RAM-42: its close shots priced by their plain aims, off unless a line says so.
+        moveController.setChargerAims(ramNear > 0 && c.on(Knob.MOV_RAM_AIMS, false));
         // RAM-28: the timed swerve, off unless a line sets mov.ram-pre.
         ramEscape.setPre(c.has(Knob.MOV_RAM_PRE) ? (int) c.get(Knob.MOV_RAM_PRE, 0) : -1,
             c.get(Knob.MOV_RAM_PRE_RANGE, RamEscape.PRE_RANGE));
