@@ -2524,6 +2524,39 @@ final class ShieldTableData {
             "mov.glide-wall=80 pez.mini.ChironexFleckeri 0.5", // +1.09
             "mov.glide-wall=80 bvh.mini.Wodan 0.50", // +1.04
             "mov.glide-wall=80 suh.mega.WaveSurferPG 1.06", // +0.88
+            // pc-wall-rule (BENCH-669, results PR #3548): the path mover's wall rule (mov.search=1, ORBIT-4) passed by the card's rule on the 71 robots under 90 share and on 30 ordinary ones, so it is on for every path-mover robot: here the 32 with a line of their own, each over that line; the two older groups of ShieldGroupData carry it in their settings line. Gain over the mean of master and its A/A copy on the card's first stage (16 PC seeds); the switch was decided on the class, not robot by robot. Shera (the card says no) and HadMatter (stop-and-go) do not get it.
+            "mov.search=1 fnh.mega.DumDum 2.0", // +3.66
+            "mov.search=1 jk.melee.Neuromancer 7.12", // +2.91
+            "mov.search=1 zen.Ronin 1.0.0", // +2.83
+            "mov.search=1 mue.Ascendant 1.2.27", // +2.82
+            "mov.search=1 fromHell.C4H10O 1.5.1", // +1.87
+            "mov.search=1 pedersen.Ugluk 1.0", // +1.67
+            "mov.search=1 rsalesc.mega.Knight 0.6.28", // +1.60
+            "mov.search=1 wiki.WaveRammer 1.0", // +1.33
+            "mov.search=1 abc.tron3.Tron 3.11", // +1.16
+            "mov.search=1 damij.mega.Boque aaah", // +0.81
+            "mov.search=1 cb.Domogled 1.2", // +0.55
+            "mov.search=1 mahrgell.mahrram 1.3", // +0.39
+            "mov.search=1 conscience.Bulldozer 1.0a", // +0.30
+            "mov.search=1 sheldor.mini.FoilistMC 1.0", // +0.25
+            "mov.search=1 lazarecki.mega.PinkerStinker 0.7", // +0.23
+            "mov.search=1 mz.NanoDeath 2.56", // +0.23
+            "mov.search=1 sheldor.nano.SabreuseNano 1.1", // +0.18
+            "mov.search=1 oog.PricklyPear 1.0.6", // +0.16
+            "mov.search=1 radnor.RamRod 1.0", // +0.14
+            "mov.search=1 rh.Intra 2.1DomoKN", // -0.00
+            "mov.search=1 ers.nano.sunderer.Sunderer 1.23a", // -0.03
+            "mov.search=1 pe.SandboxDT 3.02", // -0.06
+            "mov.search=1 sheldor.nano.Sabreur 1.1.2", // -0.11
+            "mov.search=1 cb.fire.Firestarter 2.0f", // -0.12
+            "mov.search=1 qohnil.blot.BlotBot 3.61", // -0.22
+            "mov.search=1 demetrix.nano.SledgeHammer 0.22", // -0.27
+            "mov.search=1 sul.Bicephal 1.2", // -0.36
+            "mov.search=1 jab.micro.Sanguijuela 0.8", // -0.38
+            "mov.search=1 jk.nano.Machete 2.0", // -0.40
+            "mov.search=1 eem.EvBotNG v12.8", // -1.08
+            "mov.search=1 emp.Yngwie 1.11", // not on the card
+            "mov.search=1 suzushin7.nano.Galaxy03 1.01", // not on the card
         };
     }
 }

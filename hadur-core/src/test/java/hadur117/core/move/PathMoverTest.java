@@ -34,6 +34,20 @@ class PathMoverTest {
     }
 
     @Test
+    @Tag("THIRD-LEG")
+    @DisplayName("the searched third leg is off until it is asked for, and the steering part does not turn it on")
+    void thirdLegSwitch() {
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        assertTrue(!mover.thirdLeg());
+        mover.setSearch(PathMover.SEARCH_STEER);
+        assertTrue(!mover.thirdLeg());
+        mover.setThirdLeg(true);
+        assertTrue(mover.thirdLeg());
+        mover.setThirdLeg(false);
+        assertTrue(!mover.thirdLeg());
+    }
+
+    @Test
     @Tag("CROWD-17")
     @DisplayName("the speed rule along a line is the engine's: up by 1, down by 2, and through 0 in one tick")
     void speedRule() {
