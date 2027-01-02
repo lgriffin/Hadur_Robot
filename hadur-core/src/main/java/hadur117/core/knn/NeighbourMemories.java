@@ -7,7 +7,7 @@ package hadur117.core.knn;
 public final class NeighbourMemories {
     /** The engines a memory can be made with. */
     public enum Engine {
-        /** The tree the robot used before Hadak. */
+        /** The tree the robot has always used. */
         TREE,
         /** Hadak, our own engine, for the small memories; the big ones keep the tree. */
         HADAK_SMALL,

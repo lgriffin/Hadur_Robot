@@ -302,7 +302,7 @@ public enum Knob {
     /** GUN-62: the weight of the main gun's wall-distance feature, the target's distance to its nearest wall (0 unless set: no such feature). */
     GUN_WALL("gun.wall", 0, 20, true),
 
-    /** KNN-1: 1 answers the views of the guns and the surf that hold up to 4,000 points with Hadak, our own nearest-neighbour engine, and 2 answers every view with it; 0 answers them with the tree the robot used before (2 unless set). */
+    /** KNN-1: 1 answers the views of the guns and the surf that hold up to 4,000 points with Hadak, our own nearest-neighbour engine, and 2 answers every view with it (0 unless set: the tree the robot has always used). */
     KNN_ENGINE("knn.engine", 0, 2, true),
     /** GUN-63: in a duel, every shot aims with the span gun, our own gun over the spans of guess factors that hit (0 unless set: off); 1 uses the settings Kevin Clark fitted for BeepBoop 2.0, used with credit, 3 our own. */
     GUN_SPAN("gun.span", 0, 3, true),
