@@ -1,0 +1,73 @@
+# Per robot: m minus control
+
+Every opponent, wins and losses, sorted by m. Points of score share.
+
+| Opponent | Control | m |
+|---|---:|---:|
+| hope.mad.HadMatter .varBullSF | 80.8 | +13.1 |
+| nn.PokerFace 1.9.1 | 64.1 | +11.7 |
+| jk.mega.DrussGT 4.0.2 | 46.9 | +11.2 |
+| abc.Shadow 3.83c | 75.1 | +6.3 |
+| zen.Ronin 1.0.0 | 80.2 | +3.2 |
+| sgp.JollyNinja 3.53 | 90.6 | +1.9 |
+| aw.Gilgalad 1.99.5c | 88.9 | +1.6 |
+| de.erdega.robocode.Polyphemos 0.4 | 96.3 | +1.4 |
+| ary.SMG 1.01 | 96.5 | +0.8 |
+| abc.tron3.Tron 3.11 | 81.0 | +0.8 |
+| voidious.micro.Jen 1.11 | 95.6 | +0.7 |
+| stelo.MoojukNano 1.2 | 93.1 | +0.5 |
+| alk.lap.LoudAndProud 2.23 | 86.3 | +0.4 |
+| dz.GalbaMini 0.121 | 80.4 | +0.4 |
+| rsim.mini.BulletCatcher 0.4 | 99.1 | +0.3 |
+| spinnercat.Robovirus 2.718 | 98.2 | +0.3 |
+| shinh.Entangled 0.3 | 96.1 | +0.3 |
+| kawigi.nano.ThnikkaBot 0.9 | 96.8 | +0.3 |
+| ur4n0.UR4NO 1.0 | 84.4 | +0.1 |
+| wcsv.mega.PowerHouse2 0.2 | 98.4 | +0.1 |
+| grybgoofy.GoofyBot 0.10 | 95.3 | +0.1 |
+| lazarecki.mega.PinkerStinker 0.7 | 84.2 | +0.1 |
+| kcn.unnamed.Unnamed 1.21 | 99.5 | +0.1 |
+| ak.Fermat 2.0 | 99.5 | +0.1 |
+| simonton.beta.LifelongObsession 0.5.1 | 99.4 | +0.0 |
+| trab.Crusader 0.1.7 | 98.6 | -0.0 |
+| cbot.cbot.CBot 0.8 | 85.7 | -0.1 |
+| pe.mini.SandboxMini 1.2 | 99.6 | -0.1 |
+| apv.Aspid 1.7 | 84.8 | -0.2 |
+| rz.GlowBlowAPM 1.0 | 99.6 | -0.3 |
+| pa3k.Viper 5.03 | 91.0 | -0.3 |
+| spinnercat.Kitten 1.6 | 98.5 | -0.3 |
+| drm.Magazine 0.39 | 84.9 | -0.3 |
+| davidalves.net.Duelist 0.1.6src | 90.8 | -0.4 |
+| nz.jdc.nano.PatternAdept 1.0 | 96.0 | -0.5 |
+| eem.EvBotNG v12.8 | 80.6 | -0.5 |
+| pedersen.Hubris 2.4 | 96.2 | -0.5 |
+| cf.OldMan.OldManXP 0.1 | 88.4 | -0.5 |
+| tm.Yuugao 1.0 | 92.8 | -0.6 |
+| mnt.AHEB 0.6a | 99.4 | -0.7 |
+| supersample.SuperRamFire 1.0 | 98.4 | -0.7 |
+| ntc.Plains 0.9 | 99.5 | -0.7 |
+| jekl.mini.BlackPearl .91 | 99.1 | -0.8 |
+| DTF.Kludgy 1.2b | 86.1 | -0.8 |
+| arthord.micro.Apoptygma 0.4 | 92.6 | -0.9 |
+| jk.sheldor.nano.Yatagan 1.2.3 | 95.2 | -1.2 |
+| lrem.micro.FalseProphet Alpha | 94.9 | -1.3 |
+| myl.nano.Kakuru 1.20 | 85.6 | -1.5 |
+| eem.zapper v6.06 | 80.6 | -1.6 |
+| suh.nano.RammingC 1.00 | 92.9 | -1.9 |
+| oog.nano.Caligula 1.15 | 90.3 | -2.2 |
+| sheldor.micro.Continuation 1.1 | 80.2 | -2.3 |
+| sheldor.nano.Sabreur 1.1.2 | 88.3 | -2.6 |
+| ghent.ArthurPanzergon 1.0.0 | 96.6 | -2.8 |
+| mue.Ascendant 1.2.27 | 74.7 | -3.0 |
+| slugzilla.SquirmyToad 3.9 | 95.8 | -3.3 |
+| cb.fire.Firestarter 2.0f | 81.2 | -3.7 |
+| stelo.MirrorMicro 1.1 | 97.2 | -3.9 |
+| krzysiek.robbo2.Robbo 1.0.0 | 97.4 | -4.8 |
+| as.xbots 1.0 | 91.5 | -5.0 |
+| jk.melee.Neuromancer 7.12 | 81.9 | -5.2 |
+| lxx.Tomcat 3.68 | 81.5 | -6.0 |
+| alpha.BlackIce 1.0 | 97.9 | -6.5 |
+| fnh.mega.DumDum 2.0 | 55.4 | -7.0 |
+| dmh.robocode.robot.PinkPanther 1.1 | 86.0 | -7.0 |
+| kc.micro.rammer.MaxRisk 0.6 | 89.6 | -7.7 |
+| jkong.JKHydra 1.4 | 77.5 | -9.4 |
