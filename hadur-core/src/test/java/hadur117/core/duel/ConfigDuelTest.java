@@ -500,8 +500,12 @@ class ConfigDuelTest {
 
     /** The orders of a round with our body held at a place, driving east at speed 2 with a cool gun, the enemy standing north of us. */
     private static List<BotOrders> held(String line, double y) {
+        return held(y, line);
+    }
+
+    private static List<BotOrders> held(double y, String... lines) {
         BattleFacts facts = new BattleFacts(800, 600, 1, List.of(), "", 100, 0, 1);
-        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of(line)));
+        HadurCore core = new HadurCore(facts, r -> { }, null, null, ShieldList.parse(List.of(lines)));
         List<BotOrders> orders = new ArrayList<>();
         core.newRound(0);
         for (long t = 1; t <= 120; t++) {
@@ -531,6 +535,9 @@ class ConfigDuelTest {
             assertEquals(3.0, o.firePower(), 0.0);
             assertEquals(2.02, o.maxVelocity(), 1e-9);
         }
+        List<BotOrders> tabled = shots(held(18.2, line, "x5-power: a.B", "fire-gap: 100 a.B"));
+        assertEquals(wall.size(), tabled.size(), "a fire gap does not hold a touch shot");
+        for (BotOrders o : tabled) assertEquals(3.0, o.firePower(), 0.0, "nor does the x.x5 table lower one");
         double most = wall.stream().mapToDouble(BotOrders::gunTurn).max().orElseThrow();
         double least = wall.stream().mapToDouble(BotOrders::gunTurn).min().orElseThrow();
         assertEquals(2 * Math.atan(9.0 / 400), most - least, 0.003, "the aim goes 9 px to each side");

@@ -1,4 +1,4 @@
-# pc-hadak-3 (BENCH-684): 30 robots with no settings line on master, the kind pc-hadak and pc-hadak-2 never tested: the 16 without a shield entry that master scores least on in pc-aps-check10, 8 spread evenly over the rest of those, and the 6 lowest that are on the shield list (name | role | jar)
+# pc-hadak-3 (BENCH-686): 30 robots with no settings line on master, the kind pc-hadak and pc-hadak-2 never tested: the 16 without a shield entry that master scores least on in pc-aps-check10, 8 spread evenly over the rest of those, and the 6 lowest that are on the shield list (name | role | jar)
 stelo.EtudeNano 1.0 | hard | stelo.EtudeNano_1.0.jar
 whind.Wisdom 0.5.1 | hard | whind.Wisdom_0.5.1.jar
 pez.mini.VertiLeach 0.4.0 | hard | pez.mini.VertiLeach_0.4.0.jar

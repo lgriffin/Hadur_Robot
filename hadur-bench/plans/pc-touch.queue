@@ -1,0 +1,50 @@
+# pc-touch (BENCH-684): the wall glide with a choice of wall (mov.glide=1,mov.glide-wall=80, GLIDE-1 and GLIDE-3) on the two robots where it held on fresh cloud seeds once an older setting no longer held or weakened its shots, read on the PC at the live turn time before either is banked. One stage, 24 seeds.
+# Needs PR #3560 on master: a touch shot keeps its full power on a robot of the x.x5 power table and waits for no fire gap. Prep checks for it.
+# Arms (plans/pc-touch.arms): c master 3.27.4, aa its A/A copy, ln = master with the lines of plans/touch-lines.txt, each merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Panel (panel-touch.txt) and the cloud lock behind each row, 12 fresh seeds, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 failed battles; share v master / v the copy with the 95% low ends:
+#   kc.mega.BeepBoop 2.0: 91.1 v 71.3: +19.85 (low +18.90) / +19.81 (low +18.87), 12 of 12 seeds, skips 4. It takes the place of the wall-bump drive; pow.gap=12 lifts the robot's fire gap of 100 ticks for the shots fired away from the wall too
+#   pl.Patton.GeneralPatton 1.54: +2.62 (low +1.00) / +2.94 (low +1.47), 11 of 12 seeds, skips 4. Its touch shots keep their full power since PR #3560
+# Why it could win, and the odds (the PC card rule of 2026-11-03; ledger C7, C8): BeepBoop 2.0 hits the wall-bump drive with 96% of its bullets and the glide with 13%, and bullet damage taken falls from about 89 to about 14 a round. Four earlier seeds read the same (91.1 v 72.2), and the lead is far over what the cloud and the PC have differed by on other lines. Odds: very good. GeneralPatton was picked from 14 robots on two seeds and its lead is thin: odds about even.
+# Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line or with the copy (tools/host_level.py; a copy that fails it means the machine was not level for that robot, so its read is not counted and is run again); tools/hold_read.py prints both low ends and HOLD or no for each robot.
+# Order: after pc-losses-jan2 and before pc-open-lines. GeneralPatton is on pc-open-lines too, which reads four settings on it; if both cards hold on it, this card's line and credit stand and that card's setting needs its own lead over the line banked here.
+# Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS; about +0.016 for BeepBoop 2.0 and +0.002 for GeneralPatton if the cloud leads carry over. The switch-on is a separate PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 24 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5620000, outside the cloud tests' 6505001-4, 6506001-12, 6515001-2 and 6516001-12 and the other PC cards. A rerun needs a new work directory and new seeds.
+# Time: live-match check 248 battles and 144 on the panel: 392 battles, about 25 minutes at the 980 an hour pc-strong ran, plus about 15 minutes of build and fetch: about 40 minutes.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-touch --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-touch
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_GLIDE_WALL" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "a shot on a touch keeps its full power" ../hadur-core/src/main/java/hadur117/core/duel/DuelController.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=plans/touch-lines.txt CONFIG_SUFFIX=ln bash ./build-ablation.sh cfglist > ${W}/build-ln.log 2>&1 && ! grep -q "would be dropped" ${W}/build-ln.log && test -f bisect/hadur117.Hadur_${V}ln.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-touch.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24610 --arms plans/livematch.arms --out ${W}-livematch --label pc-touch-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-touch-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-touch.txt --seeds 24 --seed-base 5620000 --arms plans/pc-touch.arms --out ${W}-scan --label pc-touch --shuffle-jobs
+  after: livematch
+  watch: field=2
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 24 arms ln
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-touch.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-touch-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-touch-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-touch-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-touch-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-touch-hold.md ${OUT}/pc-touch-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms ln --out ${OUT}/pc-touch-per-robot.md --out-tsv ${OUT}/pc-touch-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-touch-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-touch-results "The wall glide where an older setting had held its shots, read on the PC v master and its A/A copy" ${OUT}/pc-touch-livematch.md ${OUT}/pc-touch-hold.md ${OUT}/pc-touch-per-robot.md ${OUT}/pc-touch-per-robot.tsv ${OUT}/pc-touch-skips.txt ${OUT}/pc-touch-host.md ${OUT}/pc-touch-arms.tsv.gz
+  after: read

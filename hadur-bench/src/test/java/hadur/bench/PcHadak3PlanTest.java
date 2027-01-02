@@ -12,7 +12,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-/** BENCH-684: pc-hadak-2 on robots with no settings line (plans/pc-hadak-3.queue). */
+/** BENCH-686: pc-hadak-2 on robots with no settings line (plans/pc-hadak-3.queue). */
 class PcHadak3PlanTest {
 
     private static String text(String file) throws IOException {
@@ -20,7 +20,7 @@ class PcHadak3PlanTest {
     }
 
     @Test
-    @Tag("BENCH-684")
+    @Tag("BENCH-686")
     @DisplayName("pc-hadak-3: pc-hadak-2's size and rule, unchanged, on robots with no settings line and fresh seeds")
     void sameRuleNewSeeds() throws IOException {
         String first = text("plans/pc-hadak-2.queue");
@@ -32,6 +32,7 @@ class PcHadak3PlanTest {
         assertTrue(queue.contains("--set panel-hadak-plain.txt --seeds 12 --seed-base 5910000") && !queue.contains("5530000"), "fresh seeds");
         assertTrue(queue.contains("set W = work/pc-hadak-3\n") && queue.contains("claude/pc-hadak-3-results"), "its own work folder and results branch");
         assertTrue(queue.contains("--by-phase --by-robot hk --controls c,aa"), "the turn log reads");
+        assertTrue(queue.contains("tools/fault_check.py ${W}-scan"), "faults are listed");
         assertFalse(queue.contains("stop: skips"), "skips are what the card measures");
         assertEquals(List.of(), PcLiveMatchPlanTest.violations("pc-hadak-3.queue", queue), "BENCH-245 timing rule");
         String arms = text("plans/pc-hadak-3.arms");
@@ -43,7 +44,7 @@ class PcHadak3PlanTest {
     }
 
     @Test
-    @Tag("BENCH-684")
+    @Tag("BENCH-686")
     @DisplayName("knn.engine is read before the duel's early return for an opponent with no settings line")
     void settingIsReadForEveryOpponent() throws IOException {
         String duel = text("../hadur-core/src/main/java/hadur117/core/duel/DuelController.java");

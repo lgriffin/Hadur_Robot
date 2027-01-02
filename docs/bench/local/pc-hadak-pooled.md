@@ -1,6 +1,6 @@
 # hk against c and aa, pooled over 30 robots
 
-> Correction, 2 January 2027: arm `hk` used Hadak only on robots that have a settings line, which is 29 of the 30 here. On MagicD3 0.41, which has none, it was a copy of master. Robots with no line are read by `pc-hadak-3` (BENCH-684).
+> Correction, 2 January 2027: arm `hk` used Hadak only on robots that have a settings line, which is 29 of the 30 here. On MagicD3 0.41, which has none, it was a copy of master. Robots with no line are read by `pc-hadak-3` (BENCH-686).
 
 Pooled v c: +0.04 (95% low end -0.33). Pooled v aa: -0.05 (95% low end -0.43). Verdict: NOT PASSED (PASS = both low ends above zero).
 
