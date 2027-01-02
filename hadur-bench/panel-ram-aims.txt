@@ -14,7 +14,6 @@ benhorner.PureAggression 0.2.6 | new | benhorner.PureAggression_0.2.6.jar
 bayen.UbaRamLT 1.0 | new | bayen.UbaRamLT_1.0.jar
 oog.nano.Caligula 1.15 | new | oog.nano.Caligula_1.15.jar
 suh.nano.RammingC 1.00 | new | suh.nano.RammingC_1.00.jar
-wiki.WaveRammer 1.0 | new | wiki.WaveRammer_1.0.jar
 kc.micro.rammer.MaxRisk 0.6 | new | kc.micro.rammer.MaxRisk_0.6.jar
 mn.nano.perceptual.Impact 1.3.0 | new | mn.nano.perceptual.Impact_1.3.0.jar
 maribo.FollowFire 1.11 | new | maribo.FollowFire_1.11.jar

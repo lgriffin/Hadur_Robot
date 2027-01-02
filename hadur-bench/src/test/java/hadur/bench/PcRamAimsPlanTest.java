@@ -40,7 +40,7 @@ class PcRamAimsPlanTest {
         assertTrue(rows("plans/pc-run-list.txt").contains("pc-ram-aims"), "on the run list");
 
         List<String> panel = rows("panel-ram-aims.txt");
-        assertEquals(20, panel.stream().distinct().count(), "robots");
+        assertEquals(19, panel.stream().distinct().count(), "robots");
         assertTrue(queue.contains("watch: field=" + panel.size() + "\n  stop: fails 30\n  stop: dead 8\n  stop: skips 60"), "the scan step watches the panel's size");
         assertTrue(queue.contains("python3 tools/near_lines.py panel-ram-aims.txt --out-panel ${W}/panel.txt --out-lines ${W}/lines.txt && "), "prep writes the day's lines and stops if more than the near drive differs");
     }
