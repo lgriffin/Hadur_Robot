@@ -4,7 +4,7 @@
 a 1v1 duelist that remembers each opponent across battles, with a melee brain for
 free-for-alls, a five-robot team entry, and a core that has no idea it is inside Robocode.
 
-**Hadur 3.27.3 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.61 APS, PWIN 99.84), 2nd of 48 in the
+**Hadur 3.27.4 is ranked 1st of 1,220 in the RoboRumble 1v1** (95.82 APS, PWIN 99.84), 2nd of 48 in the
 TeamRumble (HadurTeam 3.27.3, 86.31, PWIN 100.00), and 3rd of 412 in the MeleeRumble (3.27.3, 71.45; 3.25 read 69.67), the highest-ranked robot flying the Irish flag. Around it is a [family of smaller robots](#family-of-robots), all six
 of them have ranked 1st in their rumbles. All of it was designed, written, tested and tuned by AI
 coding agents ([how it is built](#how-it-is-built)).
@@ -29,6 +29,8 @@ Hadur is the reigning [RoboRumble king](https://robowiki.net/wiki/RoboRumble/Kin
 
 **3.27.3 was released on 2026-12-29** for all three rumbles ([notes](docs/releases/v3.27.3.md)); it carries the 3.27.2 per-opponent 1v1 lines on 72 robots ([notes](docs/releases/v3.27.2.md)). Its live 1v1 read at 23:33 UTC that day, with all 1,219 pairings in and 2,079 battles, is **1st of 1,220 at 95.66 ± 0.18 with a PWIN of 99.92%** (survival 99.18%): 1.04 ahead of kc.mega.BeepBoop 2.0 at 94.62, 1.49 ahead of jk.mega.DrussGT 4.0.1 in 3rd at 94.17 and 1.97 ahead of fnh.mega.DumDum 1.9 in 4th at 93.69. The server flags these rankings as stable.
 
+**3.27.4 was released on 2027-01-01** for the 1v1 and melee rumbles ([notes](docs/releases/v3.27.4.md)); it removes the code that was used incorrectly from BeepBoop and rebuilds the aim and the movement in Hadur's own code. Its live 1v1 read at 03:05 UTC on 2027-01-02, with all 1,219 pairings in and 2,219 battles, is **1st of 1,220 at 95.82 ± 0.18 with a PWIN of 99.84%** (survival 99.20%): 0.99 ahead of fnh.mega.DumDum 2.0 at 94.83, 1.16 ahead of kc.mega.BeepBoop 2.0 in 3rd at 94.66 and 1.91 ahead of jk.mega.DrussGT 4.0.2 in 4th at 93.91. The server still flags the rankings as not stable at that time.
+
 The 3.27 read below stands as it was on 2026-12-22.
 
 The server still flagged the rankings as not stable that day, because stelo.NeuroVortex 1.2 (7th, 90.74) has fought only 1,059 of its pairings; that does not move Hadur's position.
@@ -39,7 +41,7 @@ The server still flagged the rankings as not stable that day, because stelo.Neur
 
 | Rumble | Entry | Rank | APS | PWIN | Pairings | Battles |
 |---|---|---|---|---|---|---|
-| 1v1 (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | **1st of 1,220** | **95.61** ± 0.15 | **99.84%** | 1,219 | 2,724 |
+| 1v1 (read 2027-01-02 03:05 UTC) | `hadur117.Hadur 3.27.4` | **1st of 1,220** | **95.82** ± 0.18 | **99.84%** | 1,219 | 2,219 |
 | Team (read 2026-12-30 20:18 UTC) | `hadur117.HadurTeam 3.27.3` | 2nd of 48 | 86.31 ± 0.94 | 100.00% | 47 of 47 | 93 |
 | Melee (read 2026-12-30 20:18 UTC) | `hadur117.Hadur 3.27.3` | 3rd of 412 | 71.45 ± 0.17 | 99.27% | 411 | 2,038 |
 
@@ -80,6 +82,7 @@ Each release's live notes are in [docs/bench/](docs/bench/) (`live-*.md`) and it
 | 3.27 | 2026-12-22 | **95.30** (PWIN 100.00) | 99.10% | **1st** (1v1 only; melee and team still on 3.25) | Pair lines (reference mover and aim) on about ninety robots, race power and gun-pass lines, shield fire-idle and crossing lines ([live notes](docs/bench/live-3.27.md)) |
 | 3.27.1 | 2026-12-24 | | | Melee **5th** at 70.92 (3.25: 7th at 69.67), **2nd team** at 85.63 (3.25.1: 85.77) | Crowd aim and damage-and-range target weight in melee, break-off on Polylunar's team members, about ninety further 1v1 lines and the DumDum 1.7 line ([live notes](docs/bench/live-3.27.1.md)) |
 | 3.27.3 | 2026-12-29 | **95.66** (PWIN 99.92) | 99.18% | **1st** of 1,220 in 1v1; melee **3rd** of 412 at 71.45 and **2nd team** at 86.31 (read 2026-12-30 20:18 UTC) | The 3.27.2 per-opponent 1v1 lines on 72 robots, the oldest-scan radar in melee ([notes](docs/releases/v3.27.3.md)) |
+| 3.27.4 | 2027-01-01 | **95.82** (PWIN 99.84) | 99.20% | **1st** of 1,220 in 1v1 (melee and team not yet read on this build) | Removes the code used incorrectly from BeepBoop and rebuilds the aim and the movement in Hadur's own code ([notes](docs/releases/v3.27.4.md)) |
 
 3.0 and 3.1 slid 5 to 8 APS within hours on live clients; a one-JVM session bench traced it to a
 round-end profile save that grew with every opponent on disk, fixed in 3.4
@@ -93,7 +96,7 @@ Each live result is shown at the time it was read (UTC), because rankings move a
 
 | Robot | Rumble | Size | Live result | |
 |---|---|---|---|---|
-| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **1st of 1,220**, 95.66 ± 0.18 (3.27.3), PWIN 99.92, 1.04 ahead of kc.mega.BeepBoop 2.0 (read 2026-12-29 23:33 UTC) | [standing](#standing) |
+| [**Hadur**](hadur-robot/) `hadur117.Hadur` | RoboRumble (1v1) | megabot | **1st of 1,220**, 95.82 ± 0.18 (3.27.4), PWIN 99.84, 0.99 ahead of fnh.mega.DumDum 2.0 (read 2027-01-02 03:05 UTC) | [standing](#standing) |
 | | MeleeRumble | | **7th of 416**, 69.67 ± 0.23 (3.25) (read 2026-11-27 18:51 UTC) | |
 | [**HadurTeam**](hadur-robot/) `hadur117.HadurTeam` | TeamRumble | five Hadurs | **2nd of 48**, 85.77 ± 0.42 (3.25.1), 2.12 behind cz.libors.OgiTeam (read 2026-11-27 17:31 UTC) | [standing](#standing) |
 | [**TwinSaor**](twinsaor/) `hadur117.twin.TwinSaor` | Twin Duel (2v2) | 1,995 B of 1,999 | **1st of 28**, 70.28 ± 0.50 (0.2), 0.91 ahead of ags.lunartwins.LunarTwins (read 2026-10-28 17:40 UTC) | [README](twinsaor/README.md) |
