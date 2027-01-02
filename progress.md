@@ -1,6 +1,6 @@
 # Queue pc-hadak-2: progress
 
-Updated 2027-01-02 01:22:08 PC time (01:22 UTC), runner pid 16300.
+Updated 2027-01-02 01:37:16 PC time (01:37 UTC), runner pid 16300.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 15 min
@@ -34,25 +34,25 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 
 ### scan
 
-**568 of 1080 battles** (53%), 0 failed. Running 28 min, 1237 battles/h, about 25 min left (ends ~01:46 PC time). Last battle 0 min ago.
-Skipped turns a battle: 14.5 overall, first 100 17.2, last 100 13.3; engine disables 6.
+**841 of 1080 battles** (78%), 0 failed. Running 43 min, 1104 battles/h, about 13 min left (ends ~01:50 PC time). Last battle 0 min ago.
+Skipped turns a battle: 14.2 overall, first 100 17.2, last 100 13.5; engine disables 6.
 
 | arm | battles | failed | share | vs control (APS) | 95% | stop-rule bound (z 3) | skips |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| c | 189 | 0 | 83.73 | - | - | - | 14.8 |
-| aa | 189 | 0 | 83.81 | +0.08 (30 robots) | ±0.80 | -1.15 .. +1.31 | 13.8 |
-| hk | 190 | 0 | 84.24 | +0.46 (30 robots) | ±0.60 | -0.46 .. +1.38 | 14.8 |
+| c | 282 | 0 | 83.69 | - | - | - | 14.3 |
+| aa | 279 | 0 | 83.92 | +0.22 (30 robots) | ±0.56 | -0.63 .. +1.08 | 13.6 |
+| hk | 280 | 0 | 84.25 | +0.45 (30 robots) | ±0.51 | -0.34 .. +1.23 | 14.5 |
 
 APS = mean difference over the robots read x 30 panel robots / 30 pairings.
-A/A: aa - c +0.08 pts over 30 robots; 1% band ±0.85 (inside).
+A/A: aa - c +0.22 pts over 30 robots; 1% band ±0.70 (inside).
 
 | stop rule | on trip | state | now |
 |---|---|---|---|
-| `fails 30` | halt | ok | 0 failed of 568 |
+| `fails 30` | halt | ok | 0 failed of 841 |
 | `dead 8` | halt | ok | every arm scoring |
 | `stall 30m` | halt | ok | last battle 0 min ago |
 
-Stopping now would leave 512 battles unrun (about 25 min); every battle already fought is kept and a rerun resumes from it.
+Stopping now would leave 239 battles unrun (about 13 min); every battle already fought is kept and a rerun resumes from it.
 
 ### Queue log (last lines)
 
