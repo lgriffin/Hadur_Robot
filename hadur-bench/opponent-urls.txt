@@ -29,3 +29,4 @@ stelo.EtudeNano_1.0.jar https://github.com/kimtg/robocode-bots/releases/download
 stelo.NeuroVortex_2.5.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.NeuroVortex_2.5.jar
 stelo.Spread_1.1.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.Spread_1.1.jar
 e32.Omni_0.08.jar https://www.dropbox.com/scl/fi/gy2p6x9loe5gayogx21zm/e32.Omni_0.08.jar?rlkey=i37odlrvomftlbn7z8r0hixqn&st=tx7sb26g&dl=1
+stelo.EtudeNano_1.1.jar https://github.com/kimtg/robocode-bots/releases/download/release/stelo.EtudeNano_1.1.jar

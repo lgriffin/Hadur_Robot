@@ -1,0 +1,5 @@
+# pc-aps-check11 (BENCH-690): c is the v3.27.4 release asset itself (sha256 8d62b4cfcb6033ae..., the robot live on LiteRumble, under its live name),
+# aa is that same jar renamed 3.27.4aa (the A/A copy), m is master as built when the card starts (Hadak in place of KdTree), renamed 3.27.4m. tools/aps11_jars.sh makes all three.
+c | hadur117.Hadur 3.27.4 | bisect/aps11/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/aps11/hadur117.Hadur_3.27.4aa.jar
+m | hadur117.Hadur 3.27.4m | bisect/aps11/hadur117.Hadur_3.27.4m.jar
