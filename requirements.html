@@ -12,7 +12,7 @@
 <h1>EARS requirements</h1>
 <p class="lede">Every requirement from <a href="https://github.com/lgriffin/Hadur_Robot/tree/master/docs/requirements">docs/requirements/</a>, one file per area, the source of truth. <em>Implemented in</em> lists
 the classes whose documentation cites the ID; <em>Verified by</em> lists the tests tagged with it, the same tags the build's
-traceability check reads. 1036 of 1036 live requirements have a tagged test. The readings behind the numbers are in
+traceability check reads. 1037 of 1037 live requirements have a tagged test. The readings behind the numbers are in
 <a href="docs/requirements-notes.html">Requirement readings</a>.</p>
 <nav class="toc"><a href="#group-CORE">Core</a> <a href="#group-RES">Resilience</a> <a href="#group-REL">Release</a> <a href="#group-WAVE">Waves</a> <a href="#group-RADAR">Radar</a> <a href="#group-MEM">Memory</a> <a href="#group-ADAPT">Adapt</a> <a href="#group-DIAL">Dials</a> <a href="#group-DIST">Distance</a> <a href="#group-POW">Power</a> <a href="#group-END">Endgame</a> <a href="#group-MOVE">Movement</a> <a href="#group-TIME">Time budget</a> <a href="#group-SHIELD">Bullet shielding</a> <a href="#group-MELEE">Melee (2.1)</a> <a href="#group-GATE">Posture gate</a> <a href="#group-MRADAR">Melee radar</a> <a href="#group-MSENSE">Melee sensing</a> <a href="#group-MMOVE">Melee movement</a> <a href="#group-MGUN">Melee gun</a> <a href="#group-MMEM">Melee memory</a></nav><h2 id="group-CORE">Core</h2>
 <article class="req-card" id="CORE-1">
@@ -3587,6 +3587,11 @@ traceability check reads. 1036 of 1036 live requirements have a tagged test. The
 <div class="req-head"><span class="rid">BENCH-680</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcHadak2PlanTest`</span></div>
 <p>The bench shall carry the <code>pc-hadak-2</code> card ([<code>hadur-bench/plans/pc-hadak-2.queue</code>](../../hadur-bench/plans/pc-hadak-2.queue)): <code>pc-hadak</code> again with the same panel, size and rule on 12 fresh seeds from 5530000, once Hadak&#x27;s stores grow in small steps, with skipped turns also split by when in the battle they fell; listed on the PC run list.</p>
 <dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcHadak2PlanTest.java">PcHadak2PlanTest.java</a></dd></dl>
+</article>
+<article class="req-card" id="BENCH-681">
+<div class="req-head"><span class="rid">BENCH-681</span><span class="badge">Ubiquitous</span><span class="badge stage">`PcOpenLinesPlanTest`</span></div>
+<p>The bench shall carry the <code>pc-open-lines</code> card ([<code>hadur-bench/plans/pc-open-lines.queue</code>](../../hadur-bench/plans/pc-open-lines.queue)): four settings a robot that it has not been read on (<code>plans/open-lines-k1.txt</code> to <code>-k4.txt</code>, led by the wall glide with a choice of wall) on the 130 robots of <code>panel-open-lines.txt</code>, in two stages. Stage 1 runs master, its A/A copy and the four arms on 3 seeds and <code>tools/sweep_select.py</code> picks each robot&#x27;s best arm over a bar set from the copy (at most 60); stage 2 reads each arm&#x27;s picks on 24 fresh seeds, and a setting is banked only when both 95% low ends are above zero with skips under 60 a battle. Listed on the PC run list.</p>
+<dl><dt>Implemented in</dt><dd><span class="none">no citation in the sources</span></dd><dt>Verified by</dt><dd><a href="https://github.com/lgriffin/Hadur_Robot/blob/master/hadur-bench/src/test/java/hadur/bench/PcOpenLinesPlanTest.java">PcOpenLinesPlanTest.java</a></dd></dl>
 </article>
 <h2 id="group-BLOCK">BLOCK</h2>
 <article class="req-card" id="BLOCK-1">
