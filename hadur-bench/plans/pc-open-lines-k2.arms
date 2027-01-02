@@ -1,0 +1,4 @@
+# pc-open-lines (BENCH-681) stage-2 arms: c master 3.27.4, aa its A/A copy, k2 = master with plans/open-lines-k2.txt, on the robots it won in stage 1.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+k2 | hadur117.Hadur 3.27.4k2 | bisect/hadur117.Hadur_3.27.4k2.jar
