@@ -40,14 +40,15 @@ final class ShieldGroupData {
 
     /**
      * GROUP-1: the shipped groups, all on: the first since pc-dodge-wide (BENCH-663), the second since pc-dodge
-     * (BENCH-661), the third since pc-wall-group (BENCH-671, PR #3534).
+     * (BENCH-661), the third since pc-wall-group (BENCH-671, PR #3534). The first two carry the wall
+     * rule ({@code mov.search=1}) since pc-wall-rule (BENCH-669, PR #3548).
      *
      * @return a fresh array of groups
      */
     static Group[] groups() {
         return new Group[] {
-            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, dodgeWide()),
-            new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, clearLosers()),
+            new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1", true, dodgeWide()),
+            new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1", true, clearLosers()),
             new Group("wall-rule", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1", true, wallRule()),
         };
     }
