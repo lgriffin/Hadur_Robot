@@ -1,0 +1,4 @@
+# pc-span-class (BENCH-688) arms: c = master, aa = its A/A copy, sg = master with each robot's whole line of the day plus gun.span=3 (written by prep, tools/span_class.py).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+sg | hadur117.Hadur 3.27.4sg | bisect/hadur117.Hadur_3.27.4sg.jar
