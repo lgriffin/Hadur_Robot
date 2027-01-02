@@ -1,12 +1,12 @@
 # Queue pc-hadak-3: progress
 
-Updated 2027-01-02 07:02:56 PC time (07:02 UTC), runner pid 61416.
+Updated 2027-01-02 07:03:05 PC time (07:03 UTC), runner pid 61416.
 
 - `prep` done, exit 0 in 3 min
 - `livematch` done, exit 0 in 14 min
 - `scan` done, exit 0 in 13 min
-- `read` running
-- `pr` pending
+- `read` done, exit 0 in 0 min
+- `pr` done, exit 0 in 0 min
 
 ### livematch
 
@@ -57,7 +57,6 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 ### Queue log (last lines)
 
 ```
-06:32:39 host lgriffin_home: AMD Ryzen Threadripper PRO 9965WX 24-Cores, 24 cores / 48 threads, 127.2 GB RAM; workers duel 12 team 12 melee 12 (auto); cpu constant 1756609; work D:\code\Hadur_Robot\hadur-bench\work
 06:32:39 start prep
 06:32:42 progress pushed to origin claude/pc-hadak-3-progress (every 15 min)
 06:35:33 prep exit=0 in 173 s
@@ -69,4 +68,8 @@ Stopping now would leave 0 battles unrun (about 0 min); every battle already fou
 06:49:22 watching scan: 3 stop rule(s)
 07:02:50 scan exit=0 in 807 s
 07:02:50 start read
+07:02:59 read exit=0 in 8 s
+07:02:59 start pr
+07:03:05 pr exit=0 in 6 s
+07:03:05 ALLDONE
 ```

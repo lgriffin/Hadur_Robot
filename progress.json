@@ -1,6 +1,6 @@
 {
  "plan": "pc-hadak-3",
- "updated": 1798873376.5561316,
+ "updated": 1798873385.740058,
  "steps": {
   "prep": {
    "status": "done",
@@ -21,11 +21,16 @@
    "end": "2027-01-02T07:02:50"
   },
   "read": {
-   "status": "running",
-   "start": "2027-01-02T07:02:50"
+   "status": "done",
+   "exit": 0,
+   "seconds": 8,
+   "end": "2027-01-02T07:02:59"
   },
   "pr": {
-   "status": "pending"
+   "status": "done",
+   "exit": 0,
+   "seconds": 6,
+   "end": "2027-01-02T07:03:05"
   }
  },
  "watched": [
