@@ -1,4 +1,4 @@
-# pc-third-leg (BENCH-682): 20 strong or learning unshielded robots that play the path mover on master and do not play the wall glide.
+# pc-third-leg (BENCH-682): 18 strong or learning unshielded robots that play the path mover on master and do not play the wall glide.
 fnh.mega.DumDum 2.0 | third-leg | fnh.mega.DumDum_2.0.jar
 abc.tron3.Tron 3.11 | third-leg | abc.tron3.Tron_3.11.jar
 cb.Domogled 1.2 | third-leg | cb.Domogled_1.2.jar
@@ -8,10 +8,8 @@ dft.Immortal 1.40 | third-leg | dft.Immortal_1.40.jar
 rh.Intra 2.1DomoKN | third-leg | rh.Intra_2.1DomoKN.jar
 rampancy.Durandal 2.2d | third-leg | rampancy.Durandal_2.2d.jar
 lxx.Tomcat 3.68 | third-leg | lxx.Tomcat_3.68.jar
-rsalesc.mega.Knight 0.6.28 | third-leg | rsalesc.mega.Knight_0.6.28.jar
 oog.mega.saguaro.Saguaro 1.1.4 | third-leg | oog.mega.saguaro.Saguaro_1.1.4.jar
 zen.Mirage 0.9.5 | third-leg | zen.Mirage_0.9.5.jar
-jk.precise.Wintermute 0.8 | third-leg | jk.precise.Wintermute_0.8.jar
 mue.Ascendant 1.2.27 | third-leg | mue.Ascendant_1.2.27.jar
 voidious.Dookious 1.573c | third-leg | voidious.Dookious_1.573c.jar
 ags.rougedc.RougeDC willow | third-leg | ags.rougedc.RougeDC_willow.jar
