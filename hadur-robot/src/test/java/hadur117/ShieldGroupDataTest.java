@@ -62,6 +62,7 @@ class ShieldGroupDataTest {
             assertTrue(g.on, g.name + " is on");
             OpponentConfig groupSettings = OpponentConfig.parse(g.settings);
             assertTrue(groupSettings.has(Knob.MOV_CROWD_COPY), "the group line carries the learned-copy switch");
+            assertTrue(groupSettings.on(Knob.MOV_SEARCH, false), g.name + " carries the wall rule (pc-wall-rule, PR #3548)");
             for (String m : g.members) {
                 if (ownOnly.configFor(m).isEmpty()) {
                     reached++;
