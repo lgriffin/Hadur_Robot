@@ -58,7 +58,6 @@ final class ShieldTableData {
             "stelo.Randomness 1.1",
             "synapse.rsim.GeomancyBS 0.11",
             "theo.simple.Bones 1.0",
-            "tw.Exterminator 1.0",
             "voidious.micro.Jen 1.11",
             "amk.ChumbaMini 0.2",
             "cf.star.Star2 1.23",
@@ -311,7 +310,6 @@ final class ShieldTableData {
             "0 0.000000000 trab.Crusader 0.1.7",
             "4 0.000000000 trab.nano.AinippeNano 1.3",
             "2 0.000000000 trm.Wrekt 1.1.6.f",
-            "0 0.000000000 tw.Exterminator 1.0",
             "0 0.000000000 tzu.TheArtOfWar 1.2",
             "0 0.000000000 vic.Locke 0.7.5.5",
             "0 0.000000000 voidious.micro.Jen 1.11",
@@ -798,7 +796,6 @@ final class ShieldTableData {
             "theo.Tungsten 1.0a",            // +2.6
             "rz.Apollon 0.23",               // +2.8
             // pc-locks rounds 68 and 69 (PRs #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
-            "tw.Exterminator 1.0",           // +4.1 (with the flee line and the yield)
             "pez.mako.Mako 1.5",             // +2.5 (with the flee line and the yield)
             "slugzilla.ButtHead 2.0",        // +4.8 (with the flee line and the yield)
         };
@@ -852,7 +849,6 @@ final class ShieldTableData {
             "spinnercat.CopyKat 1.2.3",      // +2.7 (with shd.stay=2000)
             "ers.micro.speusippus.Speusippus 0.3", // +1.8 (with shd.stay=2000)
             // pc-locks rounds 68 and 69 (PRs #1407, #1408): 48 fresh PC seeds at the live turn time; cloud lock held first
-            "tw.Exterminator 1.0",           // +4.1 (with the flee line and the break-off)
             "pez.mako.Mako 1.5",             // +2.5 (with the flee line and the break-off)
             "slugzilla.ButtHead 2.0",        // +4.8 (with the flee line and the break-off)
             // pc-locks round 90 (BENCH-458, PR #2057): 48 fresh PC seeds at the live turn time; cloud lock held first
@@ -2558,6 +2554,14 @@ final class ShieldTableData {
             // BeepBoop 2.0 leaves the wall-bump drive (GHOST-1, pc-ghost, PR #1420) for it, and its fire gap drops from 100 ticks to 12. Each line carries its settings group whole, since a line of its own takes a robot out of its group.
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0,mov.glide-wall=80,pow.gap=12 kc.mega.BeepBoop 2.0", // +19.24
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0,mov.glide-wall=80 pl.Patton.GeneralPatton 1.54", // +2.26
+            // pc-glide-3 (BENCH-687, results PR #3588): the wall glide with the choice of wall on five more robots, whole lines; 24 PC seeds at the live turn time, gain over master, 95% low end above zero over it and over its A/A copy.
+            // Exterminator leaves the shield list for it. JKHydra keeps the path mover and loses its 0.2 power cap (POW-18).
+            "pow.cap=0.5,gun.cover=3,gun.cover-keep=0.5,gun.cover-pmax=0.7,gun.peak-k=5,gun.span=1,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 rsalesc.mega.Knight 0.6.28", // +13.62
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,pow.value=1,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 jk.melee.Neuromancer 7.12", // +9.51
+            "mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 whind.Wisdom 0.5.1", // +8.19
+            "mov.gear=4,mov.visit=0.5,gun.span=3,mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 jk.precise.Wintermute 0.8", // +7.56
+            "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25,shd.heavy-first=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 tw.Exterminator 1.0", // +1.67
+            "pow.cap=3.0 jkong.JKHydra 1.4", // +2.82
         };
     }
 }

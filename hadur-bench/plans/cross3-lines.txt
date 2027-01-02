@@ -157,7 +157,6 @@ shd.cross=1 EH.kms.LightningStorm 0.11B
 shd.cross=1 ers.nano.iSuck.ISuckNano 1.0a
 shd.cross=1 stelo.Randomness 1.1
 shd.cross=1 lucasslf.Dodger 1.0
-shd.cross=1 tw.Exterminator 1.0
 shd.cross=1 Krabb.krabby.Krabby 1.18b
 shd.cross=1 robar.nano.Pugio 1.49
 shd.cross=1 tcf.Repat3 2

@@ -166,7 +166,6 @@ shd.fire-late=2 ers.nano.iSuck.ISuckNano 1.0a
 shd.fire-late=2 stelo.Randomness 1.1
 shd.fire-late=2 lucasslf.Dodger 1.0
 shd.fire-late=2 slugzilla.SquirmyToad 3.9
-shd.fire-late=2 tw.Exterminator 1.0
 shd.fire-late=2 Krabb.krabby.Krabby 1.18b
 shd.fire-late=2 robar.nano.Pugio 1.49
 shd.fire-late=2 tcf.Repat3 2

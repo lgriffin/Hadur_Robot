@@ -167,7 +167,6 @@ ers.nano.iSuck.ISuckNano 1.0a | rank356-band4 | ers.nano.iSuck.ISuckNano_1.0a.ja
 stelo.Randomness 1.1 | rank357-band4 | stelo.Randomness_1.1.jar
 lucasslf.Dodger 1.0 | rank358-band4 | lucasslf.Dodger_1.0.jar
 slugzilla.SquirmyToad 3.9 | rank359-band4 | slugzilla.SquirmyToad_3.9.jar
-tw.Exterminator 1.0 | rank360-band4 | tw.Exterminator_1.0.jar
 Krabb.krabby.Krabby 1.18b | rank362-band4 | Krabb.krabby.Krabby_1.18b.jar
 robar.nano.Pugio 1.49 | rank364-band4 | robar.nano.Pugio_1.49.jar
 tcf.Repat3 2 | rank366-band4 | tcf.Repat3_2.jar

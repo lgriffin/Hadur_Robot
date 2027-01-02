@@ -157,7 +157,6 @@ EH.kms.LightningStorm 0.11B
 ers.nano.iSuck.ISuckNano 1.0a
 stelo.Randomness 1.1
 lucasslf.Dodger 1.0
-tw.Exterminator 1.0
 Krabb.krabby.Krabby 1.18b
 robar.nano.Pugio 1.49
 tcf.Repat3 2
