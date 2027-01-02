@@ -18,6 +18,7 @@ pc-touch
 pc-glide-3
 pc-hadak-3
 pc-aps-check11
+pc-knn-growth
 pc-ram-aims
 pc-open-lines
 pc-third-leg
