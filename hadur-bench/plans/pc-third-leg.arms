@@ -1,4 +1,4 @@
-# pc-third-leg (BENCH-682) arms: c = master with the path mover line and the wall rule (mov.search=1), aa = that jar renamed (the A/A copy), tl = the same line with mov.search=3 (the searched third leg, THIRD-LEG).
-c | hadur117.Hadur 3.27.4l | bisect/hadur117.Hadur_3.27.4l.jar
-aa | hadur117.Hadur 3.27.4la | bisect/hadur117.Hadur_3.27.4la.jar
+# pc-third-leg (BENCH-682) arms: c = master, aa = its A/A copy, tl = master with each robot's whole line of master as of the run plus mov.third=1 (plans/third-leg-lines.txt, written by prep from tools/third_leg_lines.py).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
 tl | hadur117.Hadur 3.27.4tl | bisect/hadur117.Hadur_3.27.4tl.jar

@@ -1,4 +1,4 @@
-# pc-third-leg (BENCH-682): 22 strong or learning unshielded robots that do not play the wall glide.
+# pc-third-leg (BENCH-682): 20 strong or learning unshielded robots that play the path mover on master and do not play the wall glide.
 fnh.mega.DumDum 2.0 | third-leg | fnh.mega.DumDum_2.0.jar
 abc.tron3.Tron 3.11 | third-leg | abc.tron3.Tron_3.11.jar
 cb.Domogled 1.2 | third-leg | cb.Domogled_1.2.jar
@@ -13,11 +13,9 @@ oog.mega.saguaro.Saguaro 1.1.4 | third-leg | oog.mega.saguaro.Saguaro_1.1.4.jar
 zen.Mirage 0.9.5 | third-leg | zen.Mirage_0.9.5.jar
 jk.precise.Wintermute 0.8 | third-leg | jk.precise.Wintermute_0.8.jar
 mue.Ascendant 1.2.27 | third-leg | mue.Ascendant_1.2.27.jar
-aaa.r.ScalarR 0.005h.053-noshield | third-leg | aaa.r.ScalarR_0.005h.053-noshield.jar
 voidious.Dookious 1.573c | third-leg | voidious.Dookious_1.573c.jar
 ags.rougedc.RougeDC willow | third-leg | ags.rougedc.RougeDC_willow.jar
 sheldor.micro.Continuation 1.1 | third-leg | sheldor.micro.Continuation_1.1.jar
 pedersen.Ugluk 1.0 | third-leg | pedersen.Ugluk_1.0.jar
 axeBots.SilverSurfer 2.53.33fix | third-leg | axeBots.SilverSurfer_2.53.33fix.jar
 bvh.tyr.Tyr 1.74 | third-leg | bvh.tyr.Tyr_1.74.jar
-marksteam.Phoenix 1.0 | third-leg | marksteam.Phoenix_1.0.jar
