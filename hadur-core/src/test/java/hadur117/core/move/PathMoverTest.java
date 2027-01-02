@@ -34,6 +34,20 @@ class PathMoverTest {
     }
 
     @Test
+    @Tag("THIRD-LEG")
+    @DisplayName("the searched third leg is its own bit, off until asked for, and independent of the steering bit")
+    void thirdLegPart() {
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
+        mover.setSearch(PathMover.SEARCH_STEER);
+        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
+        mover.setSearch(PathMover.SEARCH_STEER | PathMover.SEARCH_THIRD_LEG);
+        assertTrue(mover.searches(PathMover.SEARCH_STEER) && mover.searches(PathMover.SEARCH_THIRD_LEG));
+        mover.setSearch(0);
+        assertTrue(!mover.searches(PathMover.SEARCH_THIRD_LEG));
+    }
+
+    @Test
     @Tag("CROWD-17")
     @DisplayName("the speed rule along a line is the engine's: up by 1, down by 2, and through 0 in one tick")
     void speedRule() {
