@@ -1,0 +1,10 @@
+eem.EvBotNG v12.8 | rumble-1 | eem.EvBotNG_v12.8.jar
+simonton.micro.WeeklongObsession 3.4.1 | rumble-1 | simonton.micro.WeeklongObsession_3.4.1.jar
+sheldor.micro.Continuation 1.1 | rumble-1 | sheldor.micro.Continuation_1.1.jar
+hope.Identity .pope69 | rumble-1 | hope.Identity_.pope69.jar
+eem.zapper v6.06 | rumble-1 | eem.zapper_v6.06.jar
+gh.micro.GrubbmThree 1.01 | rumble-1 | gh.micro.GrubbmThree_1.01.jar
+rsalesc.mega.Knight 0.6.28 | rumble-1 | rsalesc.mega.Knight_0.6.28.jar
+pedersen.Ugluk 1.0 | rumble-1 | pedersen.Ugluk_1.0.jar
+dz.GalbaMini 0.121 | rumble-1 | dz.GalbaMini_0.121.jar
+alpha.RainingFire 1.0 | rumble-1 | alpha.RainingFire_1.0.jar
