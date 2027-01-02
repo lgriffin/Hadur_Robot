@@ -232,7 +232,7 @@ entering the endgame by more than 1.5 (baseline 46.5): the deficit is built acro
 phase, which is the gun's and the crowd movement's.
 
 **What the code already has.** `FieldGun` already plays each neighbour's trajectory forward in the
-opponent's own frame to the bullet's flight time, inside the walls, and `EnemyHistory`'s kd-tree
+opponent's own frame to the bullet's flight time, inside the walls, and `EnemyHistory`'s memory
 lives the whole battle (2,000 situations an opponent), so g-pif's replay and g-keep exist. What
 Ogi has and Hadur lacks is the depth (24, not 12) and **features that see the crowd**: Hadur's
 five describe an opponent by its distance to Hadur, speed, turn rate, time since reversing and

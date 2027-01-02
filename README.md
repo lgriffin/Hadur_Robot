@@ -187,7 +187,7 @@ and aims at their deepest overlap. With `gun.span=1` its settings are his fitted
 
 Share of our code that traces to others, and of each other robot compared with it, on current master. Shares are of
 tokens in the core (1v1, melee and team), the nearest-neighbour engine and the robot, 315,495 in all. The Diamond row
-was counted when the total was 302,646.
+was counted when the total was 302,646; the code added since is ours, so its share is slightly lower now.
 
 | Source | Share of our code | How it is counted |
 |---|---|---|
@@ -223,7 +223,8 @@ and battle-tested a great many variations of our own (the findings ledger record
 
 **Nearest-neighbour search.** Given the situation now, the guns and the surf look up the most similar recorded ones. Until
 January 2027 that was an altered copy of Rednaxela's public kd-tree. It is now [Hadak](docs/hadak/README.md), our own engine,
-written from published algorithms without opening the tree it replaced.
+written from published algorithms without opening the tree it replaced. The two were then compared by running them side
+by side on the same recorded searches.
 
 **Our own work.** Ideas we took from other robots and wrote ourselves count as ours, and each is credited where it is
 described above. If you use any of our code, please credit us as the [LICENSE](LICENSE) asks (RWPCL 1.1: credit the
@@ -253,7 +254,7 @@ the credit shown).
 | Mirror drive | breaks a robot that copies our moves | ours |
 | Stop and go | stops against guns that learn our position | ours |
 | Shot dodge planner | steps out of a simple aimed shot | ours |
-| Ghost drive | wall-bump drive | ours |
+| Ghost drive | wall-bump drive; on for no robot since 2 January | ours |
 | Bullet shield | sits still and shoots enemy bullets down | ours |
 | Crossing shield | shoots the enemy's bullet down by crossing its path, from the bullet's learned aim | ours |
 

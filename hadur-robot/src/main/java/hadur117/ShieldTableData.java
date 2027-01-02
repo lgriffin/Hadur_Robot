@@ -2155,8 +2155,6 @@ final class ShieldTableData {
             // pc-locks round 65 (BENCH-371, PR #1381): 48 fresh PC seeds at the live turn time; cloud lock held first
             "mov.stop-go=0 marksteam.Phoenix 1.0", // +1.2
             "shd.stay=2000 cuoq.Kakera 1.0", // +1.8
-            // pc-ghost (BENCH-391, PR #1420): the wall-bump drive (GHOST-1) on BeepBoop 2.0 only; 48 PC seeds at the live turn time, 72.1 against 42.9, +29.2 over master and +30.0 over its A/A copy
-            "mov.ghost=1 kc.mega.BeepBoop 2.0", // +29.2
             // GUN-44 bait on NeuroVortex (ledger C8): the round-one bullet shield of 1.4 locks on a plain least-power shot at the line. The gain below was measured with the bait
             // beside the since-removed ported movement and aim; the bait alone has no figure of its own.
             "gun.bait=1 stelo.NeuroVortex 1.8", // +21.0
@@ -2402,7 +2400,6 @@ final class ShieldTableData {
             // TripHammer removed: the robots that fired it keep the span gun (gun.span=3) where it played at least level with the old gun on fresh seeds (share points v master and its copy).
             "gun.span=3 arthord.NanoSatanMelee Beta", // +2.5
             "gun.span=3 jam.RaikoMX 0.32", // +2.2
-            "gun.span=3 kc.mega.BeepBoop 2.0", // -0.1
             "gun.span=3 xander.cat.Mikey 1.2", // +2.0
             "gun.span=3 kc.serpent.WaveSerpent 2.11", // +2.6
             "gun.span=3 jk.precise.Wintermute 0.8", // +0.4
@@ -2557,6 +2554,10 @@ final class ShieldTableData {
             "mov.search=1 eem.EvBotNG v12.8", // -1.08
             "mov.search=1 emp.Yngwie 1.11", // not on the card
             "mov.search=1 suzushin7.nano.Galaxy03 1.01", // not on the card
+            // pc-touch (BENCH-684, results PR #3583): the wall glide with the choice of wall on the two robots where an older setting had held its shots; 24 PC seeds at the live turn time, gain over master, 95% low end above zero over it and over its A/A copy.
+            // BeepBoop 2.0 leaves the wall-bump drive (GHOST-1, pc-ghost, PR #1420) for it, and its fire gap drops from 100 ticks to 12. Each line carries its settings group whole, since a line of its own takes a robot out of its group.
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0,mov.glide-wall=80,pow.gap=12 kc.mega.BeepBoop 2.0", // +19.24
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.ghost=0,mov.glide=1,mov.stop-go=0,mov.glide-wall=80 pl.Patton.GeneralPatton 1.54", // +2.26
         };
     }
 }

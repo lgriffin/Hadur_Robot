@@ -1,0 +1,50 @@
+# pc-span-class (BENCH-688): the span gun (`gun.span=3`) in place of the older guns on every unshielded robot that still fires them, keeps the older surf or stop-and-go, and loses 2 or more share. Read on the PC at the live turn time as ONE GROUP.
+# Arms (plans/pc-span-class.arms): c = master 3.27.4, aa = its A/A copy, sg = master with each robot's whole line as master has it that day plus `gun.span=3`. Only the gun differs: tools/span_class.py writes the lines and stops prep if any robot's settings change in anything else.
+# Panel: panel-span-class.txt, 171 robots. On the day prep drops a robot that master already fires the span gun on, or that has moved to the path mover, the wall glide or the shield list; under 120 left, the card stops.
+# Why this is not a closed lever (ledger C6, C7): on a random draw of 48 ordinary robots the span gun alone read +0.30 share (+0.08 to +0.53) on the cloud, and it went to master only together with the path mover. Robots that kept the older movement never got it, and no card has read it on them. A replay of one recorded battle on each of 158 such robots puts it +0.8 (+-0.55) hits per 100 over the gun they fire; a gun that is not firing reads a little too well, so the true figure may be lower.
+# The reading, fixed before the run (tools/wall_group.py read, --arm sg --seeds 8):
+#   1. GROUP READ: the mean share lead of sg over the robots (none the host check rejected) has its 95% low end above zero against master AND against the copy, and the copy sits inside its band against master (+-2.58 x 4.0 x sqrt(2 / seeds) / sqrt(robots)). PASSED: the span gun goes in on every panel robot except those left out. MISSED: nothing goes in and the class is closed.
+#   2. LEFT OUT: a robot whose mean lead is 1.5 or more behind BOTH master and the copy AND which is behind on at least 6 of its 8 seeds against each; a robot whose sg arm skips 60 or more turns a battle; a robot the host check rejected (tools/host_level.py). Every other robot goes with the class: 8 seeds cannot tell single robots apart.
+#   3. CREDIT: the group mean over ALL the pooled robots (those left out stay in as a cost) x the number kept / 1,219 APS, printed with its interval; the switch is a separate PR.
+# Size and odds: 248 live-match + 171 x 3 x 8 = 4,104 battles: about 4.5 hours at the 980 an hour pc-strong ran. The group mean's 95% half width should be about 0.2 share, so a true gain of +0.3 is a fair bet and one under +0.2 will probably miss. +0.3 over the 171 is about 0.04 APS.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 7 of its 8 battles finished and no battle logged a fault (tools/fault_check.py).
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over 100 battles on the sg arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5750000, on no other PC card and outside the cloud's 6400000s. A rerun needs a new work directory and new seeds.
+#
+# Order: after the third-leg cards and pc-glide-wall-2; the owner starts it, by itself or through the card runner (plans/pc-run-list.txt).
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-span-class --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-span-class
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "GUN_SPAN(" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && python3 tools/span_class.py panel-span-class.txt --out-panel ${W}/panel.txt --out-lines ${W}/lines.txt && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=${W}/lines.txt CONFIG_SUFFIX=sg bash ./build-ablation.sh cfglist > ${W}/build-sg.log 2>&1 && ! grep -q "would be dropped" ${W}/build-sg.log && test -f bisect/hadur117.Hadur_${V}sg.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set ${W}/panel.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24650 --arms plans/livematch.arms --out ${W}-livematch --label pc-span-class-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-span-class-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set ${W}/panel.txt --seeds 8 --seed-base 5750000 --arms plans/pc-span-class.arms --out ${W}-scan --label pc-span-class --shuffle-jobs
+  after: livematch
+  watch: field=171
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms sg
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' ${W}/panel.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 7) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-span-class-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-span-class-skips.txt && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-span-class-host.md || test $? -eq 2) && python3 tools/wall_group.py read ${W}-scan/arms.tsv --arm sg --seeds 8 --host ${OUT}/pc-span-class-host.md --out ${OUT}/pc-span-class-read.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms sg --out ${OUT}/pc-span-class-per-robot.md --out-tsv ${OUT}/pc-span-class-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-span-class-read.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-span-class-results "The span gun in place of the older guns on 171 robots, read on the PC v master and its A/A copy" ${OUT}/pc-span-class-livematch.md ${OUT}/pc-span-class-read.md ${OUT}/pc-span-class-per-robot.md ${OUT}/pc-span-class-per-robot.tsv ${OUT}/pc-span-class-skips.txt ${OUT}/pc-span-class-host.md ${OUT}/pc-span-class-arms.tsv.gz
+  after: read

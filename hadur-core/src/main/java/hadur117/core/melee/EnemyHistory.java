@@ -252,7 +252,7 @@ public final class EnemyHistory {
         if (pool != null) pool.add(s.attributes, t);
     }
 
-    /** The {@code k} situations most like {@code attributes}, nearest first. */
+    /** The {@code k} situations most like {@code attributes}, in no order. */
     public List<Neighbour<float[]>> neighbours(double[] attributes, int k) {
         if (flatCount == 0) return new ArrayList<>();
         // MGUN-33: the memory changes only on a commit, and the attributes only on a scan, so

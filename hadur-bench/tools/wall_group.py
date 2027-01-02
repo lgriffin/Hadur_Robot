@@ -68,11 +68,12 @@ SEEDS = 16
 BEHIND_SEEDS = 12   # three quarters of the 16 scheduled seeds, whatever number of pairs finished
 
 
-def share_behind(table, arm, base):
-    return sum(1 for x in leads(table, arm, base) if x < 0) >= BEHIND_SEEDS
+def share_behind(table, arm, base, seeds=SEEDS):
+    return sum(1 for x in leads(table, arm, base) if x < 0) >= BEHIND_SEEDS * seeds / SEEDS
 
 
-def decide(table, hosts=(), arm=ARM, need=NEED):
+def decide(table, hosts=(), arm=ARM, need=None, planned=SEEDS):
+    need = NEED * planned // SEEDS if need is None else need
     short = ["%s (%s %d)" % (n, a, len(table[n].get(a, {}))) for n in sorted(table) for a in ("c", "aa", arm) if len(table[n].get(a, {})) < need]
     if short:
         raise ValueError("under %d finished battles in an arm: %s" % (need, ", ".join(short)))
@@ -98,7 +99,7 @@ def decide(table, hosts=(), arm=ARM, need=NEED):
             why.append("host")
         if sk >= MAX_SKIPS:
             why.append("skips")
-        if c <= BEHIND and x <= BEHIND and share_behind(table[n], arm, "c") and share_behind(table[n], arm, "aa"):
+        if c <= BEHIND and x <= BEHIND and share_behind(table[n], arm, "c", planned) and share_behind(table[n], arm, "aa", planned):
             why.append("behind")
         per.append((n, c, x, sk, why))
     return passed, pool, rows, cp, band, per
@@ -127,6 +128,7 @@ def main(argv=None):
     p = sub.add_parser("read")
     p.add_argument("arms"), p.add_argument("--out", required=True), p.add_argument("--arm", default=ARM)
     p.add_argument("--host", action="append", default=[])
+    p.add_argument("--seeds", type=int, default=SEEDS, help="seeds the card planned; the count rules scale with it")
     a = ap.parse_args(argv)
     if a.cmd == "check":
         root = Path(a.root)
@@ -138,7 +140,7 @@ def main(argv=None):
         print("%d robots, each on its line alone" % len(lines))
         return 0
     try:
-        text = report(*decide(load(a.arms), [Path(h).read_text() for h in a.host], a.arm))
+        text = report(*decide(load(a.arms), [Path(h).read_text() for h in a.host], a.arm, planned=a.seeds))
     except ValueError as e:
         sys.exit(str(e))
     Path(a.out).write_text(text, encoding="utf-8")
