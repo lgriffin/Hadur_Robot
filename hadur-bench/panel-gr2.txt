@@ -1,0 +1,6 @@
+eem.zapper v6.06 | next | eem.zapper_v6.06.jar
+alpha.BlackIce 1.0 | next | alpha.BlackIce_1.0.jar
+cx.mini.BlackSwans 0.60 | next | cx.mini.BlackSwans_0.60.jar
+florent.XSeries.X2 0.17 | next | florent.XSeries.X2_0.17.jar
+slugzilla.SquirmyToad 3.9 | next | slugzilla.SquirmyToad_3.9.jar
+spinnercat.mega.Tardis 1.2 | next | spinnercat.mega.Tardis_1.2.jar
