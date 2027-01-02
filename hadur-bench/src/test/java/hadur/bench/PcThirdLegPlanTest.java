@@ -27,7 +27,7 @@ class PcThirdLegPlanTest {
         String arms = "\n" + Files.readString(Path.of("plans/pc-third-leg.arms"));
         for (String a : List.of("c", "aa", "tl")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
         assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4tl.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4.jar"), "arms file names the jars prep builds");
-        assertTrue(queue.contains("python3 tools/third_leg_lines.py panel-third-leg.txt plans/third-leg-lines.txt && CONFIG=plans/third-leg-lines.txt CONFIG_SUFFIX=tl bash ./build-ablation.sh cfglist > ${W}/build-tl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-tl.log"), "prep writes the lines from master and builds tl");
+        assertTrue(queue.contains("python3 tools/third_leg_lines.py panel-third-leg.txt ${W}/third-leg-lines.txt && CONFIG=${W}/third-leg-lines.txt CONFIG_SUFFIX=tl bash ./build-ablation.sh cfglist > ${W}/build-tl.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-tl.log"), "prep writes the lines from master and builds tl");
         assertTrue(queue.contains("--set panel-third-leg.txt --seeds 34 --seed-base 5710000 --arms plans/pc-third-leg.arms --out ${W}-scan"), "34 seeds outside the cloud locks");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm tl --control c --copy aa --max-skips 60 --out ${OUT}/pc-third-leg-hold.md") && queue.contains("third_leg_read.py ${W}-scan/arms.tsv --arm tl --control c --copy aa") && queue.contains("host_level.py ${W}-scan --control c"), "share, damage and the host level are read");
