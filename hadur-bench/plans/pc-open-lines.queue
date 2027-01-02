@@ -1,0 +1,96 @@
+# pc-open-lines (BENCH-681): settings nobody has read on a robot yet, four a robot, on 134 robots with room left, in two stages on one card. Mostly movement: fewer bullets taken. Which setting wins is picked per robot; only stage 2 counts.
+# Arms (plans/pc-open-lines-s1.arms): c master 3.27.4, aa its A/A copy, k1 to k4: each robot's first to fourth open setting, so an arm is a slot and not one setting. Each line in plans/open-lines-k1.txt to -k4.txt holds the robot's whole master line of 2 January with the setting merged in. The settings, robots, and the ledger read behind each:
+#   108 robots: wall glide with a choice of wall, `mov.glide=1,mov.glide-wall=80` over the path mover with the wall rule. Ledger C7, C8: the switch added +3.46 on the 37 glide robots of pc-glide-wall on the PC. The plain glide was scanned on these robots, mostly on one seed, and came within 5 points of master or ahead; the choice of wall has never been played on them.
+#   20 robots: the same glide weighing walls over 150 ticks.
+#   16 robots: the same glide weighing walls over 50 ticks. The 150 and 50 tick forms only where fewer than four other settings are open; both forms read above the plain glide on the 58 robots of the cloud screen.
+#   91 robots: one-tick stop-and-go, `mov.stop-go=1`. C3: it holds on HadMatter on the PC (+15.8) and loses on most robots, so it is a robot-by-robot search; no robot here has a read of it.
+#   68 robots: the visit view, `mov.visit=0.5`, on robots that play the older surf. C7: the best of six counter-movements on pc-counter-moves' 129 robots (+0.55, low 0.11), with several robots held in its stage 2; none of those 129 gets it here.
+#   59 robots: Gearbox, `mov.gear=4`, same class. C7: +0.21 on the same 129.
+#   25 robots: Sidestep, `mov.goto=1`, same class. C7: -0.85 on the 129 as a group, held on PinkPanther.
+#   4 robots: Flutter, `mov.flutter=1`. Only where a fourth setting was missing, on the older surf; -1.00 on the 129 as a group.
+#   50 robots: the older surf with the visit view in place of the path mover, `mov.engine=0,mov.visit=0.5`. C7: the path mover came in by groups, and the counter-movements were only read on other robots.
+#   30 robots: the older surf with Gearbox in place of the path mover. C7: same reason.
+#   9 robots: the older surf with Sidestep in place of the path mover. C7: same reason.
+#   33 robots: the older surf on the danger crowd in place of the path mover, `mov.engine=1`. C7: 0.38 behind the path mover on 48 random robots, ahead on 10 of them; the robots that already have a read are left out.
+#   18 robots: the path mover with the wall rule on robots that play the older surf. C7: read by class under 95 share; these were left out of that read.
+#   5 robots: the wall rule, `mov.search=1`, on path-mover robots of no wall-rule card. C7.
+# Robots (panel-open-lines.txt): unshielded robots under 97.5 share where the plain glide came close, and 26 others with room left. Left out: robots that already play the glide, shield robots, and any setting a robot has already been read on or is being read on in another test. Robots on pc-wall-rule's panel are in, since none of their settings here is that card's: see Credit.
+# Stage 1 (filter, credits nothing): 134 robots, 6 arms, 3 seeds from 5600000: 2,412 battles. Selection rule, fixed here (tools/sweep_select.py): per robot the best arm (largest mean lead over c on the 3 paired seeds) goes to stage 2 when that mean reaches the bar and the arm leads on at least 2 of the 3 seeds, and all 3 pairs of the arm, c and aa finished. The bar is set by the controls: the larger of 1.0 share point and 1.5 standard deviations, over the robots, of the copy's mean lead over c (pure noise); the largest 60 leads are kept. With four arms about one robot in six with no real gain passes by chance, which is what stage 2's fresh seeds against two controls sort out. The ranking of every robot and arm goes into the results PR.
+# Stage 2 (the only stage that counts): each arm on the robots it won, 24 fresh seeds from 5602000, three arms a run (c, aa, the arm): at most 60 x 3 x 24 = 4,320 battles. Bank rule: a setting holds on a robot when its 95% low end is above zero against master and against the A/A copy on the stage-2 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with it (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no for every stage-2 robot. False holders to expect: under one, and likeliest where a low end is under about 0.3.
+# Credit: the sum over the robots that hold of their mean lead over the mean of master and the copy / 1,219 APS. If pc-wall-rule's switch is banked on a robot before this card starts, the card's controls have it already; if it is banked after, only the lead above it counts, since the glide lines hold that switch too. The switch-on is a separate PR.
+# Why it could win (the PC card rule of 2026-11-03; ledger C3, C7, C8), and the odds: the glide with a choice of wall is the strongest movement change on the ledger (58 of 58 robots held the glide, 32 of 37 gained again from the choice of wall), and 108 robots here lost little or nothing to the weaker form. Three doubts: none of these robots held a line on the plain glide, most were read on one seed of it, and a robot that hits us on the wall will still do so. Odds: good that some robots hold, low for any one robot; the other settings are each a long shot.
+# Size: 248 live-match + 2,412 + up to 4,320 = up to 6,980 battles. The PC has run mixed panels at 1,700 to 4,000 an hour: 2 to 4 hours, with 20 minutes of builds and fetch.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell of every stage-2 run has at least 22 of its 24 battles finished.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, 80+ skipped turns a battle over 100 battles on c and aa (stage 1) or over 24 on the arm (stage 2), or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5600000, on no other PC card and outside the cloud's 6400000s. A rerun needs a new work directory and new seeds.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-open-lines --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-open-lines
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_GLIDE_WALL" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && for t in k1 k2 k3 k4; do CONFIG=plans/open-lines-$t.txt CONFIG_SUFFIX=$t bash ./build-ablation.sh cfglist > ${W}/build-$t.log 2>&1 && ! grep -q "would be dropped" ${W}/build-$t.log && test -f bisect/hadur117.Hadur_${V}$t.jar || exit 1; done && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-open-lines.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24580 --arms plans/livematch.arms --out ${W}-livematch --label pc-open-lines-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-open-lines-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+screen | ./bench-top20.sh ${C} ${P} --set panel-open-lines.txt --seeds 3 --seed-base 5600000 --arms plans/pc-open-lines-s1.arms --out ${W}-screen --label pc-open-lines-screen --shuffle-jobs
+  after: livematch
+  watch: field=134
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 100 arms c aa
+  stop: stall 30m
+
+select | python3 tools/sweep_select.py ${W}-screen/arms.tsv --panel panel-open-lines.txt --arms k1,k2,k3,k4 --control c --copy aa --seeds 3 --min-bar 1.0 --sd-mult 1.5 --min-wins 2 --max 60 --out-prefix ${W}/stage2 --out-tsv ${OUT}/pc-open-lines-stage1.tsv
+  after: screen
+
+scan-k1 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-k1.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-k1.txt --seeds 24 --seed-base 5602000 --arms plans/pc-open-lines-k1.arms --out ${W}-scan-k1 --label pc-open-lines-k1 --shuffle-jobs; fi
+  after: select
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms k1
+  stop: stall 30m
+
+scan-k2 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-k2.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-k2.txt --seeds 24 --seed-base 5602000 --arms plans/pc-open-lines-k2.arms --out ${W}-scan-k2 --label pc-open-lines-k2 --shuffle-jobs; fi
+  after: scan-k1
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms k2
+  stop: stall 30m
+
+scan-k3 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-k3.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-k3.txt --seeds 24 --seed-base 5602000 --arms plans/pc-open-lines-k3.arms --out ${W}-scan-k3 --label pc-open-lines-k3 --shuffle-jobs; fi
+  after: scan-k2
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms k3
+  stop: stall 30m
+
+scan-k4 | if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-k4.txt) -gt 0 ]; then ./bench-top20.sh ${C} ${P} --set ${W}/stage2-k4.txt --seeds 24 --seed-base 5602000 --arms plans/pc-open-lines-k4.arms --out ${W}-scan-k4 --label pc-open-lines-k4 --shuffle-jobs; fi
+  after: scan-k3
+  watch: field=60
+  stop: fails 30
+  stop: dead 8
+  stop: skips 80 over 24 arms k4
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-screen && for t in k1 k2 k3 k4; do if [ $(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) -gt 0 ]; then N=$(grep -c -v -e '^#' -e '^$' ${W}/stage2-$t.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan-$t/arms.tsv || exit 1; fi; done && for t in k1 k2 k3 k4; do if [ -f ${W}-scan-$t/arms.tsv ]; then gzip -c ${W}-scan-$t/arms.tsv > ${OUT}/pc-open-lines-arms-$t.tsv.gz && python3 ../data/tools/multiarm.py ${W}-scan-$t/arms.tsv --require-aa --battle-sd 4 --out ${OUT}/pc-open-lines-multiarm-$t.md && awk -F"\t" -v x=$t 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan-$t/arms.tsv | sort > ${OUT}/pc-open-lines-skips-$t.txt && python3 tools/hold_read.py ${W}-scan-$t/arms.tsv --arm $t --control c --copy aa --max-skips 60 --out ${OUT}/pc-open-lines-hold-$t.md && (python3 tools/host_level.py ${W}-scan-$t --control c --out ${OUT}/pc-open-lines-host-$t.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-open-lines-hold-$t.md ${OUT}/pc-open-lines-host-$t.md && python3 tools/per_robot.py ${W}-scan-$t/arms.tsv --arms $t --out ${OUT}/pc-open-lines-per-robot-$t.md --out-tsv ${OUT}/pc-open-lines-per-robot-$t.tsv || exit 1; fi; done && gzip -c ${W}-screen/arms.tsv > ${OUT}/pc-open-lines-stage1-arms.tsv.gz && gzip -c ${W}-screen/rounds.tsv > ${OUT}/pc-open-lines-stage1-rounds.tsv.gz
+  after: scan-k4
+
+pr | bash tools/open_results_pr.sh claude/pc-open-lines-results "Settings not yet read on a robot, four each on 134 robots: stage-1 screen and stage-2 reads v master and its A/A copy" ${OUT}/pc-open-lines-livematch.md ${OUT}/pc-open-lines-stage1.tsv $(ls ${OUT}/pc-open-lines-hold-*.md ${OUT}/pc-open-lines-multiarm-*.md ${OUT}/pc-open-lines-per-robot-*.md ${OUT}/pc-open-lines-per-robot-*.tsv ${OUT}/pc-open-lines-skips-*.txt ${OUT}/pc-open-lines-host-*.md ${OUT}/pc-open-lines-arms-*.tsv.gz) ${OUT}/pc-open-lines-stage1-arms.tsv.gz ${OUT}/pc-open-lines-stage1-rounds.tsv.gz
+  after: read
