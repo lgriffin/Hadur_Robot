@@ -57,7 +57,8 @@ class PcApsCheck11PlanTest {
         List<String> run = Files.readAllLines(Path.of("plans/pc-run-list.txt")).stream()
             .filter(l -> !l.startsWith("#") && !l.isBlank()).map(l -> l.split(" ")[0]).toList();
         int i = run.indexOf("pc-aps-check11");
-        assertTrue(i > 0 && run.get(i + 1).equals("pc-ram-aims"), "plays before pc-ram-aims");
+        assertTrue(i > 0 && run.get(i + 1).equals("pc-knn-growth") && run.get(i + 2).equals("pc-ram-aims"),
+            "plays before pc-ram-aims, with the alone-on-the-PC timing card pc-knn-growth right after it");
         assertTrue(queue.contains("git fetch -q origin tag v3.27.4 && git rev-parse -q --verify \"v3.27.4^{commit}\""), "the split's tag is on no branch");
         assertTrue(queue.contains("tools/skip_rate.py ${W} --out") && queue.contains("tools/fault_check.py ${W} >") && queue.contains("|| test $? -eq 1)"),
             "Hadak is on trial: skipped turns by arm and faults are read, a fault does not stop the read");

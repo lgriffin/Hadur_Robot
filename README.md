@@ -222,7 +222,7 @@ and battle-tested a great many variations of our own (the findings ledger record
 **Diamond.** Our wave, state and escape-angle classes began from the design of Diamond 1.8.22 by Voidious (zlib) and have since been rewritten; about 0.2% of our code still matches it. The altered files keep its zlib notice, and the other classes that follow its design credit it.
 
 **Nearest-neighbour search.** Given the situation now, the guns and the surf look up the most similar recorded ones. Until
-January 2027 that was an altered copy of Rednaxela's public kd-tree. It is now [Hadak](docs/hadak/README.md), our own engine,
+January 2027 that was an altered copy of Rednaxela's public kd-tree. It is now [Hadak](docs/hadak/README.md), our own engine (with a [comparison page](https://lgriffin.github.io/Hadur_Robot/hadak/) of the two, measured),
 written from published algorithms without opening the tree it replaced. The two were then compared by running them side
 by side on the same recorded searches.
 
