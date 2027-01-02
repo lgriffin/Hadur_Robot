@@ -1,4 +1,4 @@
-# pc-ram-aims (BENCH-689) arms: c master 3.27.4, aa its A/A copy, am = master with the lines of plans/ram-aims-lines.txt.
+# pc-ram-aims (BENCH-689) arms: c master 3.27.4, aa its A/A copy, am = master with the lines prep writes (tools/near_lines.py).
 c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
 aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
 am | hadur117.Hadur 3.27.4am | bisect/hadur117.Hadur_3.27.4am.jar
