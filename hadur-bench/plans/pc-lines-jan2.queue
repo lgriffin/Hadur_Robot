@@ -1,0 +1,55 @@
+# pc-lines-jan2 (BENCH-690): two robots whose line held on 12 fresh cloud seeds, read ONE BY ONE, and the pass gun (`gun.pass=1`) on 18 robots where it read best of our guns in a replay, read as ONE GROUP. 24 seeds, live turn time.
+# Arms (plans/pc-lines-jan2.arms): c = master 3.27.4, aa = its A/A copy, ln = master with each robot's whole line as master has it that day and the settings of plans/lines-jan2-keys.txt over it. tools/day_lines.py writes the lines and stops prep if anything else differs.
+# Panel (panel-lines-jan2.txt), by role:
+#   holder, cloud lock on 12 fresh seeds, share v master / v the copy (95% low ends), which does not count here:
+#     EBBU.Sim2 1.02, stop-and-go off so the path mover drives: +2.06 (+1.45) / +2.21 (+1.59).
+#     rh.abs.Xwing 2.1, the pass gun: +1.24 (+0.08) / +1.27 (+0.23).
+#   pass, 18 robots on the older movement: the replay of one recorded battle put the pass gun 2 or more hits per 100 over the gun they fire, ahead in both halves of it. On 4 cloud seeds the 19 (Xwing among them) read +0.71 (+-0.33) v master and +0.27 (+-0.34) v the copy, so the gain is not shown there.
+# On the day prep drops a robot that plays its settings on master already, and a robot of the group that has moved to the path mover; under 12 left in the group, the card stops.
+# Why this is not a closed lever (ledger C6, C8): the pass gun was read on the whole surfed-learner pool and on lined robots and was level on average there; these robots were picked by what it would have hit, and are not that pool. Most of the 18 are on pc-span-class too, with the span gun; that card runs just before this one. Where master still fires the older gun on the day and both guns pass, the one with the larger lead over the mean of both controls goes in on that robot. Where master already fires the span gun on the day, the lead read here is over the span gun, so the pass gun goes in if the group passes, with no comparison.
+# The reading, fixed before the run:
+#   1. HOLDERS (tools/hold_read.py): a line holds when its 95% low end is above zero against master and against the copy on the 24 seeds, with skips under 60 and the host check clean.
+#   2. GROUP (tools/wall_group.py read, --seeds 24, role pass only): the mean share lead over the robots has its 95% low end above zero against master AND against the copy, and the copy sits inside its band against master. PASSED: the pass gun goes in on the group except on a robot 1.5 or more behind BOTH controls and behind on 18 or more of its 24 seeds against each, at 60 or more skips, or rejected by the host check. MISSED: none goes in, whatever a single robot reads, and the group is closed.
+#   3. CREDIT: from this card's fresh seeds only, the lead over the mean of master and the copy / 1,219 APS a robot. The switch-on is a separate PR.
+# Size and odds: 248 live-match + 20 x 3 x 24 = 1,440 battles, about 2 hours. About +0.003 APS for the two together; the group at the cloud's +0.5 would be +0.007, and about an even bet.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished and no battle logged a fault (tools/fault_check.py).
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over 100 battles on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5770000, on no other PC card and outside the cloud's 6400000s and 6500000s. A rerun needs a new work directory and new seeds.
+#
+# Order: last on the list; the owner starts it, by itself or through the card runner (plans/pc-run-list.txt).
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-lines-jan2 --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-lines-jan2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "GUN_PASS(" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && python3 tools/day_lines.py panel-lines-jan2.txt plans/lines-jan2-keys.txt --out-panel ${W}/panel.txt --out-lines ${W}/lines.txt && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=${W}/lines.txt CONFIG_SUFFIX=ln bash ./build-ablation.sh cfglist > ${W}/build-ln.log 2>&1 && ! grep -q "would be dropped" ${W}/build-ln.log && test -f bisect/hadur117.Hadur_${V}ln.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set ${W}/panel.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24670 --arms plans/livematch.arms --out ${W}-livematch --label pc-lines-jan2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-lines-jan2-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set ${W}/panel.txt --seeds 24 --seed-base 5770000 --arms plans/pc-lines-jan2.arms --out ${W}-scan --label pc-lines-jan2 --shuffle-jobs
+  after: livematch
+  watch: field=20
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms ln
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' ${W}/panel.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-lines-jan2-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-lines-jan2-skips.txt && for r in holder pass; do awk -F"\t" -v r=$r 'NR==1{for (i=1;i<=NF;i++) if ($i=="role") k=i; print; next} $k==r' ${W}-scan/arms.tsv > ${W}/$r.tsv || exit 1; done && python3 tools/hold_read.py ${W}/holder.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-lines-jan2-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-lines-jan2-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-lines-jan2-hold.md ${OUT}/pc-lines-jan2-host.md && python3 tools/wall_group.py read ${W}/pass.tsv --arm ln --seeds 24 --host ${OUT}/pc-lines-jan2-host.md --out ${OUT}/pc-lines-jan2-group.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms ln --out ${OUT}/pc-lines-jan2-per-robot.md --out-tsv ${OUT}/pc-lines-jan2-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-lines-jan2-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-lines-jan2-results "Lines on Sim2 and Xwing, and the pass gun on 18 robots, read on the PC v master and its A/A copy" ${OUT}/pc-lines-jan2-livematch.md ${OUT}/pc-lines-jan2-hold.md ${OUT}/pc-lines-jan2-group.md ${OUT}/pc-lines-jan2-per-robot.md ${OUT}/pc-lines-jan2-per-robot.tsv ${OUT}/pc-lines-jan2-skips.txt ${OUT}/pc-lines-jan2-host.md ${OUT}/pc-lines-jan2-arms.tsv.gz
+  after: read

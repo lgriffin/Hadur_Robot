@@ -1,0 +1,4 @@
+# pc-lines-jan2 (BENCH-690) arms: c = master, aa = its A/A copy, ln = master with each robot's whole line of the day and the settings of plans/lines-jan2-keys.txt over it (written by prep, tools/day_lines.py).
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ln | hadur117.Hadur 3.27.4ln | bisect/hadur117.Hadur_3.27.4ln.jar
