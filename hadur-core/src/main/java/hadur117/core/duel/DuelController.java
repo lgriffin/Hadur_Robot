@@ -2611,6 +2611,12 @@ public final class DuelController {
         distance.setBand(distMin, distMax);
         finishAt = c.get(Knob.POW_FINISH_AT, Endgame.FINISH_ENEMY_ENERGY);
         finishNeed = c.get(Knob.POW_FINISH_NEED, Endgame.FINISH_OUR_ENERGY);
+        // KNN-1: read before the return below, so that an opponent with no line gets the setting too.
+        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
+        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
+            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
+        gunController.setKnnEngine(knnEngine);
+        moveController.setKnnEngine(knnEngine);
         if (c.isEmpty()) return;
         // POW-20 by number: a band knob sets its multiplier over the older band line (or over 1.0 where there is none).
         Knob[] bands = {Knob.POW_B0, Knob.POW_B1, Knob.POW_B2, Knob.POW_B3};
@@ -2724,11 +2730,6 @@ public final class DuelController {
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_ADAPT, false)) stopAndGo.setAdaptive(true);
         // POISON-5: each go runs a length drawn afresh for every enemy shot.
         if (stopAndGo != null && c.on(Knob.MOV_STOP_GO_LEN, false)) stopAndGo.setGoLengths(true);
-        int knnSetting = (int) c.get(Knob.KNN_ENGINE, 0.0);
-        NeighbourMemories.Engine knnEngine = knnSetting == 2 ? NeighbourMemories.Engine.HADAK
-            : knnSetting == 1 ? NeighbourMemories.Engine.HADAK_SMALL : NeighbourMemories.Engine.TREE;
-        gunController.setKnnEngine(knnEngine);
-        moveController.setKnnEngine(knnEngine);
         applyOpeningGun();
         if (c.has(Knob.GUN_FREE)) gunController.setFreeGun(c.on(Knob.GUN_FREE, false));
         gunController.setForceGun((int) c.get(Knob.GUN_FORCE, 0.0));
