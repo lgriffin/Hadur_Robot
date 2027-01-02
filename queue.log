@@ -17,3 +17,10 @@
 08:01:53 scan-k1 exit=0 in 292 s
 08:01:53 start scan-k2
 08:01:53 watching scan-k2: 4 stop rule(s)
+08:04:18 scan-k2 exit=0 in 145 s
+08:04:18 start scan-k3
+08:04:18 watching scan-k3: 4 stop rule(s)
+08:06:51 scan-k3 exit=0 in 152 s
+08:06:51 start scan-k4
+08:06:51 watching scan-k4: 4 stop rule(s)
+08:08:57 progress scan-k4: 109/792 (14%) battles, 3135/h, ETA 13 min, 0 failed, skips 16.0/battle (last 100), aa +0.01, k4 +0.28
