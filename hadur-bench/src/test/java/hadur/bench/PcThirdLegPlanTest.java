@@ -41,8 +41,8 @@ class PcThirdLegPlanTest {
         assertTrue(list.indexOf("pc-open-lines") < list.indexOf("pc-third-leg"), "after pc-open-lines");
 
         List<String> panel = rows("panel-third-leg.txt");
-        assertEquals(18, panel.size(), "18 robots");
-        assertTrue(queue.contains("watch: field=18\n  stop: fails 30\n  stop: dead 8\n  stop: skips 60"), "the scan step watches the panel's size");
+        assertEquals(15, panel.size(), "15 robots");
+        assertTrue(queue.contains("watch: field=15\n  stop: fails 30\n  stop: dead 8\n  stop: skips 60"), "the scan step watches the panel's size");
         String glide = Files.readString(Path.of("plans/glide-wall-lines.txt")) + Files.readString(Path.of("panel-glide-wall.txt"));
         for (String p : panel) assertTrue(!glide.contains(p.substring(0, p.indexOf(" | "))), "already on a glide card: " + p);
         // every panel robot has a path-mover line on master, so that the third leg is not inert

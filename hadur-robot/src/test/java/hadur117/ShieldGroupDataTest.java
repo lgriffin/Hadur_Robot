@@ -138,14 +138,14 @@ class ShieldGroupDataTest {
     }
 
     @Test
-    @DisplayName("GROUP-1: the wall-rule group names 61 distinct robots with no line of their own, in no other group, with the three its card left out left out")
+    @DisplayName("GROUP-1: the wall-rule group names 60 distinct robots with no line of their own, in no other group, with the three its card left out left out")
     void wallRuleMembers() {
         ShieldGroupData.Group g = ShieldGroupData.groups()[2];
         assertEquals("wall-rule", g.name);
-        assertEquals(61, g.members.length, "the 64 of pc-wall-group (PR #3534) less NanoSatanMelee, RandomBot and AutoBot");
+        assertEquals(60, g.members.length, "the 64 of pc-wall-group (PR #3534) less NanoSatanMelee, RandomBot and AutoBot, and R0, which has the wall glide on a line of its own (PR #3601)");
         Set<String> bare = new HashSet<>();
         for (String m : g.members) assertTrue(bare.add(m.substring(0, m.indexOf(' '))), m + " is named once");
-        for (String out : new String[] {"arthord.NanoSatanMelee", "cb.mega.RandomBot", "jcs.AutoBot"}) assertFalse(bare.contains(out), out + " is left out");
+        for (String out : new String[] {"arthord.NanoSatanMelee", "cb.mega.RandomBot", "jcs.AutoBot", "satan.R0"}) assertFalse(bare.contains(out), out + " is left out");
         for (int i = 0; i < 2; i++) {
             for (String m : ShieldGroupData.groups()[i].members) assertFalse(bare.contains(m.substring(0, m.indexOf(' '))), m + " is in one group only");
         }

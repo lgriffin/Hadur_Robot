@@ -1,15 +1,15 @@
-# pc-ram-aims (BENCH-689): the near drive prices a charger's shots from under 200 px by the plain aims it was seen to use (mov.ram-aims=1, RAM-42) on 20 chargers. One stage, 24 seeds.
+# pc-ram-aims (BENCH-689): the near drive prices a charger's shots from under 200 px by the plain aims it was seen to use (mov.ram-aims=1, RAM-42) on 19 chargers (WaveRammer came off when it moved to the wall glide on 2 January). One stage, 24 seeds.
 # Arms (plans/pc-ram-aims.arms): c master 3.27.4, aa its A/A copy, am = master with each robot's whole settings of the day plus the near drive's keys and the new price (tools/near_lines.py, written by prep). Prep stops if a robot loses or changes any other setting, or if another robot changes.
-# Panel (panel-ram-aims.txt): ten robots that play the near drive on master get the new price alone; ten that do not get the near drive with it, and six of those (PureAggression, Caligula, MaxRisk, Impact, FollowFire, nanoPri) the path mover and the span gun it stands on. A robot that has moved to the wall glide by then is dropped; under 18 left the card stops.
+# Panel (panel-ram-aims.txt): ten robots that play the near drive on master get the new price alone; nine that do not get the near drive with it, and six of those (PureAggression, Caligula, MaxRisk, Impact, FollowFire, nanoPri) the path mover and the span gun it stands on. A robot that has moved to the wall glide by then is dropped; under 18 left the card stops.
 # Cloud, 12 chargers x 8 fresh seeds (6542001-8), share v master / v the copy: +1.95 (+-0.90) / +1.79 (+-1.08). By robot: Caligula +4.45 / +4.49, MaxRisk +3.40 / +3.91, SledgeHammer +2.79 / +1.81, NanoDeath +2.65 / +2.94, Bicephal +2.31 / +1.74, Impact +2.17 / +2.24, Sabreur +2.02 / +2.49, SabreuseNano +1.96 / +1.10, Sanguijuela +1.71 / +2.50. None of them counts here.
-# Left out: Kowari, RamRod and Sunderer, level or behind on those seeds; FalseProphet, which plays the wall glide. Eleven of the panel have had no battle with the new price.
+# Left out: Kowari, RamRod and Sunderer, level or behind on those seeds; FalseProphet, which plays the wall glide. Ten of the panel have had no battle with the new price.
 # Why this is not a closed lever (ledger C5): the near drive priced a charger's coming shot by the danger crowd alone, and lost on Kowari, MaxRisk and Impact with it. Levers that priced its plain aims before (RAM-30, MOVE-157, MOVE-158) did so in other planners, without the near drive's two legs timed on the shot and its chasing charger.
 # Bank rule: a line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the host check clean (tools/hold_read.py, tools/host_level.py). Robot by robot, no group read.
 # Credit: from this card's fresh seeds only, the lead over the mean of master and the copy / 1,219 APS a robot. The switch-on is a separate PR.
 # Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 22 of its 24 battles finished and no battle logged a fault (tools/fault_check.py).
 # Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
 # Seeds: PC seeds from 5761000, outside the cloud tests' 6400000s and 6500000s and the other PC cards. A rerun needs a new work directory and new seeds.
-# Size: live-match check 248 battles and 1,440 on the panel: 1,688 battles, about 40 minutes with the build.
+# Size: live-match check 248 battles and 1,368 on the panel: 1,616 battles, about 40 minutes with the build.
 #
 # Steps for the PC session (needs this card on master):
 #   git checkout master; git pull
@@ -35,7 +35,7 @@ livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base
 
 scan | ./bench-top20.sh ${C} ${P} --set ${W}/panel.txt --seeds 24 --seed-base 5761000 --arms plans/pc-ram-aims.arms --out ${W}-scan --label pc-ram-aims --shuffle-jobs
   after: livematch
-  watch: field=20
+  watch: field=19
   stop: fails 30
   stop: dead 8
   stop: skips 60 over 100 arms am
@@ -44,5 +44,5 @@ scan | ./bench-top20.sh ${C} ${P} --set ${W}/panel.txt --seeds 24 --seed-base 57
 read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' ${W}/panel.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 22) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-ram-aims-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-ram-aims-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm am --control c --copy aa --max-skips 60 --out ${OUT}/pc-ram-aims-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-ram-aims-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-ram-aims-hold.md ${OUT}/pc-ram-aims-host.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms am --out ${OUT}/pc-ram-aims-per-robot.md --out-tsv ${OUT}/pc-ram-aims-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-ram-aims-hold.md
   after: scan
 
-pr | bash tools/open_results_pr.sh claude/pc-ram-aims-results "Close shots of 20 chargers priced by their plain aims in the near drive, read on the PC v master and its A/A copy" ${OUT}/pc-ram-aims-livematch.md ${OUT}/pc-ram-aims-hold.md ${OUT}/pc-ram-aims-per-robot.md ${OUT}/pc-ram-aims-per-robot.tsv ${OUT}/pc-ram-aims-skips.txt ${OUT}/pc-ram-aims-host.md ${OUT}/pc-ram-aims-arms.tsv.gz
+pr | bash tools/open_results_pr.sh claude/pc-ram-aims-results "Close shots of 19 chargers priced by their plain aims in the near drive, read on the PC v master and its A/A copy" ${OUT}/pc-ram-aims-livematch.md ${OUT}/pc-ram-aims-hold.md ${OUT}/pc-ram-aims-per-robot.md ${OUT}/pc-ram-aims-per-robot.tsv ${OUT}/pc-ram-aims-skips.txt ${OUT}/pc-ram-aims-host.md ${OUT}/pc-ram-aims-arms.tsv.gz
   after: read

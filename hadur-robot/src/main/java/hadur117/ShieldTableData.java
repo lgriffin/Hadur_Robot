@@ -2562,6 +2562,19 @@ final class ShieldTableData {
             "mov.gear=4,mov.visit=0.5,gun.span=3,mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 jk.precise.Wintermute 0.8", // +7.56
             "mov.flee-start=250,mov.flee-rate=2,mov.flee-release=375,mov.close-cost=3.25,shd.heavy-first=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80,mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 tw.Exterminator 1.0", // +1.67
             "pow.cap=3.0 jkong.JKHydra 1.4", // +2.82
+            // pc-open-lines (BENCH-681, results PR #3601): settings not read on these robots before, picked on 3 seeds and read on 24 fresh PC seeds at the live turn time; gain over master, 95% low end above zero over it and over its A/A copy.
+            // The wall glide with the choice of wall (from 50, 80 or 150 as read), and the path mover with the wall rule on MailManX. Whole lines: a line of its own takes a robot out of its group.
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=50 cb.Domogled 1.2", // +6.87
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=50 cb.fire.Firestarter 2.0f", // +5.10
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=50 rh.Intra 2.1DomoKN", // +4.92
+            "mov.engine=2,mov.bank=1,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=50 wiki.WaveRammer 1.0", // +2.24
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=50 jp.Perpy 16.0", // +1.99
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 infovk.s_schwarzm16.silverbird 1.0", // +2.89
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 cw.megas.Polar 3.2", // +2.62
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 satan.R0 0.2", // +2.59
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=80 oog.micro.Maui 1.2", // +1.49
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1,mov.stop-go=0,mov.ghost=0,mov.glide=1,mov.glide-wall=150 md.November 1.0", // +1.33
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 kjc.MailManX 2.0", // +1.28
         };
     }
 }

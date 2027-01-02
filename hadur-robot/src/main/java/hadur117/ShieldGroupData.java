@@ -476,7 +476,6 @@ final class ShieldGroupData {
             "rfj.Sunburn 1.1",
             "robar.nano.Breeze 0.3",
             "sadoner.killer 0.2",
-            "satan.R0 0.2",
             "sheldor.micro.PointInLineRRAL 1.0",
             "stelo.Lifestealer 1.0",
             "stelo.Mirror 1.1",
