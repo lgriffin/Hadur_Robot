@@ -157,6 +157,17 @@ class PathMoverTest {
     @Tag("CROWD-17")
     @DisplayName("leaving unsearched the first legs that cannot win chooses the same drive at the same price, tick after tick")
     void pruningKeepsTheChoice() {
+        pruningKeepsTheChoice(false);
+    }
+
+    @Test
+    @Tag("TIME-27")
+    @DisplayName("with the third leg searched, taking up the cheapest path first chooses the same drive at the same price, tick after tick")
+    void cheapestFirstKeepsTheChoice() {
+        pruningKeepsTheChoice(true);
+    }
+
+    private static void pruningKeepsTheChoice(boolean thirdLeg) {
         for (long seed = 1; seed <= 6; seed++) {
             MoveController moves = PlanPublishTest.moveController();
             moves.setCrowd(true);
@@ -165,6 +176,8 @@ class PathMoverTest {
             pruned.setSeed(seed);
             whole.setSeed(seed);
             whole.setPruning(false);
+            pruned.setThirdLeg(thirdLeg);
+            whole.setThirdLeg(thirdLeg);
             RobotState at = PlanPublishTest.at(new Point2D.Double(150 + 90 * seed, 120), 31);
             long fewer = 0;
             for (int t = 0; t < 220; t++) {
@@ -186,6 +199,31 @@ class PathMoverTest {
                 at = PlanPublishTest.PREDICTOR.nextLocation(at, t % 31 < 5 ? 0.0 : 8.0, pruned.heading(at, side), false);
             }
             assertTrue(fewer > 0, "some paths were left unpriced at seed " + seed);
+            assertEquals(thirdLeg, pruned.cheapestFirst() > 0, "with the third leg, and only then, the cheapest path is taken up first at seed " + seed);
+        }
+    }
+
+    @Test
+    @Tag("TIME-27")
+    @DisplayName("what a timed run misses by, summed up at once, is what the run played tick by tick misses by")
+    void missIsThePlayedRuns() {
+        java.util.Random random = new java.util.Random(27);
+        for (int i = 0; i < 400_000; i++) {
+            // Whole speeds, halves, the two ends and anything between: the rule turns at 0, at 2 and at 8.
+            double v = i % 3 == 0 ? random.nextInt(17) - 8 : i % 3 == 1 ? (random.nextInt(33) - 16) / 2.0 : random.nextDouble() * 16 - 8;
+            double x = random.nextDouble() * 400 - 200;
+            double distance = random.nextDouble() * 400 - 200;
+            double arrive = random.nextInt(17) - 8;
+            int order = random.nextInt(3) - 1;
+            int n = random.nextInt(51);
+            double end = v;
+            double gone = x;
+            for (int t = 0; t < n; t++) {
+                end = PathMover.speedAfter(end, order);
+                gone += end;
+            }
+            assertEquals(3 * Math.abs(end - arrive) + Math.abs(gone - distance),
+                PathMover.missOf(v, x, order, n, distance, arrive), 1e-9, "from " + v + " order " + order + " for " + n);
         }
     }
 
