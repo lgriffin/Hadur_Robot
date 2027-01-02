@@ -466,7 +466,7 @@ public final class NearDrive {
         return Math.min(1.0, arc(18.0 / Math.max(18.0, gap)) / sine);
     }
 
-    /** {@link #mass(DangerCrowd, Wave, Swept, Track)} over one leg. */
+    /** {@link #mass(DangerCrowd, ChargerAims, Wave, Swept, Track)} over one leg. */
     static double mass(DangerCrowd crowd, Wave w, Track way) {
         return mass(crowd, null, w, way);
     }
