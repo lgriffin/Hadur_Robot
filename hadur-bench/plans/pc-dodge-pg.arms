@@ -1,4 +1,4 @@
 # pc-dodge (BENCH-661) stage-2 arms for the span-gun arm on the robots stage 1 picked.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-pg | hadur117.Hadur 3.27.3pg | bisect/hadur117.Hadur_3.27.3pg.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+pg | hadur117.Hadur 3.27.4pg | bisect/hadur117.Hadur_3.27.4pg.jar

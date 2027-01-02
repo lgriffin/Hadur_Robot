@@ -28,7 +28,7 @@ class PcChargePlanTest {
         String queue = Files.readString(Path.of("plans/pc-charge.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-charge.arms"));
         for (String a : List.of("c", "aa", "nd")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3nd.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4nd.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("CONFIG=plans/charge-lines.txt CONFIG_SUFFIX=nd bash ./build-ablation.sh cfglist > ${W}/build-nd.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-nd.log && test -f bisect/hadur117.Hadur_${V}nd.jar"), "prep builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("grep -q \"MOV_BANK\"") && queue.contains("grep -q \"MOV_RAM_NEAR\"") && queue.contains("test -f ../hadur-core/src/main/java/hadur117/core/move/NearDrive.java"), "prep stops if the drive or the table is not in the committed code");
         assertTrue(queue.contains("--set panel-charge.txt --seeds 24 --seed-base 5370000 --arms plans/pc-charge.arms --out ${W}-scan"), "24 fresh seeds");

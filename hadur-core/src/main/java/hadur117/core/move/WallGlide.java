@@ -51,8 +51,26 @@ public final class WallGlide {
     private static final double[] SECOND_PACES = {FULL, -FULL, 0};
     private static final int[] SECOND_CHANGES = {0, 8};
 
+    /** GLIDE-3: the tick rate of the reach along the wall that a hit chance is read on, px a tick, and the body's width. */
+    private static final double REACH = 4.0;
+    private static final double BODY = 36.0;
+    /** GLIDE-3: the hit chance taken for the way to another wall, the ticks lost turning to it, and the least gain, in hit-ticks. */
+    private static final double WAY_CHANCE = 0.16;
+    private static final double WAY_TURN = 18;
+    private static final double WAY_PACE = 5;
+    private static final double WAY_GAIN = 1.0;
+    /** GLIDE-3: a wall is kept for three shots at the least, and the enemy is looked at where it is and where it heads. */
+    private static final int WAY_STAY = 46;
+    private static final int WAY_AHEAD = 30;
+    /** GLIDE-3: the ticks a point of the enemy's energy lasts under our shots. */
+    private static final double WAY_LEFT = 2.0;
+    /** GLIDE-3: the gun has to be this many ticks from cool for a wall to be left. */
+    private static final int WAY_TICKS = 11;
+
     private final double width;
     private final double height;
+    /** GLIDE-3: the ticks a better wall is counted for, 0 to stay. */
+    private double walls;
     /** 0 north, 1 east, 2 south, 3 west; -1 none. */
     private int wall = -1;
     private boolean on;
@@ -61,17 +79,32 @@ public final class WallGlide {
     private long heldFrom;
     private long pricedAt;
     private int heldWaves;
+    /** GLIDE-3: the tick the body came to its wall on, -1 on the way, and the enemy's energy. */
+    private long came = -1;
+    private double left = 100;
 
     public WallGlide(double width, double height) {
         this.width = width;
         this.height = height;
     }
 
+    /** GLIDE-3: the ticks a better wall is counted for, 0 for the glide that keeps its wall. */
+    public void setWalls(double ticks) {
+        walls = ticks;
+    }
+
     /** A new round. */
     public void reset() {
+        came = -1;
+        left = 100;
         wall = -1;
         on = false;
         held = null;
+    }
+
+    /** GLIDE-3: the enemy's energy, which bounds the ticks a better wall is counted for. */
+    public void setLeft(double energy) {
+        left = energy;
     }
 
     /** Whether the glide drives this tick, from our energy and the enemy's place. */
@@ -79,7 +112,7 @@ public final class WallGlide {
         double apart = me.location.distance(enemy);
         on = energy > ENERGY && apart > (on ? RELEASE : HOLD);
         if (!on) wall = -1;
-        else if (wall < 0) wall = choose(me.location, enemy);
+        else if (wall < 0) wall = walls > 0 ? better(me.location, enemy, enemy, 14, -1) : choose(me.location, enemy);
         return on;
     }
 
@@ -113,6 +146,18 @@ public final class WallGlide {
      * @param mover prices the slides
      */
     public void move(BotOrders.Builder orders, RobotState me, int ticks, PathMover mover, MoveController ctrl, RobotState enemy) {
+        if (gap(me.location) > LANE) came = -1;
+        else if (came < 0) came = me.time;
+        if (walls > 0 && ticks >= WAY_TICKS && me.velocity == 0 && came >= 0 && me.time - came >= WAY_STAY) {
+            Point2D.Double ahead = new Point2D.Double(
+                clamp(enemy.location.x + WAY_AHEAD * enemy.velocity * Math.sin(enemy.heading), HALF, width - HALF),
+                clamp(enemy.location.y + WAY_AHEAD * enemy.velocity * Math.cos(enemy.heading), HALF, height - HALF));
+            int to = better(me.location, enemy.location, ahead, 20 - 3 * ctrl.guessBulletPower(), wall);
+            if (to != wall) {
+                wall = to;
+                held = null;
+            }
+        }
         double gap = gap(me.location);
         double next;
         if (gap > LANE) {
@@ -126,9 +171,25 @@ public final class WallGlide {
             next = speed(me.velocity, 0);
             held = null;
         }
+        // GLIDE-3: just off a wall it has left, the body does not go back into it.
+        if (walls > 0 && gap > LANE && meets(me, next)) {
+            next = speed(me.velocity, next > 0 ? -FULL : FULL);
+            if (meets(me, next)) next = speed(me.velocity, 0);
+        }
         orders.maxVelocity(Math.abs(next));
         orders.ahead(next < 0 ? -1000 : 1000);
         orders.turnRight(turnOrder(me, tilt(gap, next, me)));
+    }
+
+    /** Whether a tick at this speed takes the body into a wall that is not its own. */
+    private boolean meets(RobotState me, double next) {
+        double most = turnRate(me.velocity);
+        double heading = me.heading + clamp(turnOrder(me, tilt(gap(me.location), next, me)), -most, most);
+        Point2D.Double to = new Point2D.Double(me.location.x + next * Math.sin(heading), me.location.y + next * Math.cos(heading));
+        for (int i = 0; i < 4; i++) {
+            if (i != wall && gap(i, to) < 0) return true;
+        }
+        return false;
     }
 
     /** The speed to take towards the wall: the cheapest of five paces along it, and with no bullet in the air the full one that leads from the enemy. */
@@ -153,7 +214,7 @@ public final class WallGlide {
                 t.add(at.location.x, at.location.y, at.heading, at.velocity, at.time);
             }
             double price = mover.glidePrice(i, mover.glideUnder(t), null, Double.POSITIVE_INFINITY)
-                * (1 + gap(at.location) / 150 + (gap(at.location) > LANE ? 0.3 : 0));
+                * (1 + gap(at.location) / (walls > 0 ? 50 : 150) + (gap(at.location) > LANE ? 0.3 : 0));
             if (price < least) {
                 least = price;
                 best = pace;
@@ -198,7 +259,7 @@ public final class WallGlide {
         int waves = mover.glideWaves(me, ctrl);
         int at = (int) (me.time - heldFrom);
         // The held slide goes on while it still ends as the gun cools, off the corner, and nothing new is in the air.
-        if (held != null && waves == heldWaves && me.time - pricedAt < KEEP && at < held.length - 1 && held.length - 1 - at == ticks
+        if (held != null && at > 0 && waves == heldWaves && me.time - pricedAt < KEEP && at < held.length - 1 && held.length - 1 - at == ticks
                 && Math.abs(me.velocity - held[at - 1]) < 1e-6) {
             return held[at];
         }
@@ -407,6 +468,49 @@ public final class WallGlide {
             case 2: return p.y - HALF;
             default: return p.x - HALF;
         }
+    }
+
+    /**
+     * GLIDE-3: the chance that a bullet aimed anywhere a slide can take us meets the body: its width over the sweep
+     * of angles that the reach along the wall gives, both seen from the enemy. It is high where the enemy looks
+     * along the wall and where a corner cuts the reach.
+     */
+    double chance(int side, double s, Point2D.Double enemy, double bullet) {
+        double length = side % 2 == 0 ? width : height;
+        double foot = side % 2 == 0 ? enemy.x : enemy.y;
+        double off = Math.max(1, gap(side, enemy));
+        double apart = Math.hypot(off, s - foot);
+        double reach = REACH * apart / bullet;
+        double sweep = Math.atan2(Math.min(length - HALF, s + reach) - foot, off) - Math.atan2(Math.max(HALF, s - reach) - foot, off);
+        double body = BODY * (off + Math.abs(s - foot)) / (apart * apart);
+        return body / (body + Math.max(0, sweep));
+    }
+
+    /**
+     * GLIDE-3: the wall with the least hits to come: the lowest chance near where the body would meet it over the
+     * ticks counted, and the hits taken on the way. {@code from} is kept unless another is better by a margin.
+     */
+    int better(Point2D.Double me, Point2D.Double enemy, Point2D.Double ahead, double bullet, int from) {
+        double ticks = Math.min(walls, WAY_LEFT * left);
+        int best = from;
+        double least = Double.POSITIVE_INFINITY;
+        for (int i = 0; i < 4; i++) {
+            double gap = gap(i, me);
+            double length = i % 2 == 0 ? width : height;
+            double s = i % 2 == 0 ? me.x : me.y;
+            double wide = 60 + gap / 2;
+            double low = 1;
+            for (int k = -2; k <= 2; k++) {
+                double at = clamp(s + k * wide / 2, HALF + CORNER, length - HALF - CORNER);
+                low = Math.min(low, (chance(i, at, enemy, bullet) + chance(i, at, ahead, bullet)) / 2);
+            }
+            double hits = ticks * low + (i == from ? -WAY_GAIN : WAY_CHANCE * (gap / WAY_PACE + WAY_TURN));
+            if (hits < least) {
+                least = hits;
+                best = i;
+            }
+        }
+        return best;
     }
 
     /** The wall soonest reached, one the enemy stands near only when it is much the nearest. */

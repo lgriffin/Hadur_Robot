@@ -26,7 +26,7 @@ class PcOlderSurfPlanTest {
         String queue = Files.readString(Path.of("plans/pc-older-surf.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-older-surf.arms"));
         for (String a : List.of("c", "aa", "os")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3os.jar") && arms.contains("bisect/hadur117.Hadur_3.27.3aa.jar"), "arms file names the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4os.jar") && arms.contains("bisect/hadur117.Hadur_3.27.4aa.jar"), "arms file names the jars prep builds");
         assertTrue(queue.contains("python3 tools/older_surf.py check panel-older-surf.txt plans/older-surf-lines.txt && CONFIG=plans/older-surf-lines.txt CONFIG_SUFFIX=os bash ./build-ablation.sh cfglist > ${W}/build-os.log 2>&1 && ! grep -q \"would be dropped\" ${W}/build-os.log && test -f bisect/hadur117.Hadur_${V}os.jar"), "prep checks the line with tools/older_surf.py, builds the line jar and stops on a key the code does not know");
         assertTrue(queue.contains("--set panel-older-surf.txt --seeds 24 --seed-base 5430000 --arms plans/pc-older-surf.arms --out ${W}-scan"), "24 seeds outside the cloud locks");
         assertTrue(queue.contains("read | python3 tools/fault_check.py ${W}-scan && "), "a fault stops the read");

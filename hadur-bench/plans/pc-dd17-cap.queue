@@ -1,13 +1,13 @@
-# 1v1, PC card for DumDum 1.7 (fnh.mega.DumDum 1.7; live pairing 53.3 against 3.27.3, the lowest pairing with no lever out).
+# 1v1, PC card for DumDum 1.7 (fnh.mega.DumDum 1.7; live pairing 53.3 against 3.27.4, the lowest pairing with no lever out).
 # Cause (C6, findings ledger): DumDum picks its bullet power by an energy-race rule. In truth-logged battles under the
-#   plain name 3.27.3 (pair off, master's own mover and gun) the rounds it loses are the ones where it fires heavy early,
+#   plain name 3.27.4 (pair off, master's own mover and gun) the rounds it loses are the ones where it fires heavy early,
 #   misses and drains; the rounds it wins are long light-power wars. Holding our power up (floors 1.5 and 2.0) drops the
 #   share to 39.8 and 38.2; holding it down keeps our energy ahead in the long rounds and wins more of them.
 # Lever: pow.cap=0.5 on fnh.mega.DumDum 1.7 (arm pc, plans/dd17-pc.cfg), laid over master's lines for this robot.
 #   Control c is master and aa its A/A copy; all three carry the plain name.
 # Why it is not the 23 Dec cap row (18.7 v 39.3): that read was at the name 3.27 with the reference pair still driving
-#   this pairing; the pair is off on master now and the robot answers the name 3.27.3 differently.
-# Cloud result (live constant, 35 rounds, all arms under the plain name 3.27.3; share points, paired by seed):
+#   this pairing; the pair is off on master now and the robot answers the name 3.27.4 differently.
+# Cloud result (live constant, 35 rounds, all arms under the plain name 3.27.4; share points, paired by seed):
 #   12 seeds from 4267001: master 50.2, A/A 51.0, cap 56.9; +6.68 v master (90% low +2.98), +5.84 v A/A (+1.78); rounds won 27.5 v 20 of 35
 #   lock, 12 fresh seeds from 4272001: master 51.6, A/A 49.9, cap 56.0; +4.34 (+1.12), +6.08 (+0.37)
 #   cap 1.0 on the first seeds: 50.6, level.
@@ -23,7 +23,7 @@
 #   cd hadur-bench; git checkout master; git pull
 #   .\queue.ps1 run pc-dd17-cap --fresh
 # 124 live-match battles and 3 runs x 48 seeds = 144 battles against one robot, one run after another. Allow 1 hour.
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-dd17-cap

@@ -2,7 +2,7 @@
 # Why a second pass: one seed has a standard error of about 3 share points, so a robot with a true +3 clears the +3.0 bar of the first card only about half the time. The first card's pick rule left roughly half of the good robots behind; three robots that sat below an earlier cut held on pc-cross-fire.
 # Needs: the first card's results on master (`docs/bench/local/pc-new-form-screen-stage1.tsv`, from its results PR). Without that file the first step stops with the message "STOP: ... not there" (tools/screen2_set.py exit 2) before anything is built; run pc-new-form-screen first, merge its results, then `git pull` and rerun.
 # Robots, stage 1 (written at run time to ${W}/stage1.txt by tools/screen2_set.py from panel-new-form-screen.txt): every robot of that panel that was read, was not picked, and whose one seed lost by no more than 8 share points. The 8 point floor was checked against the known holders: the paired lead of nf over c on 24 cloud seeds had a seed-to-seed standard deviation of 1.7 to 2.0 (SpaceKees +2.50, PatrollerBot +2.07), and no holder seed lost by more than 1.8. A true +3 robot reaching -8 on one seed is a 3-sigma event at the card's own 3-point error, so the floor drops the clear losers and keeps every plausible holder.
-# Arms: stage 1 (plans/pc-new-form-screen1.arms) c master 3.27.3 and nf; stage 2 (plans/pc-new-form-screen.arms) c, aa its A/A copy and nf. nf = master with the lists and lines of plans/newform2-*.txt in one jar (the panel's lists already cover every robot here). All arms are built from master at run time.
+# Arms: stage 1 (plans/pc-new-form-screen1.arms) c master 3.27.4 and nf; stage 2 (plans/pc-new-form-screen.arms) c, aa its A/A copy and nf. nf = master with the lists and lines of plans/newform2-*.txt in one jar (the panel's lists already cover every robot here). All arms are built from master at run time.
 # Stage 1 (filter, credits nothing; 6 fresh seeds from 4750000): selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when nf leads c by a mean of 1.0 share points or more and is ahead on at least 5 of the 6 seeds; the 30 largest leads are kept.
 # Stage 2 (the only stage that counts for a per-robot bank): the picks, 24 fresh seeds from 4751000, three arms: at most 30 x 3 x 24 = 2,160 battles.
 # Per-robot bank rule, fixed here: nf holds on a robot when its mean lead is 1.0 share points or more and its two-sided 95% low end is above zero against master AND against the A/A copy on the stage-2 seeds, with skips under 60 a battle (tools/hold_read.py --min-lead 1.0 --max-skips 60, tools/host_level.py). Stage 1 never banks.
@@ -18,7 +18,7 @@
 #   .\queue.ps1 run pc-new-form-screen2 --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-new-form-screen2

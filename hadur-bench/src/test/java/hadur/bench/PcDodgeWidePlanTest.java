@@ -26,7 +26,7 @@ class PcDodgeWidePlanTest {
     void wideCard() throws IOException {
         String queue = Files.readString(Path.of("plans/pc-dodge-wide.queue"));
         String arms = "\n" + Files.readString(Path.of("plans/pc-dodge-wide.arms"));
-        for (String a : List.of("c", "aa", "pw")) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.3" + (a.equals("c") ? "" : a) + ".jar"), "arm " + a + " names the jar prep builds");
+        for (String a : List.of("c", "aa", "pw")) assertTrue(arms.contains("\n" + a + " | ") && arms.contains("bisect/hadur117.Hadur_3.27.4" + (a.equals("c") ? "" : a) + ".jar"), "arm " + a + " names the jar prep builds");
         assertEquals(1, queue.split("set FAR = 560\n", -1).length - 1, "the retreat range is set in one place");
         assertTrue(queue.contains("set LINE = mov.engine=2,gun.span=3,mov.heat-wave=4,mov.shape=1,mov.shape-far=${FAR}\nset BBSHA = 1d70c6aca1bc8021f1878c99d3d75537347dd2e35b120ae7effa9f5dba84e21b\n") && queue.contains("sweep_cfg.py panel-dodge-wide.txt \"${LINE}\" ${W}/cfg-pw.txt"), "prep lays LINE on every panel robot");
         assertTrue(!queue.contains("mov.crowd-cap="), "no crowd cap");

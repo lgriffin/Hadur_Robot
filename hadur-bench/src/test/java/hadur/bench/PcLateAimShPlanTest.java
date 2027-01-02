@@ -33,7 +33,7 @@ class PcLateAimShPlanTest {
         String pr = queue.lines().filter(l -> l.startsWith("pr |")).findFirst().orElse("");
         for (String g : List.of("half", "live")) assertTrue(pr.contains("pc-late-aim-sh-" + g + "-per-robot-sh-vc.tsv") && pr.contains("pc-late-aim-sh-" + g + "-per-robot-sh-vaa.tsv") && pr.contains("pc-late-aim-sh-" + g + "-multiarm.md"), "results PR lists leg " + g);
         assertTrue(queue.contains("pc-late-aim-sh-levels.txt") && pr.contains("pc-late-aim-sh-levels.txt"), "master's level on each leg goes into the results PR");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3qsh.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4qsh.jar") && queue.contains("test -f bisect/hadur117.Hadur_${V}q$a.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it should win") && queue.contains("Pass rule, fixed before any PC battle") && queue.contains("set ALERT = lgriffin"));
         List<String> panelLines = Files.readAllLines(Path.of("panel-late-aim-sh.txt")).stream().filter(l -> !l.isBlank() && !l.startsWith("#")).toList();
         assertEquals(25, panelLines.size(), "25 robots");

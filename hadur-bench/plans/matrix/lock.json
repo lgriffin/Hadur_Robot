@@ -1,5 +1,5 @@
 {
-  "version": "3.27.3",
+  "version": "3.27.4",
   "comment": "The full 2^2 of the race start (R) and our own gun with the cover line (L) on the five live leaders, so the contrasts are not aliased. Cells r, ox and p3 plus the control and its A/A copy.",
   "factors": {
     "R": {"ablation": "raceauto", "note": "POW-35 energy race starts from a low hit rate"},

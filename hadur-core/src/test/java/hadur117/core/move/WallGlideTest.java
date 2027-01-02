@@ -146,4 +146,86 @@ class WallGlideTest {
         assertFalse(glide.engage(me, 4, new Point2D.Double(400, 400)), "too little energy");
         assertFalse(glide.canTouch(me));
     }
+
+    /** Plays the glide with the choice of wall on, against an enemy that moves; returns the shots' places. */
+    private static List<Point2D.Double> playWalls(double walls, RobotState me, java.util.function.LongFunction<Point2D.Double> path, int n, long seed) {
+        WallGlide glide = new WallGlide(W, H);
+        glide.setWalls(walls);
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        MoveController moves = PlanPublishTest.moveController();
+        moves.setCrowd(true);
+        java.util.Random dice = new java.util.Random(seed);
+        List<Point2D.Double> shots = new ArrayList<>();
+        int cool = 30;
+        for (int t = 0; t < n; t++) {
+            Point2D.Double enemy = path.apply(t);
+            if (!glide.engage(me, 100, enemy)) break;
+            if (dice.nextInt(16) == 0) moves.addWave(PlanPublishTest.firingWave(enemy, me.location));
+            BotOrders.Builder orders = BotOrders.builder();
+            boolean fire = cool <= 0 && glide.canTouch(me);
+            if (fire) {
+                glide.touch(orders, me, mover, moves);
+                shots.add(me.location);
+                cool = 16;
+            } else {
+                glide.move(orders, me, Math.max(0, cool), mover, moves, at(enemy.x, enemy.y, 0, 0, me.time));
+            }
+            List<Double> hit = new ArrayList<>();
+            me = tick(me, orders.build(), hit);
+            assertEquals(fire ? 1 : 0, hit.size(), "the wall is met on the ticks of the shots and on no other: tick " + t);
+            cool--;
+        }
+        return shots;
+    }
+
+    @Test
+    @Tag("GLIDE-3")
+    @DisplayName("the chance to be hit is higher near a corner and where the enemy looks along the wall")
+    void chanceOfAPlace() {
+        WallGlide glide = new WallGlide(W, H);
+        Point2D.Double enemy = new Point2D.Double(400, 400);
+        double square = glide.chance(2, 400, enemy, 14);
+        assertTrue(square > 0.05 && square < 0.25, "square on: " + square);
+        assertTrue(glide.chance(2, 30, enemy, 14) > 1.2 * square, "a corner cuts the reach");
+        assertTrue(glide.chance(2, 400, new Point2D.Double(60, 30), 14) > 2 * square, "along the wall the slide dodges nothing");
+    }
+
+    @Test
+    @Tag("GLIDE-3")
+    @DisplayName("an enemy that comes to our wall is left for another wall, and no wall is met but by a shot")
+    void leavesAWallForASaferOne() {
+        RobotState me = at(500, 30, Math.PI / 2, 0, 31);
+        java.util.function.LongFunction<Point2D.Double> comes = t -> new Point2D.Double(80, Math.max(30, 400 - 4 * t));
+        List<Point2D.Double> stay = playWalls(0, me, comes, 400, 1);
+        assertTrue(stay.stream().allMatch(p -> p.y < 22), "the glide as it was stays");
+        List<Point2D.Double> moved = playWalls(80, me, comes, 400, 1);
+        assertTrue(moved.stream().anyMatch(p -> p.y > 22), "another wall is taken");
+        assertTrue(moved.size() >= 10, "and the shots go on: " + moved.size());
+        java.util.Random dice = new java.util.Random(7);
+        for (int i = 0; i < 80; i++) {
+            double a = 60 + dice.nextDouble() * 680;
+            double b = 60 + dice.nextDouble() * 480;
+            double turn = dice.nextDouble() * 6;
+            RobotState from = at(18 + dice.nextDouble() * 764, 18 + dice.nextDouble() * 564, dice.nextDouble() * 6.28, 0, 31);
+            playWalls(100, from, t -> new Point2D.Double(400 + (a - 400) * Math.cos(turn + t / 40.0), 300 + (b - 300) * Math.sin(turn + t / 55.0)), 400, i);
+        }
+    }
+
+    @Test
+    @Tag("GLIDE-1")
+    @DisplayName("GLIDE-1: a tick asked for twice, as after a skipped turn, gives the same order and no fault")
+    void aTickAskedForTwice() {
+        WallGlide glide = new WallGlide(W, H);
+        PathMover mover = new PathMover(PlanPublishTest.FIELD, PlanPublishTest.PREDICTOR);
+        RobotState me = at(300, 18.5, Math.PI / 2, 0, 31);
+        RobotState enemy = at(ENEMY.x, ENEMY.y, 0, 0, 31);
+        assertTrue(glide.engage(me, 100, ENEMY));
+        List<Double> speeds = new ArrayList<>();
+        for (int i = 0; i < 2; i++) {
+            BotOrders.Builder orders = BotOrders.builder();
+            glide.move(orders, me, 13, mover, PlanPublishTest.moveController(), enemy);
+            speeds.add(orders.build().maxVelocity());
+        }
+        assertEquals(speeds.get(0), speeds.get(1));
+    }
 }

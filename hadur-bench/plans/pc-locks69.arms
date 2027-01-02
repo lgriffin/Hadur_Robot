@@ -1,5 +1,5 @@
 # pc-locks69 (BENCH-387) round 69: c is master, aa its A/A copy; kbkz adds break-off, yield and a flee line for slugzilla.ButtHead 2.0, pv a cruise and no-stop-go line for paulk.PaulV3 1.7.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-kbkz | hadur117.Hadur 3.27.3kbkykz | bisect/hadur117.Hadur_3.27.3kbkykz.jar
-pv | hadur117.Hadur 3.27.3pv | bisect/hadur117.Hadur_3.27.3pv.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+kbkz | hadur117.Hadur 3.27.4kbkykz | bisect/hadur117.Hadur_3.27.4kbkykz.jar
+pv | hadur117.Hadur 3.27.4pv | bisect/hadur117.Hadur_3.27.4pv.jar

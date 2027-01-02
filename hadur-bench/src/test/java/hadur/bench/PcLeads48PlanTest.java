@@ -34,7 +34,7 @@ class PcLeads48PlanTest {
         for (String a : lineArms) assertTrue(pr.contains("pc-leads48-per-robot-" + a + "-vc.tsv") && pr.contains("pc-leads48-per-robot-" + a + "-vaa.tsv"), "results PR lists arm " + a);
         assertTrue(!pr.contains("pk5") && !pr.contains("pk7"), "no other card files in the results PR");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}x0sfnm.jar"), "prep checks the jar its suffix builds");
-        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3x0sfnm.jar"), "arms file names the jar prep builds for " + a);
+        for (String a : lineArms) assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4x0sfnm.jar"), "arms file names the jar prep builds for " + a);
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --conf 0.99 --min-lead 1.0 --max-skips 60") && queue.contains("Bank rule, fixed here before the run for nine tests") && pr.contains("pc-leads48-hold.md"), "the bank bar for nine tests is in the card and its table in the results PR");
         assertTrue(queue.contains("Why it should win") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-leads48.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();

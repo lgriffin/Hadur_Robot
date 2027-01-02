@@ -1,4 +1,4 @@
-# pc-removal-lines (BENCH-649) arms: c master 3.27.3 (the build without the removed code), aa its A/A copy, ln = master with the lines of plans/removal-ln-lines.txt and the robots of plans/removal-ln-shield.txt on the shield list.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-ln | hadur117.Hadur 3.27.3mtrl | bisect/hadur117.Hadur_3.27.3mtrl.jar
+# pc-removal-lines (BENCH-649) arms: c master 3.27.4 (the build without the removed code), aa its A/A copy, ln = master with the lines of plans/removal-ln-lines.txt and the robots of plans/removal-ln-shield.txt on the shield list.
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+ln | hadur117.Hadur 3.27.4mtrl | bisect/hadur117.Hadur_3.27.4mtrl.jar

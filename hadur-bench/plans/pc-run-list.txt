@@ -9,4 +9,7 @@ pc-wall-group retry=1
 pc-aps-check10
 pc-hadak
 pc-lines-jan1
+pc-glide-wall
 pc-wall-rule
+pc-hadak-2
+pc-losses-jan2

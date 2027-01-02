@@ -1,0 +1,70 @@
+# Per robot: wg minus control
+
+Every opponent, wins and losses, sorted by wg. Points of score share.
+
+| Opponent | Control | wg |
+|---|---:|---:|
+| kvk.HebusLeTroll 0.41 | 85.3 | +5.9 |
+| bvh.fry.Freya 0.82 | 83.8 | +4.3 |
+| lrem.Spectre 0.4.4 | 88.8 | +4.1 |
+| eem.EvBot v4.6.4 | 88.2 | +3.5 |
+| dummy.mini.Parakeet 2.40 | 86.2 | +2.8 |
+| dz.GalbaMicro 0.11 | 86.8 | +2.8 |
+| gadsky.Gadsky 1.01 | 85.1 | +2.8 |
+| tornyil.bottomup.BottomUp 1.05 | 90.0 | +2.7 |
+| davidalves.net.Duelist 0.1.6src | 88.4 | +2.5 |
+| bts.wiki.RipCurl 0.9b | 82.9 | +2.3 |
+| hamilton.Hamilton 1.0 | 89.8 | +2.1 |
+| deith.Czolgzilla 0.11 | 95.0 | +1.9 |
+| ary.nano.ColorNanoP 1.1 | 90.3 | +1.8 |
+| vft.Valkyrie 1.0 | 92.5 | +1.7 |
+| jaara.LambdaBot 1.1 | 92.7 | +1.7 |
+| sheldor.micro.PointInLineRRAL 1.0 | 89.8 | +1.5 |
+| fullsail.TimbotNoPrediction 1.0 | 90.9 | +1.5 |
+| Grystrion.RandomTrackerNOREV 1.0 | 95.5 | +1.4 |
+| tjk.AFlatNatural 1.0 | 90.9 | +1.4 |
+| tobe.Fusion 1.0 | 87.9 | +1.3 |
+| ajs.Solveit 1.3 | 92.8 | +1.3 |
+| bayen.nano.Squirrel 0.2 | 91.1 | +1.3 |
+| geep.mini.GPBotB 1.1 | 93.7 | +1.3 |
+| axeBots.HataMoto 3.09 | 89.3 | +1.2 |
+| vft.Hrist 1.0 | 93.7 | +1.2 |
+| ne.Chimera 1.2 | 90.7 | +1.0 |
+| dummy.micro.HummingBird 2.14 | 92.0 | +1.0 |
+| stf.PanzerGeneral 0.1 | 92.7 | +0.9 |
+| non.mega.NaN 0.1 | 91.8 | +0.9 |
+| sadoner.killer 0.2 | 90.4 | +0.9 |
+| labg.Cataclysm 2.05 | 91.0 | +0.9 |
+| eat.HumblePieLite 1.0 | 93.2 | +0.8 |
+| Grystrion.TrackerWO 1.0 | 96.5 | +0.8 |
+| non.mega.NoName 0.0 | 86.3 | +0.8 |
+| penguin.Ivy 1.1r | 89.7 | +0.8 |
+| az.Ololobot 0.2.4 | 92.9 | +0.7 |
+| patson.PatsonTestBot 1.0 | 95.8 | +0.6 |
+| ntc.Knowledge 1.1 | 94.5 | +0.6 |
+| ags.polished.PolishedRuby 1 | 92.8 | +0.6 |
+| divineomega.TrialBot 0.003 | 89.3 | +0.6 |
+| satan.R0 0.2 | 91.4 | +0.5 |
+| dggp.haiku.gpBot_0 1.1 | 96.3 | +0.5 |
+| alex.Diabolo5 1.1 | 96.4 | +0.4 |
+| ntw.Sighup 1.5 | 93.2 | +0.4 |
+| ntc.Lasers.Lasers 0.9 | 92.6 | +0.2 |
+| stelo.Mirror 1.1 | 91.7 | +0.2 |
+| jgap.JGAP7958 1.0 | 92.9 | +0.1 |
+| taqho.taqbot 1.0 | 94.1 | +0.1 |
+| doka.Shinigami 2.2 | 91.1 | +0.1 |
+| robar.nano.Breeze 0.3 | 92.4 | -0.0 |
+| blir.nano.Bruce R1.0.0 | 92.4 | -0.1 |
+| oog.nano.MagicD2 2.4 | 94.5 | -0.2 |
+| stelo.Lifestealer 1.0 | 93.2 | -0.2 |
+| stelo.MirrorNano 1.4 | 94.2 | -0.2 |
+| cf.OldMan.OldManXP 0.1 | 88.4 | -0.3 |
+| bumblebee.Bumblebee 1.0 | 93.4 | -0.3 |
+| jgap.JGAP6139 1.0 | 91.6 | -0.4 |
+| krillr.mini.JointStrike 2.0.0 | 90.8 | -0.5 |
+| rfj.Sunburn 1.1 | 94.0 | -0.7 |
+| leb.ShootAnArrow 0.1 | 95.6 | -0.8 |
+| yk.JahRoslav 1.1 | 96.2 | -1.0 |
+| jcs.AutoBot 4.2.1 | 93.9 | -2.3 |
+| cb.mega.RandomBot 1.0 | 80.5 | -2.6 |
+| arthord.NanoSatanMelee Beta | 92.5 | -2.7 |

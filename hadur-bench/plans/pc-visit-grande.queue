@@ -1,5 +1,5 @@
 # pc-visit-grande (BENCH-654): the visit view (VISIT-1, `mov.visit=0.5`) on Grande 1.8 alone, the one robot where it cut the enemy's hit rate on us on the cloud. One stage, 24 seeds.
-# Arms (plans/pc-visit-grande.arms): c master 3.27.3, aa its A/A copy, vg = master with the line of plans/visit-grande-lines.txt.
+# Arms (plans/pc-visit-grande.arms): c master 3.27.4, aa its A/A copy, vg = master with the line of plans/visit-grande-lines.txt.
 # Panel (panel-visit-grande.txt): legrande.Grande 1.8. Cloud, 10 seeds at the pinned constant and 512 MB, one battle at a time: the enemy's hit rate on us per bullet fell in 10 of 10 paired battles v master, 9.95% to 9.08% (-0.87, 95% interval -1.15 to -0.59), and by 0.5 and 0.7 v two renamed copies of master on four of those seeds; share +3.3 v master (interval -0.5 to +7.2) and level v the copies. On Shadow, Tomcat, Mirage, Ogi, PinkPanther and NeuralPremier the same line read level (docs/plan-own-rebuild.md, section 7).
 # Bank rule: the line holds when its 95% low end is above zero against master and against the A/A copy on the 24 seeds, with skips under 60 and the opponent's skipped turns per 1,000 not risen with the line (tools/host_level.py); tools/hold_read.py prints both low ends and HOLD or no into the results PR.
 # Why it could win, and the odds (the PC card rule of 2026-11-03): the line moved its own quantity on every cloud seed, and Grande is the robot that lost most when the reference package went (about 20 share points on the cloud). Odds: modest. Grande's shots are light (about 0.57), so 8% fewer hits is about 2 share points; 24 seeds read about 2 either way, so the card may come back unsure and a rerun on fresh seeds would then be owed before any verdict. Cheap card: 1 robot, 72 battles.
@@ -15,7 +15,7 @@
 #   .\queue.ps1 run pc-visit-grande --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-visit-grande

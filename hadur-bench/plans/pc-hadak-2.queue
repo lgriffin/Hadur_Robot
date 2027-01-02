@@ -1,0 +1,52 @@
+# pc-hadak-2 (BENCH-680): pc-hadak (BENCH-676) again on new seeds, now that Hadak's stores start tiny and grow in small steps. Is Hadak, our own neighbour search, as fast as the tree on this PC, with the same results? It decides whether knn.engine=2 becomes the default.
+# First run (results PR 3539): turn time passed (410 us v 419 and 414) and share passed (+0.04 and -0.05), skipped turns failed (20.7 a battle v 18.4 and 17.9). Found since: making the stores cost 5 to 10 ms on one turn early in the battle, and doubling them 4 to 25 ms on two later ones. Both are gone.
+# Needs that change on master (prep checks for it).
+# Arms (plans/pc-hadak-2.arms): c master, aa its A/A copy, hk master with knn.engine=2 for every opponent (build-ablation hadak). All three log their turn times.
+# Panel (panel-hadak.txt): 10 robots with master's heaviest settings (span gun, path mover, wall glide), 14 more under 90 share and 6 ordinary ones. 12 seeds from 5530000: 30 x 12 x 3 = 1,080 battles.
+# Pass rule, fixed here before the run (all three):
+#   1. TIME: hk's mean turn is at most 3% above the slower of c and aa, pooled over the panel (pc-hadak-2-turns.md). If c and aa differ by more than 3% themselves, the time rule is unread and the card decides nothing. The table by robot is shown to find a slow robot that the pool hides; one over 10% is looked into before any switch-on.
+#   2. SKIPS: hk skips at most 1 turn a battle more than the worse of c and aa.
+#   3. SHARE: hk's pooled lead has its 95% low end above -1.0 against c AND against aa (pc-hadak-2-pooled.md; its own PASS line asks for a gain and is not this card's rule).
+#   The rule is pc-hadak's, unchanged, and is read on these seeds alone; the two runs are not pooled.
+#   Pass = a pull request turns Hadak on for every robot. Fail on 1 or 2 = it stays off and the wide vector loops are looked at first. Fail on 3 alone = the robots behind are read before anything else.
+#   The -1.0 is set for 30 robots on 12 seeds: with nothing changed the interval is about 0.5 either side, and a bar of -0.6 would fail an equal build about a third of the time.
+# No gain in share is expected or claimed: the two engines differ only in which of several equally distant samples is kept.
+# Why it should win, and the odds: about two in three. The two causes found are removed, but on a cloud machine the skips of both engines were level before and after, so only this PC can show whether they were the whole gap. An equal build fails rule 2 about one time in twelve. The turn log table by phase shows where any skips left over fall.
+# Count rule: the read stops unless each arm and robot has at least 10 of its 12 battles.
+# Stop rules (docs/bench/watch.md): each bench step halts on 30 failed battles, an arm scoring nothing in 8, or no battle in 30 minutes. No stop on skips: they are what the card measures. ALERT opens an issue for the owner on any stop.
+# A rerun needs a new work directory and new seeds.
+# Time: 248 live-match battles and 1,080 more; at the 980 an hour pc-strong ran, about 1.4 hours, plus about 15 minutes of build and fetch.
+#
+# Steps for the PC session:
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-hadak-2 --fresh
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-hadak-2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "private final double\[\]\[\] cutting" ../hadak-core/src/main/java/hadak/Directory.java && mkdir -p bisect work ${W} && git rev-parse HEAD > ${W}/commit.txt && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh turnlog && bash ./build-ablation.sh aa,turnlog && bash ./build-ablation.sh hadak,turnlog && test -f bisect/hadur117.Hadur_${V}tl.jar && test -f bisect/hadur117.Hadur_${V}aatl.jar && test -f bisect/hadur117.Hadur_${V}hktl.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-hadak.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24570 --arms plans/livematch.arms --out ${W}-livematch --label pc-hadak-2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-hadak-2-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-hadak.txt --seeds 12 --seed-base 5530000 --arms plans/pc-hadak-2.arms --out ${W}-scan --label pc-hadak-2 --shuffle-jobs
+  after: livematch
+  watch: field=30
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+read | awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 10) exit 1}; exit !(o && p && c == 90)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-hadak-2-arms.tsv.gz && python3 tools/turn_log_read.py ${W}-scan --by-phase --by-robot hk --controls c,aa --out ${OUT}/pc-hadak-2-turns.md && python3 tools/pooled_read.py ${W}-scan/arms.tsv --arm hk --control c --copy aa --min-pairs 8 --lose 2.0 --out ${OUT}/pc-hadak-2-pooled.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-hadak-2-host.md || test $? -eq 2)
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-hadak-2-results "Hadak in place of the tree: turn time, skipped turns and share v master and its A/A copy" ${OUT}/pc-hadak-2-livematch.md ${OUT}/pc-hadak-2-turns.md ${OUT}/pc-hadak-2-pooled.md ${OUT}/pc-hadak-2-host.md ${OUT}/pc-hadak-2-arms.tsv.gz
+  after: read

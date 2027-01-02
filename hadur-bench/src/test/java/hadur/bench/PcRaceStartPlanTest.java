@@ -33,7 +33,7 @@ class PcRaceStartPlanTest {
         assertTrue(queue.contains("Why it should be run") && queue.contains("set ALERT = lgriffin"));
         long robots = Files.readString(Path.of("panel-rs3.txt")).lines().filter(l -> !l.isBlank() && !l.startsWith("#")).count();
         assertEquals(3, robots, "three robots");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3rg.jar"), "arms file names the jar prep builds for rg");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4rg.jar"), "arms file names the jar prep builds for rg");
         assertTrue(Files.readString(Path.of("../hadur-core/src/main/java/hadur117/core/duel/DuelController.java")).contains("AUTO_RACE"), "master carries POW-35");
     }
 }

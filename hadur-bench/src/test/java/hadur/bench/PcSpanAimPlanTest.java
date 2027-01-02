@@ -22,7 +22,7 @@ class PcSpanAimPlanTest {
         for (String file : List.of("plans/pc-span-aim-s1.arms", "plans/pc-span-aim-sp.arms")) {
             String arms = Files.readString(Path.of(file));
             for (String a : List.of("c", "aa", "sp")) assertTrue(arms.contains("\n" + a + " | "), file + " arm " + a);
-            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3sp.jar"), "arms file names the jar prep builds");
+            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4sp.jar"), "arms file names the jar prep builds");
         }
         assertTrue(queue.contains("--set panel-removal-sweep.txt --seeds 4 --seed-base 5200000 --arms plans/pc-span-aim-s1.arms --out ${W}-screen"), "stage 1 on 4 seeds");
         assertTrue(queue.contains("sweep_select.py ${W}-screen/arms.tsv --panel panel-removal-sweep.txt --arms sp --control c --copy aa --seeds 4 --min-bar 1.0 --sd-mult 1.5 --min-wins 3 --max 40"), "the pick rule");

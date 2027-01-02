@@ -1,5 +1,5 @@
 # pc-starve (BENCH-331): c is master, aa its A/A copy; sv is master with the panel's robots on the shield list, SHIELD-36's round bail and SHIELD-11's battle exit off; svk is sv plus SHIELD-35's close-range yield. prep adds ru, the removed rival, whose jar is placed by hand.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-sv | hadur117.Hadur 3.27.3mtrbx0 | bisect/hadur117.Hadur_3.27.3mtrbx0.jar
-svk | hadur117.Hadur 3.27.3mtkyrbx0 | bisect/hadur117.Hadur_3.27.3mtkyrbx0.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+sv | hadur117.Hadur 3.27.4mtrbx0 | bisect/hadur117.Hadur_3.27.4mtrbx0.jar
+svk | hadur117.Hadur 3.27.4mtkyrbx0 | bisect/hadur117.Hadur_3.27.4mtkyrbx0.jar

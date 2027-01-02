@@ -34,7 +34,7 @@ class PcLinesZXPlanTest {
         assertTrue(pr.contains("pc-lines-zx-hold.md") && pr.contains("pc-lines-zx-hold99.md") && pr.contains("pc-lines-zx-skips.txt"), "both hold tables and the skips");
         assertTrue(queue.contains("--conf 0.99 --min-lead 1.0") && queue.contains("# Bar to REMOVE a line"), "the 99% bar is written on the card");
         assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}zx.jar"), "prep checks the jar its suffix builds");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3zx.jar"), "arms file names the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4zx.jar"), "arms file names the jar prep builds");
         assertTrue(queue.contains("Why it might win") && queue.contains("set ALERT = lgriffin"));
         assertTrue(queue.contains("if (n[a] < 22) exit 1") && queue.contains("c == 147"), "the read needs 22 of 24 battles in each of the 147 cells");
         assertTrue(queue.contains("pc-lines-zx-skips.txt") && queue.contains("(limit 60: %s)"), "the read prints skips by arm against the limit of 60");

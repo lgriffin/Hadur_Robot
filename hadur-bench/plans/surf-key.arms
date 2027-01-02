@@ -1,7 +1,7 @@
 # pc-surf-key (BENCH-281): c is master, aa its A/A copy; kl plays the fitted surf keys (SKEY-2: nine key-weight multipliers
 # and the kernel width) against the robots the fit shipped a key for, klbb the weights-only keys (width 1). bb only names
 # the second build apart; it changes nothing.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-kl | hadur117.Hadur 3.27.3kl | bisect/hadur117.Hadur_3.27.3kl.jar
-klbb | hadur117.Hadur 3.27.3klbb | bisect/hadur117.Hadur_3.27.3klbb.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+kl | hadur117.Hadur 3.27.4kl | bisect/hadur117.Hadur_3.27.4kl.jar
+klbb | hadur117.Hadur 3.27.4klbb | bisect/hadur117.Hadur_3.27.4klbb.jar

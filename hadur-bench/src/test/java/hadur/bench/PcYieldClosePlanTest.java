@@ -34,7 +34,7 @@ class PcYieldClosePlanTest {
         assertTrue(queue.contains("stage_select.py ${W}-screen/arms.tsv --panel panel-yield-close.txt --direct panel-yield-close-direct.txt --control c --arm ln --seeds 8 --min-lead 0.7 --min-wins 5 --all-lead 0.5 --max 30 --out-set ${W}/stage2.txt"), "the selection rule is fixed in the card");
         assertTrue(queue.contains("# Selection rule, fixed here") && queue.contains("False holders to expect"), "the header states the rule and the false holders to expect");
         assertTrue(queue.contains("SHIELD_YIELD=plans/yclose-yield.txt CONFIG=plans/yclose-ln-lines.txt CONFIG_SUFFIX=yc bash ./build-ablation.sh syldlist,cfglist") && queue.contains("test -f bisect/hadur117.Hadur_${V}kyyc.jar"), "prep builds and checks the line jar");
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3kyyc.jar") && s1.contains("bisect/hadur117.Hadur_3.27.3kyyc.jar"), "arms files name the jar prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4kyyc.jar") && s1.contains("bisect/hadur117.Hadur_3.27.4kyyc.jar"), "arms files name the jar prep builds");
         assertTrue(queue.contains("multiarm.py ${W}-scan/arms.tsv --require-aa") && queue.contains("arms-$a-vc.tsv") && queue.contains("arms-$a-vaa.tsv"));
         assertTrue(queue.contains("host_level.py ${W}-scan --control c"), "the opponent's skipped turns are read by arm");
         assertTrue(queue.contains("hold_read.py ${W}-scan/arms.tsv --arm ln --control c --copy aa --max-skips 60 --out ${OUT}/pc-yield-close-hold.md"), "the read prints the 95% low ends against both controls for every stage-2 robot");

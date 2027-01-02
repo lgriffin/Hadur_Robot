@@ -9,6 +9,9 @@ import java.util.Arrays;
  */
 final class SpanShape {
 
+    /** Two depths this near each other count as the same. */
+    private static final double EVEN = 1e-12;
+
     /** The cut points, ascending: every end of a recalled span. */
     private final double[] cuts;
     /** The depth between cut {@code i} and cut {@code i + 1}, as a share of the weight. */
@@ -36,63 +39,65 @@ final class SpanShape {
         double total = 0;
         for (int i = 0; i < n; i++) total += weight[i];
         if (n == 0 || !(total > 0)) return null;
-        // End 2i opens span i, end 2i + 1 closes it. At the same guess factor an opening comes first, so
-        // two spans that only touch still count as meeting there.
-        int[] order = order(from, to, n);
+        // Two queues, the spans by where they open and the spans by where they close. Walking the guess factors
+        // upwards, whichever queue's head comes first is the next cut: an opening where both are at the same
+        // place, so two spans that only touch still count as meeting there.
+        int[] opening = ascending(from, n);
+        int[] closing = ascending(to, n);
         double[] cuts = new double[2 * n];
         double[] depth = new double[2 * n];
-        double running = 0;
-        double top = -1;
-        double topWidth = -1;
-        int topAt = 0;
-        for (int i = 0; i < 2 * n; i++) {
-            int end = order[i];
-            int span = end >> 1;
-            cuts[i] = (end & 1) == 0 ? from[span] : to[span];
-            running += (end & 1) == 0 ? weight[span] : -weight[span];
-            depth[i] = Math.max(0, running) / total;
-        }
-        for (int i = 0; i + 1 < 2 * n; i++) {
-            double w = cuts[i + 1] - cuts[i];
-            // The deepest stretch; of two as deep, the wider, which forgives more error in the aim.
-            if (depth[i] > top + 1e-12 || (depth[i] > top - 1e-12 && w > topWidth)) {
-                top = depth[i];
-                topWidth = w;
-                topAt = i;
+        double carried = 0;
+        int opened = 0;
+        int closed = 0;
+        while (opened + closed < cuts.length) {
+            int at = opened + closed;
+            if (opened < n && (closed == n || from[opening[opened]] <= to[closing[closed]])) {
+                int span = opening[opened++];
+                cuts[at] = from[span];
+                carried += weight[span];
+            } else {
+                int span = closing[closed++];
+                cuts[at] = to[span];
+                carried -= weight[span];
             }
+            // Taking weights away again can leave a hair less than nothing.
+            depth[at] = carried > 0 ? carried / total : 0;
         }
-        double best = (cuts[topAt] + cuts[Math.min(topAt + 1, 2 * n - 1)]) / 2.0;
-        return new SpanShape(cuts, depth, best, top);
+        int best = 0;
+        for (int i = 1; i < cuts.length - 1; i++) {
+            if (better(depth[i], cuts[i + 1] - cuts[i], depth[best], cuts[best + 1] - cuts[best])) best = i;
+        }
+        return new SpanShape(cuts, depth, (cuts[best] + cuts[best + 1]) / 2.0, depth[best]);
     }
 
-    /** The ends in order of guess factor, openings before closings and lower spans before higher where they meet. */
-    private static int[] order(double[] from, double[] to, int n) {
-        int[] order = new int[2 * n];
-        int[] other = new int[2 * n];
-        for (int i = 0; i < 2 * n; i++) order[i] = i;
+    /** Whether a stretch is worth more than another: the deeper; of two as deep the wider, which forgives more error in the aim. */
+    private static boolean better(double depth, double width, double otherDepth, double otherWidth) {
+        if (depth > otherDepth + EVEN) return true;
+        return depth > otherDepth - EVEN && width > otherWidth;
+    }
+
+    /** The places of {@code key}'s first {@code n} numbers from the least up, the lower place first of two equal. */
+    private static int[] ascending(double[] key, int n) {
+        int[] place = new int[n];
+        int[] spare = new int[n];
+        for (int i = 0; i < n; i++) place[i] = i;
         // Runs are merged two by two, each pass from one array to the other.
-        for (int run = 1; run < 2 * n; run *= 2) {
-            for (int start = 0; start < 2 * n; start += 2 * run) {
-                int middle = Math.min(start + run, 2 * n);
-                int stop = Math.min(start + 2 * run, 2 * n);
+        for (int run = 1; run < n; run *= 2) {
+            for (int start = 0; start < n; start += 2 * run) {
+                int middle = Math.min(start + run, n);
+                int stop = Math.min(start + 2 * run, n);
                 int a = start;
                 int b = middle;
                 for (int k = start; k < stop; k++) {
-                    boolean second = a == middle || (b < stop && before(from, to, order[b], order[a]));
-                    other[k] = second ? order[b++] : order[a++];
+                    boolean second = a == middle || (b < stop && key[place[b]] < key[place[a]]);
+                    spare[k] = second ? place[b++] : place[a++];
                 }
             }
-            int[] swap = order;
-            order = other;
-            other = swap;
+            int[] swap = place;
+            place = spare;
+            spare = swap;
         }
-        return order;
-    }
-
-    private static boolean before(double[] from, double[] to, int a, int b) {
-        double ga = (a & 1) == 0 ? from[a >> 1] : to[a >> 1];
-        double gb = (b & 1) == 0 ? from[b >> 1] : to[b >> 1];
-        return ga < gb || (ga == gb && (a & 1) < (b & 1));
+        return place;
     }
 
     /** The guess factor in the middle of the deepest stretch. */

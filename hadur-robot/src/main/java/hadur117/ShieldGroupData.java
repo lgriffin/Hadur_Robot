@@ -39,8 +39,8 @@ final class ShieldGroupData {
     }
 
     /**
-     * GROUP-1: the shipped groups. both groups are on since pc-dodge and pc-dodge-wide
-     * (pc-dodge-wide, BENCH-663, for the first).
+     * GROUP-1: the shipped groups, all on: the first since pc-dodge-wide (BENCH-663), the second since pc-dodge
+     * (BENCH-661), the third since pc-wall-group (BENCH-671, PR #3534).
      *
      * @return a fresh array of groups
      */
@@ -48,6 +48,7 @@ final class ShieldGroupData {
         return new Group[] {
             new Group("dodge-wide", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, dodgeWide()),
             new Group("clear-losers", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4", true, clearLosers()),
+            new Group("wall-rule", "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1", true, wallRule()),
         };
     }
 
@@ -415,6 +416,78 @@ final class ShieldGroupData {
             "zen.Mirage 0.9.5",
             "zen.Ronin 1.0.0",
             "zyx.mega.YersiniaPestis 3.0",
+        };
+    }
+
+    /**
+     * GROUP-1: the wall-rule group: robots that had no line, on the path mover with the wall rule. The 64 of
+     * pc-wall-group (BENCH-671, PR #3534) less the three that card left out.
+     *
+     * @return a fresh array of names
+     */
+    private static String[] wallRule() {
+        return new String[] {
+            "Grystrion.RandomTrackerNOREV 1.0",
+            "Grystrion.TrackerWO 1.0",
+            "ags.polished.PolishedRuby 1",
+            "ajs.Solveit 1.3",
+            "alex.Diabolo5 1.1",
+            "ary.nano.ColorNanoP 1.1",
+            "axeBots.HataMoto 3.09",
+            "az.Ololobot 0.2.4",
+            "bayen.nano.Squirrel 0.2",
+            "blir.nano.Bruce R1.0.0",
+            "bts.wiki.RipCurl 0.9b",
+            "bumblebee.Bumblebee 1.0",
+            "bvh.fry.Freya 0.82",
+            "cf.OldMan.OldManXP 0.1",
+            "davidalves.net.Duelist 0.1.6src",
+            "deith.Czolgzilla 0.11",
+            "dggp.haiku.gpBot_0 1.1",
+            "divineomega.TrialBot 0.003",
+            "doka.Shinigami 2.2",
+            "dummy.micro.HummingBird 2.14",
+            "dummy.mini.Parakeet 2.40",
+            "dz.GalbaMicro 0.11",
+            "eat.HumblePieLite 1.0",
+            "eem.EvBot v4.6.4",
+            "fullsail.TimbotNoPrediction 1.0",
+            "gadsky.Gadsky 1.01",
+            "geep.mini.GPBotB 1.1",
+            "hamilton.Hamilton 1.0",
+            "jaara.LambdaBot 1.1",
+            "jgap.JGAP6139 1.0",
+            "jgap.JGAP7958 1.0",
+            "krillr.mini.JointStrike 2.0.0",
+            "kvk.HebusLeTroll 0.41",
+            "labg.Cataclysm 2.05",
+            "leb.ShootAnArrow 0.1",
+            "lrem.Spectre 0.4.4",
+            "ne.Chimera 1.2",
+            "non.mega.NaN 0.1",
+            "non.mega.NoName 0.0",
+            "ntc.Knowledge 1.1",
+            "ntc.Lasers.Lasers 0.9",
+            "ntw.Sighup 1.5",
+            "oog.nano.MagicD2 2.4",
+            "patson.PatsonTestBot 1.0",
+            "penguin.Ivy 1.1r",
+            "rfj.Sunburn 1.1",
+            "robar.nano.Breeze 0.3",
+            "sadoner.killer 0.2",
+            "satan.R0 0.2",
+            "sheldor.micro.PointInLineRRAL 1.0",
+            "stelo.Lifestealer 1.0",
+            "stelo.Mirror 1.1",
+            "stelo.MirrorNano 1.4",
+            "stf.PanzerGeneral 0.1",
+            "taqho.taqbot 1.0",
+            "tjk.AFlatNatural 1.0",
+            "tobe.Fusion 1.0",
+            "tornyil.bottomup.BottomUp 1.05",
+            "vft.Hrist 1.0",
+            "vft.Valkyrie 1.0",
+            "yk.JahRoslav 1.1",
         };
     }
 }

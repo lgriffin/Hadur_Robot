@@ -2488,6 +2488,42 @@ final class ShieldTableData {
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 lxx.Tomcat 3.68", // +1.14
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 voidious.Dookious 1.573c", // +0.61
             "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,mov.crowd-copy=4,mov.search=1 gf.Centaur.Centaur 0.6.7", // +0.33
+            // pc-lines-jan1 (BENCH-677, results PR #3540): one-tick stop-and-go on HadMatter in place of the path mover its earlier line plays, and the path mover with the wall rule on HedgehogP for the rounds after its shield leaves. 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy; each line as the card played it over the robot's earlier settings. Share points, the lower of the two:
+            "mov.stop-go=1 hope.mad.HadMatter .varBullSF", // +15.03
+            "mov.bank=1,mov.engine=2,mov.heat-wave=4,mov.shape=1,mov.shape-far=560,gun.span=3,mov.crowd-copy=4,mov.search=1 nz.jdc.micro.HedgehogP 1.2", // +1.90
+            // pc-glide-wall (BENCH-678, results PR #3544): the wall glide leaves its wall for a safer one (mov.glide-wall=80, GLIDE-3) on 32 of the robots above that play the glide, each laid over the glide line it has. 24 fresh PC seeds, 95% low end above zero v master and v its A/A copy. Share points, the lower of the two:
+            "mov.glide-wall=80 jk.mega.DrussGT 4.0.2", // +16.20
+            "mov.glide-wall=80 abc.Shadow 3.83c", // +8.68
+            "mov.glide-wall=80 frst.Incognito 1.1", // +7.74
+            "mov.glide-wall=80 pc.Wavelet 1.5", // +6.53
+            "mov.glide-wall=80 axeBots.Okami 1.04", // +5.02
+            "mov.glide-wall=80 davidalves.PhoenixOS 1.1", // +4.72
+            "mov.glide-wall=80 rsalesc.roborio.Roborio 1.2.4", // +4.55
+            "mov.glide-wall=80 darkcanuck.Gaff 1.50", // +4.33
+            "mov.glide-wall=80 hope.Identity .pope69", // +4.15
+            "mov.glide-wall=80 ags.Midboss 1q.fast", // +3.40
+            "mov.glide-wall=80 ags.Glacier 0.3.2", // +3.19
+            "mov.glide-wall=80 fromHell.CHCl3 1.4.2", // +3.18
+            "mov.glide-wall=80 deo.FlowerBot 1.0", // +3.07
+            "mov.glide-wall=80 kc.serpent.WaveSerpent 2.11", // +2.60
+            "mov.glide-wall=80 EFD.AdvancedEFD 0.4.5a", // +2.55
+            "mov.glide-wall=80 alpha.RainingFire 1.0", // +2.18
+            "mov.glide-wall=80 xander.cat.Mikey 1.2", // +2.16
+            "mov.glide-wall=80 DM.mega.Regicide 2.0rrr", // +1.99
+            "mov.glide-wall=80 dcs.PM.Eater_of_Worlds_PM 1.2", // +1.92
+            "mov.glide-wall=80 nat.Samekh 0.4", // +1.89
+            "mov.glide-wall=80 voidious.Diamond 1.8.22", // +1.76
+            "mov.glide-wall=80 lancel.Lynx 1.09", // +1.74
+            "mov.glide-wall=80 dsekercioglu.mega.WhiteFang 2.8.1", // +1.71
+            "mov.glide-wall=80 darkcanuck.Pris 0.92", // +1.69
+            "mov.glide-wall=80 wcsv.Stampede2.Stampede2 1.1.0", // +1.57
+            "mov.glide-wall=80 ebo.Tahoe 1.1.79", // +1.43
+            "mov.glide-wall=80 wcsv.Stampede 1.3.3", // +1.42
+            "mov.glide-wall=80 fromHell.BlackBox 0.0.2", // +1.29
+            "mov.glide-wall=80 paulk.PaulV3 1.7", // +1.28
+            "mov.glide-wall=80 pez.mini.ChironexFleckeri 0.5", // +1.09
+            "mov.glide-wall=80 bvh.mini.Wodan 0.50", // +1.04
+            "mov.glide-wall=80 suh.mega.WaveSurferPG 1.06", // +0.88
         };
     }
 }

@@ -1,6 +1,6 @@
 # pc-glide (BENCH-673): the wall glide (mov.glide=1, GLIDE-1: between shots the body slides along a wall and every shot leaves on a wall touch) on the 49 robots where it held on fresh cloud seeds against master and its A/A copy. It decides one line a robot, read on the PC at the live turn time before any is banked.
 # Needs the switch (GLIDE-1) on master. One stage, 24 seeds.
-# Arms (plans/pc-glide.arms): c master 3.27.3, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out); the robots picked by the second screen also have mov.ghost=0, as they were tested. Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
+# Arms (plans/pc-glide.arms): c master 3.27.4, aa its A/A copy, gl = master with the lines of plans/glide-lines.txt: the path mover's line with the wall rule plus mov.glide=1, and stop-and-go off (it would keep the glide out); the robots picked by the second screen also have mov.ghost=0, as they were tested. Each line is merged key by key over the robot's shipped line (build-ablation.sh cfglist), so a robot keeps any other setting it holds.
 # Panel (panel-glide.txt) and the cloud lock behind each row, 35 rounds, pinned constant 3272413, 512 MB, two at a time, 0 faults; share v master / v the copy with the 95% low ends:
 #   cz.libors.Ogi v1: +32.10 (low +28.85) / +32.28 (low +28.94), skips 4, 12 seeds
 #   kc.serpent.WaveSerpent 2.11: +21.60 (low +18.19) / +18.10 (low +13.66), skips 3, 12 seeds
@@ -67,7 +67,7 @@
 #   .\queue.ps1 run pc-glide --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-glide

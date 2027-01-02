@@ -31,7 +31,7 @@ class PcRemovalSweepPlanTest {
         assertTrue(s1.contains("\nc | ") && s1.contains("\naa | "), "stage 1 runs the control and its copy");
         for (String a : ARMS) {
             String arms = Files.readString(Path.of("plans/pc-removal-sweep-" + a + ".arms"));
-            assertTrue(s1.contains("\n" + a + " | hadur117.Hadur 3.27.3" + a + " | bisect/hadur117.Hadur_3.27.3" + a + ".jar"), "stage 1 arm " + a);
+            assertTrue(s1.contains("\n" + a + " | hadur117.Hadur 3.27.4" + a + " | bisect/hadur117.Hadur_3.27.4" + a + ".jar"), "stage 1 arm " + a);
             for (String x : List.of("c", "aa", a)) assertTrue(arms.contains("\n" + x + " | "), "stage-2 arms file " + a + " has " + x);
             assertTrue(queue.contains("scan-" + a + " |") && queue.contains("--set ${W}/stage2-" + a + ".txt --seeds 24 --seed-base 4981000 --arms plans/pc-removal-sweep-" + a + ".arms"), "stage 2 for " + a);
             assertTrue(queue.contains("  stop: skips 80 over 24 arms " + a), "skip stop on arm " + a);

@@ -9,7 +9,7 @@ public final class NeighbourMemories {
     public enum Engine {
         /** The tree the robot has always used. */
         TREE,
-        /** Hadak, our own engine, for the small memories; the big ones keep the tree until Hadak's block directory is built. */
+        /** Hadak, our own engine, for the small memories; the big ones keep the tree. */
         HADAK_SMALL,
         /** Hadak for every memory. */
         HADAK

@@ -1,5 +1,5 @@
 {
-  "version": "3.27.3",
+  "version": "3.27.4",
   "comment": "Factors of the feature matrix. ablation: a build-ablation.sh arm; line: a config line template added for every robot of the panel (CONF-1). A cell is a set of factors; cell names are lower-case letters.",
   "factors": {
     "R": {"ablation": "raceauto", "note": "POW-35 energy race starts from a low hit rate"},

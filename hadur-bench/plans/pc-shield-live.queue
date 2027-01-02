@@ -1,5 +1,5 @@
 # pc-shield-live (BENCH-609): master and its A/A copy on 24 shield-listed robots with the largest live shortfall, at the live turn time (3,272,413) and at half of it (1,636,206), shield log on
-# Arms (plans/pc-shield-live.arms): c master 3.27.3, aa its A/A copy. Panel: panel-shield-live.txt (24 robots: the largest live shortfall beyond noise in the 27 Dec gap table of the shield-listed group; none is on pc-matrix-shield's panel).
+# Arms (plans/pc-shield-live.arms): c master 3.27.4, aa its A/A copy. Panel: panel-shield-live.txt (24 robots: the largest live shortfall beyond noise in the 27 Dec gap table of the shield-listed group; none is on pc-matrix-shield's panel).
 # Legs (35 rounds, truth log and shield log on): live turn time (--cpu-constant live, which the bench resolves to 3272413) 10 seeds from 4540000, half of it (--cpu-constant 1636206, the slow-host regime of C9) 6 seeds from 4541000: 24 x 2 x 16 = 768 battles, plus 248 live-match battles, 12 at a time: allow about 4 hours.
 #
 # Why: ledger C4 and C9. The group is the largest clear loss in the live table, but the cloud at the live turn time reproduces none of the big gaps (CigaretBH and Princess are one or two live battles; PC reads at the live turn time of Princess, GlowBlow and CigaretBH did not collapse either). The live board runs on hosts of every speed, so this card reads master on many seeds at the live turn time and at half of it, and names which robots collapse when the turn time falls and where the trigger sits. It tests no lever. The PC's own load (12 at a time) is the same in both legs.
@@ -15,7 +15,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-shield-live --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 12 --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --child-heap 2G
 set W = work/pc-shield-live

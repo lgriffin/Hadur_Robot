@@ -26,7 +26,7 @@ class PcHadakPlanTest {
         String queue = text("plans/pc-hadak.queue");
         String arms = text("plans/pc-hadak.arms");
         for (String jar : List.of("tl", "aatl", "hktl")) {
-            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3" + jar + ".jar"), "arms: " + jar);
+            assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4" + jar + ".jar"), "arms: " + jar);
             assertTrue(queue.contains("test -f bisect/hadur117.Hadur_${V}" + jar + ".jar"), "prep builds: " + jar);
         }
         for (String build : List.of("build-ablation.sh turnlog", "build-ablation.sh aa,turnlog", "build-ablation.sh hadak,turnlog")) {

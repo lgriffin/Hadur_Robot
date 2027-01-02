@@ -1,5 +1,5 @@
 # pc-pair (BENCH-660): our own pair on the 129 robots that clearly lose to the removal of the ported code: the danger crowd pricing the surf (CROWD-1 to CROWD-10, `mov.engine=1`) with the reference bank, and the span gun (GUN-63, `gun.span=1`). Two stages; the second decides. Robots and stage sizes are pc-span-aim's (BENCH-657), so the two cards read side by side.
-# Arms: c master 3.27.3, aa its A/A copy, pr = master with the line LINE (set below) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line) and the reference bank built in.
+# Arms: c master 3.27.4, aa its A/A copy, pr = master with the line LINE (set below) laid on every robot of the panel (tools/sweep_cfg.py; the line merges key by key over each robot's shipped line) and the reference bank built in.
 # To swap the arm, change LINE (one place) and nothing else; a rerun then needs a new work directory and new seeds.
 # The reference bank is not in the repository. prep makes it on the PC from the source BeepBoop 2.0 publishes inside its own jar, opponents/kc.mega.BeepBoop_2.0.jar (tools/crowd_bank.py reference), into ${W}/bank.txt, and build-ablation.sh bank swaps it into the build's temporary worktree. Commit nothing from ${W}/. The arm holds numbers that are not ours: a robot that holds is the bar for our own fitted bank, and its line is banked only with the bank's source credited.
 # Panel: panel-removal-sweep.txt, the 129 robots of pc-removal-sweep (BENCH-650).
@@ -24,7 +24,7 @@
 #   .\queue.ps1 run pc-pair --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-pair

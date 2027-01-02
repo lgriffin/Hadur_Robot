@@ -1,7 +1,7 @@
 # pc-shield-power: c is master, aa its A/A copy, sc SHIELD-22 (the rival's cheapest wide-enough crossing power),
 # sr SHIELD-23 (crossing power capped at the enemy's bullet times the energy ratio).
 # Both act only while shield mode is on, so only shielded robots can move.
-c | hadur117.Hadur 3.27.3 | bisect/hadur117.Hadur_3.27.3.jar
-aa | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar
-sc | hadur117.Hadur 3.27.3sc | bisect/hadur117.Hadur_3.27.3sc.jar
-sr | hadur117.Hadur 3.27.3sr | bisect/hadur117.Hadur_3.27.3sr.jar
+c | hadur117.Hadur 3.27.4 | bisect/hadur117.Hadur_3.27.4.jar
+aa | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar
+sc | hadur117.Hadur 3.27.4sc | bisect/hadur117.Hadur_3.27.4sc.jar
+sr | hadur117.Hadur 3.27.4sr | bisect/hadur117.Hadur_3.27.4sr.jar

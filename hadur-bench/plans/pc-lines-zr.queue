@@ -1,5 +1,5 @@
 # pc-lines-zr (BENCH-613): the shot-dodge planner (DODGE-4 to DODGE-6) on two older robots with simple guns, three arms, 24 seeds.
-# Arms (plans/pc-lines-zr.arms): c master 3.27.3, aa its A/A copy, ln = master with the planner entries of plans/lineszr-ln-lines.txt (`-1 name`: the expert is learned in the battle).
+# Arms (plans/pc-lines-zr.arms): c master 3.27.4, aa its A/A copy, ln = master with the planner entries of plans/lineszr-ln-lines.txt (`-1 name`: the expert is learned in the battle).
 # Panel: panel-lines-zr.txt (2 robots), 24 seeds from 4450000, 35 rounds, no truth logs: 2 x 3 x 24 = 144 battles, plus 248 live-match battles; allow about 40 minutes.
 # Cloud dry run of the scan step (1 seed, 4449000, pinned turn time): 6 of 6 battles finished, no failure, skips 0 to 2.
 #
@@ -16,7 +16,7 @@
 #   cd hadur-bench
 #   .\queue.ps1 run pc-lines-zr --fresh
 #
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zr

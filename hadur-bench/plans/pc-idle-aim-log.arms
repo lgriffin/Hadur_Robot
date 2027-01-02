@@ -1,3 +1,3 @@
 # BENCH-617 pc-idle-aim turn-log arms: cl master with the turn log (build-ablation turnlog), sl the same with SHIELD-66 on (sidle,turnlog).
-cl | hadur117.Hadur 3.27.3tl | bisect/hadur117.Hadur_3.27.3tl.jar
-sl | hadur117.Hadur 3.27.3sitl | bisect/hadur117.Hadur_3.27.3sitl.jar
+cl | hadur117.Hadur 3.27.4tl | bisect/hadur117.Hadur_3.27.4tl.jar
+sl | hadur117.Hadur 3.27.4sitl | bisect/hadur117.Hadur_3.27.4sitl.jar

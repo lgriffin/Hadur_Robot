@@ -23,8 +23,8 @@ class PcApsCheck7PlanTest {
             .replaceAll("(?s).*<robot.release>(.*?)</robot.release>.*", "$1");
         assertTrue(queue.contains("set V = " + version + "\n"), "the card builds the current master");
         String arms = Files.readString(Path.of("plans/pc-aps-check7.arms"));
-        assertTrue(arms.contains("\nc | hadur117.Hadur 3.27.3aa | bisect/hadur117.Hadur_3.27.3aa.jar\n"));
-        assertTrue(arms.contains("\naa | hadur117.Hadur 3.27.3bb | bisect/hadur117.Hadur_3.27.3bb.jar\n"));
+        assertTrue(arms.contains("\nc | hadur117.Hadur 3.27.4aa | bisect/hadur117.Hadur_3.27.4aa.jar\n"));
+        assertTrue(arms.contains("\naa | hadur117.Hadur 3.27.4bb | bisect/hadur117.Hadur_3.27.4bb.jar\n"));
         assertTrue(arms.contains("\nm | hadur117.Hadur " + version + " | bisect/hadur117.Hadur_" + version + ".jar\n"));
         assertTrue(queue.contains("bash ./build-ablation.sh --ref v3.27 aa &&") && queue.contains("bash ./build-ablation.sh --ref v3.27 bb &&"));
         assertTrue(queue.contains("--set census-live.txt --seeds 2 --seed-base 3910000 --arms plans/pc-aps-check7.arms --out ${W} "));

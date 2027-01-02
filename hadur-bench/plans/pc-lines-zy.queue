@@ -1,5 +1,5 @@
 # pc-lines-zy (BENCH-643): the stop-and-go go length (`mov.stop-go-len=1`, POISON-5) on the robots fought with stop-and-go, in two stages on one card.
-# Arms (plans/pc-lines-zy.arms): c master 3.27.3, aa its A/A copy, ln = master with `mov.stop-go-len=1` laid over the lines of every robot of the card (plans/lineszy-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zy-s1.arms).
+# Arms (plans/pc-lines-zy.arms): c master 3.27.4, aa its A/A copy, ln = master with `mov.stop-go-len=1` laid over the lines of every robot of the card (plans/lineszy-ln-lines.txt). Stage 1 runs c and ln only (plans/pc-lines-zy-s1.arms).
 # Stage 1 (filter, credits nothing): panel-lines-zy.txt, the 75 robots fought with stop-and-go (list entries and config lines) that carry no reference-drive line and are not shield-lined, 4 seeds from 4930000: 75 x 2 x 4 = 600 battles.
 # Selection rule, fixed here (tools/stage_select.py): a robot goes to stage 2 when the line leads master by 0.7 share points or more on the mean of its 4 paired seeds with at least 3 seeds ahead, or leads on all 4 seeds with a mean of 0.5 or more; all 4 pairs must have finished; the largest 40 leads are kept. The cut is loose on purpose: gains here are about 1.5 points and a higher bar on 4 seeds misses about half of the true ones. The ranking of every robot goes into the results PR, with the stage-1 battles and rounds.
 # Stage 2 (the only stage that counts): the picks plus the one robot of panel-lines-zy-direct.txt (RaikoMX 0.32, which held the line on 36 and again on 16 fresh cloud seeds against master and its A/A copy), 24 fresh seeds from 4931000, three arms: at most 41 x 3 x 24 = 2,952 battles.
@@ -22,7 +22,7 @@
 #   .\queue.ps1 run pc-lines-zy --fresh
 #
 
-set V = 3.27.3
+set V = 3.27.4
 set P = --parallel 16 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
 set W = work/pc-lines-zy

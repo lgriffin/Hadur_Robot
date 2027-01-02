@@ -29,8 +29,8 @@ class PcIdleAimPlanTest {
         String arms = Files.readString(Path.of("plans/pc-idle-aim.arms"));
         String log = Files.readString(Path.of("plans/pc-idle-aim-log.arms"));
         for (String a : List.of("c", "aa", "si")) assertTrue(arms.contains("\n" + a + " | "), "arm " + a);
-        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.3si.jar") && log.contains("\ncl | ") && log.contains("\nsl | ")
-            && log.contains("bisect/hadur117.Hadur_3.27.3tl.jar") && log.contains("bisect/hadur117.Hadur_3.27.3sitl.jar"), "arms files name the jars prep builds");
+        assertTrue(arms.contains("bisect/hadur117.Hadur_3.27.4si.jar") && log.contains("\ncl | ") && log.contains("\nsl | ")
+            && log.contains("bisect/hadur117.Hadur_3.27.4tl.jar") && log.contains("bisect/hadur117.Hadur_3.27.4sitl.jar"), "arms files name the jars prep builds");
         for (String b : List.of("build-ablation.sh aa", "build-ablation.sh sidle &&", "build-ablation.sh turnlog", "build-ablation.sh sidle,turnlog",
                 "test -f bisect/hadur117.Hadur_${V}si.jar", "test -f bisect/hadur117.Hadur_${V}tl.jar", "test -f bisect/hadur117.Hadur_${V}sitl.jar")) {
             assertTrue(queue.contains(b), "prep: " + b);

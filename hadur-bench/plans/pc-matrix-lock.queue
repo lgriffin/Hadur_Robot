@@ -19,7 +19,7 @@
 # Baseline: prep builds every jar from the pinned commit BASE (master after the opponent-skips count, PR 2919, and before any race or hand-back line was banked), not from the master of the day, so a line banked on master
 #   later (the race line, the hand-back) cannot move the master and A/A arms. The queue's own files are read from the same commit.
 #   Every step checks the commit out again before it runs, so a run resumed after a git pull still reads the panels and tools of that commit.
-set V = 3.27.3
+set V = 3.27.4
 set BASE = b5c717a31bc47f41c347f15b9e32f5bcc137774f
 set P = --parallel 12 --no-truth-log --failed-ok
 set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
