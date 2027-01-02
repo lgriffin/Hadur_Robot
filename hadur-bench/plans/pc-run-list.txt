@@ -13,5 +13,10 @@ pc-glide-wall
 pc-wall-rule
 pc-hadak-2
 pc-losses-jan2
+pc-aps-rows
+pc-touch
+pc-hadak-3
 pc-open-lines
 pc-third-leg
+pc-third-leg-wide
+pc-glide-wall-2

@@ -1,0 +1,15 @@
+# pc-glide-wall-2 (BENCH-685): glide robots on the plain glide that leaned ahead with the choice of wall on earlier reads without holding; each has its line in plans/glide-wall-2-lines.txt.
+nn.PokerFace 1.9.1 | glide-wall-2 | nn.PokerFace_1.9.1.jar
+florent.test.Toad 0.14t | glide-wall-2 | florent.test.Toad_0.14t.jar
+cx.Lacrimas 1.36 | glide-wall-2 | cx.Lacrimas_1.36.jar
+cz.libors.Ogi v1 | glide-wall-2 | cz.libors.Ogi_v1.jar
+lrem.micro.FalseProphet Alpha | glide-wall-2 | lrem.micro.FalseProphet_Alpha.jar
+synnalagma.NeuralPremier 0.51 | glide-wall-2 | synnalagma.NeuralPremier_0.51.jar
+staticline.whiskey.Whiskey 0.6 | glide-wall-2 | staticline.whiskey.Whiskey_0.6.jar
+cs.Nene 1.1.0 | glide-wall-2 | cs.Nene_1.1.0.jar
+mn.Combat 3.25.0 | glide-wall-2 | mn.Combat_3.25.0.jar
+whind.StrengthBee 0.6.4 | glide-wall-2 | whind.StrengthBee_0.6.4.jar
+divineomega.DivineBot 1.9.5 | glide-wall-2 | divineomega.DivineBot_1.9.5.jar
+cs.s2.Seraphim 2.4.0 | glide-wall-2 | cs.s2.Seraphim_2.4.0.jar
+seed.Anastasia 1.0 | glide-wall-2 | seed.Anastasia_1.0.jar
+cx.BlestPain 1.41 | glide-wall-2 | cx.BlestPain_1.41.jar

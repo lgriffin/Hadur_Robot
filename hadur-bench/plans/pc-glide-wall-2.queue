@@ -1,0 +1,52 @@
+# pc-glide-wall-2 (BENCH-685): the wall glide with a choice of wall (mov.glide-wall=80, GLIDE-3: after a shot the body leaves a wall where it is easily hit for a safer one) on the 14 of the 58 glide robots that still keep the plain glide and have leaned ahead with the switch. pc-glide-wall (BENCH-678) put it on 32 robots; the other 12 on the plain glide were level or behind on the cloud and stay off.
+# Needs the switch (GLIDE-3) on master. One stage, 48 seeds.
+# Arms (plans/pc-glide-wall-2.arms): c master 3.27.4, aa its A/A copy, gw = master with the lines of plans/glide-wall-2-lines.txt, each merged key by key over the robot's shipped glide line (build-ablation.sh cfglist), so the gun, the shot power and the touch shots stay as they are.
+# Panel (panel-glide-wall-2.txt), with the earlier reads, share v master / v the copy. None of them counts here:
+#   Read on the PC by pc-glide-wall, 24 seeds, ahead of both but not held: PokerFace 1.9.1 +2.65 / +2.89, Toad +2.43 / +2.95, Lacrimas +2.01 / +1.29, Ogi +1.98 / +1.22, FalseProphet +0.77 / +0.88.
+#   Read on the cloud only, 5 to 12 seeds from 6473001, ahead of both by under 1.0 on the mean: NeuralPremier +1.40 / +0.59, Whiskey +0.97 / +0.93, Nene +0.98 / +0.84, Combat +0.74 / +0.94, StrengthBee +0.81 / +0.57, DivineBot +0.28 / +0.98, Seraphim -0.07 / +0.93, Anastasia +0.01 / +0.53, BlestPain +0.11 / +0.32.
+# Why this is not a closed lever (ledger C7, C8): the switch is banked on 32 robots and none of these 14 was behind both controls. A lead of one or two points was too small for 24 seeds on most of them; 48 seeds narrow the interval by a third, and the 14 read as one group need about +0.6.
+# Why it could win, and the odds: on fresh seeds before this card the switch gained about 1 share point a robot on these 14 on average. Expect one to four to hold by themselves, and the group to pass better than even. The gain is small: about 0.01 APS at the best.
+# Bank rule, two reads fixed beforehand:
+#   1. By robot: a line holds when its 95% low end is above zero against master and against the A/A copy on the 48 seeds, with skips under 60 and the host check clean (tools/hold_read.py, tools/host_level.py).
+#   2. As one group (tools/pooled_read.py, the robot as the unit): when the mean over the 14 has its 95% low end above zero against both, the switch goes on for all of them but those flagged LOSES, 1.0 or more behind both controls.
+# Credit: from this card's fresh seeds only. If the group passes, the mean lead over the mean of master and the copy, over all 14, x 14 / 1,219 APS; if it does not, the sum over the robots that hold / 1,219. The switch-on is a separate PR.
+# Count rule: the read stops, and no results PR opens, unless each arm and robot cell has at least 44 of its 48 battles finished and no battle logged a fault (tools/fault_check.py).
+# Stop rules (docs/bench/watch.md): the scan step halts on 30 failed battles, an arm scoring nothing in 8, 60+ skipped turns a battle over the last 100 on the line arm, or no battle in 30 minutes. ALERT opens an issue for the owner on any stop.
+# Seeds: PC seeds from 5730000, outside the cloud tests' 6400000s and the other PC cards. A rerun needs a new work directory and new seeds.
+# Size: live-match check 248 battles and 2,016 on the panel: 2,264 battles, one and a half to two and a half hours with the build.
+#
+# Steps for the PC session (needs this card on master):
+#   git checkout master; git pull
+#   cd hadur-bench
+#   .\queue.ps1 run pc-glide-wall-2 --fresh
+#
+
+set V = 3.27.4
+set P = --parallel 16 --no-truth-log --failed-ok
+set C = --skip-build --skip-fetch --rounds 35 --cpu-constant live --child-heap 2G
+set W = work/pc-glide-wall-2
+set OUT = ../docs/bench/local
+set ALERT = lgriffin
+
+prep | git checkout -q master && grep -q "MOV_ENGINE" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_BANK" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && grep -q "MOV_GLIDE_WALL" ../hadur-core/src/main/java/hadur117/core/shieldmode/Knob.java && mkdir -p bisect work ${W} && (cd .. && mvn -q -DskipTests package) && cp ../hadur-robot/target/hadur117.Hadur_${V}.jar bisect/ && bash ./build-ablation.sh aa && test -f bisect/hadur117.Hadur_${V}aa.jar && git rev-parse HEAD > ${W}/master-commit.txt && CONFIG=plans/glide-wall-2-lines.txt CONFIG_SUFFIX=gw bash ./build-ablation.sh cfglist > ${W}/build-gw.log 2>&1 && ! grep -q "would be dropped" ${W}/build-gw.log && test -f bisect/hadur117.Hadur_${V}gw.jar && bash tools/fetch_live_jar.sh && ./fetch-opponents.sh --set panel-r31.txt && ./fetch-opponents.sh --set livematch-bb.txt && test -f opponents/kc.mega.BeepBoop_2.0.jar && ./fetch-opponents.sh --set panel-glide-wall-2.txt
+
+livematch | ./bench-top20.sh ${C} ${P} --set panel-r31.txt --seeds 4 --seed-base 24620 --arms plans/livematch.arms --out ${W}-livematch --label pc-glide-wall-2-livematch --shuffle-jobs && python3 tools/live_match.py ${W}-livematch/arms.tsv --out ${OUT}/pc-glide-wall-2-livematch.md
+  after: prep
+  watch: field=1219
+  stop: fails 30
+  stop: dead 8
+  stop: stall 30m
+
+scan | ./bench-top20.sh ${C} ${P} --set panel-glide-wall-2.txt --seeds 48 --seed-base 5730000 --arms plans/pc-glide-wall-2.arms --out ${W}-scan --label pc-glide-wall-2 --shuffle-jobs
+  after: livematch
+  watch: field=14
+  stop: fails 30
+  stop: dead 8
+  stop: skips 60 over 100 arms gw
+  stop: stall 30m
+
+read | python3 tools/fault_check.py ${W}-scan && N=$(grep -c -v -e '^#' -e '^$' panel-glide-wall-2.txt) && awk -F"\t" -v want=$((3 * N)) 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++} END{c=0; for (a in n) {c++; if (n[a] < 44) exit 1}; exit !(o && p && c == want)}' ${W}-scan/arms.tsv && gzip -c ${W}-scan/arms.tsv > ${OUT}/pc-glide-wall-2-arms.tsv.gz && awk -F"\t" 'NR==1{for (i=1;i<=NF;i++) {if ($i=="ok") o=i; if ($i=="skippedTurns") k=i; if ($i=="opponent") p=i}; next} $o=="true"{n[$1 " v " $p]++; s[$1 " v " $p]+=$k} END{for (a in n) printf "%s skips %.1f a battle (limit 60: %s)\n", a, s[a]/n[a], (s[a]/n[a] < 60 ? "PASS" : "OVER")}' ${W}-scan/arms.tsv | sort > ${OUT}/pc-glide-wall-2-skips.txt && python3 tools/hold_read.py ${W}-scan/arms.tsv --arm gw --control c --copy aa --max-skips 60 --out ${OUT}/pc-glide-wall-2-hold.md && (python3 tools/host_level.py ${W}-scan --control c --out ${OUT}/pc-glide-wall-2-host.md || test $? -eq 2) && python3 tools/verdict.py ${OUT}/pc-glide-wall-2-hold.md ${OUT}/pc-glide-wall-2-host.md && python3 tools/pooled_read.py ${W}-scan/arms.tsv --arm gw --control c --copy aa --min-pairs 44 --lose 1.0 --out ${OUT}/pc-glide-wall-2-pooled.md && python3 tools/per_robot.py ${W}-scan/arms.tsv --arms gw --out ${OUT}/pc-glide-wall-2-per-robot.md --out-tsv ${OUT}/pc-glide-wall-2-per-robot.tsv && printf '\nArms built from master %s.\n' "$(cat ${W}/master-commit.txt)" >> ${OUT}/pc-glide-wall-2-hold.md
+  after: scan
+
+pr | bash tools/open_results_pr.sh claude/pc-glide-wall-2-results "The wall glide with a choice of wall on the 14 robots that leaned ahead without holding, read on the PC v master and its A/A copy" ${OUT}/pc-glide-wall-2-livematch.md ${OUT}/pc-glide-wall-2-hold.md ${OUT}/pc-glide-wall-2-pooled.md ${OUT}/pc-glide-wall-2-per-robot.md ${OUT}/pc-glide-wall-2-per-robot.tsv ${OUT}/pc-glide-wall-2-skips.txt ${OUT}/pc-glide-wall-2-host.md ${OUT}/pc-glide-wall-2-arms.tsv.gz
+  after: read

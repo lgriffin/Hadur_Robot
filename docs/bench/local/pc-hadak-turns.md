@@ -1,5 +1,7 @@
 # Turn log: what the skipped turns are, per arm
 
+> Correction, 2 January 2027: arm `hk` used Hadak only on robots that have a settings line, which is 29 of the 30 here. On MagicD3 0.41, which has none, it was a copy of master. Robots with no line are read by `pc-hadak-3` (BENCH-686).
+
 | arm | battles | mean turn us | turns over 3 ms a battle | skips a battle | first skips | our turn long in the core call | our turn long outside the core call | no long turn of ours (stall outside our code) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | aa | 360 | 414 | 7.1 | 17.9 | 1108 | 38% | 0% | 62% |
