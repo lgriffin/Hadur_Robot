@@ -77,3 +77,14 @@ footer { color: var(--muted); font-size: .85rem; padding-bottom: 32px; }
   dl { grid-template-columns: 1fr; }
 }
 td code { white-space: nowrap; }
+
+/* Hadak page */
+.simform { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; margin: 12px 0; }
+.simform label { display: flex; flex-direction: column; font-size: .85rem; color: var(--muted); }
+.simform input, .simform select { font: inherit; padding: 4px 6px; background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 4px; max-width: 12em; }
+.three { display: flex; flex-wrap: wrap; gap: 12px; }
+.three figure { margin: 0; flex: 1 1 280px; }
+.three canvas { width: 100%; height: auto; max-width: 320px; background: var(--surface); border: 1px solid var(--line); cursor: crosshair; }
+.three figcaption { font-size: .85rem; color: var(--muted); }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: .92rem; }
+th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }

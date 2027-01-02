@@ -253,7 +253,7 @@ def page(title, body, active, depth=0, mermaid=False):
     up = "../" * depth
     nav = [("index.html", "Home"), ("requirements.html", "Requirements"),
            ("docs/architecture.html", "Architecture"), ("docs/testing.html", "Testing"),
-           ("bench/index.html", "Bench analysis"), ("api/index.html", "Javadoc")]
+           ("hadak/index.html", "Hadak"), ("bench/index.html", "Bench analysis"), ("api/index.html", "Javadoc")]
     links = "".join('<a href="%s%s"%s>%s</a>' % (up, href, ' aria-current="page"' if href == active else "", label)
                     for href, label in nav)
     script = ""
@@ -400,7 +400,7 @@ hexagonal core that never imports <code>robocode.*</code>. Every behaviour is an
 <a href="requirements.html">EARS requirement</a>, cited in the code that implements it and tagged on the tests that prove it.</p>
 <div class="stats"><div><b>%d</b><span>live requirements</span></div><div><b>%d</b><span>with a tagged test</span></div>
 <div><b>%d</b><span>classes citing one</span></div></div>
-<p class="cta"><a class="button" href="api/index.html">Browse the Javadoc</a> <a class="button ghost" href="requirements.html">Requirement map</a> <a class="button ghost" href="bench/index.html">Bench analysis</a></p>
+<p class="cta"><a class="button" href="api/index.html">Browse the Javadoc</a> <a class="button ghost" href="requirements.html">Requirement map</a> <a class="button ghost" href="bench/index.html">Bench analysis</a> <a class="button ghost" href="hadak/index.html">Hadak</a></p>
 </section>
 <section><h2>What it does</h2>%s</section>
 <section><h2>Reading the code</h2>
@@ -425,6 +425,12 @@ Requirement IDs in the Javadoc link back to their row on the requirement map.</p
                 write(p, link_ids_in_html(doc, id_linker(ids, "../" * depth)))
 
     shutil.copy(os.path.join(root, "site", "style.css"), os.path.join(out, "style.css"))
+    hadak_dir = os.path.join(root, "site", "hadak")
+    if os.path.isdir(hadak_dir):
+        write(os.path.join(out, "hadak", "index.html"),
+              page("Hadak: nearest-neighbour engine", read(os.path.join(hadak_dir, "body.html")), "hadak/index.html", depth=1))
+        for f in ("sim.js", "page.js"):
+            shutil.copy(os.path.join(hadak_dir, f), os.path.join(out, "hadak", f))
     write(os.path.join(out, ".nojekyll"), "")
     print("site: %d requirements (%d tested), %d citing classes -> %s"
           % (len(live), covered, len({c for v in impl.values() for c in v}), out))
