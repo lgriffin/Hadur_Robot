@@ -1,0 +1,4 @@
+# pc-third-leg (BENCH-682) arms: c = master with the path mover line and the wall rule (mov.search=1), aa = that jar renamed (the A/A copy), tl = the same line with mov.search=3 (the searched third leg, THIRD-LEG).
+c | hadur117.Hadur 3.27.4l | bisect/hadur117.Hadur_3.27.4l.jar
+aa | hadur117.Hadur 3.27.4la | bisect/hadur117.Hadur_3.27.4la.jar
+tl | hadur117.Hadur 3.27.4tl | bisect/hadur117.Hadur_3.27.4tl.jar
