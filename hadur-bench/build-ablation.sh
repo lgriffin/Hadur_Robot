@@ -1129,6 +1129,30 @@ if bad:
     sys.stderr.write("cfglist: keys the committed code does not know (the line would be dropped): %s\n" % ", ".join(sorted({k for k,_ in bad})))
     sys.exit(1)
 PYEOF
+            # GROUP-1: a robot with any line of its own leaves its settings group whole, so a line holding only the tested
+            # key puts a group robot back on the settings it had before the group. Said aloud, not refused: an arm may mean it.
+            [[ "$a" != cfglist ]] || python3 - "$file" "$tabledata" <<'PYEOF'
+import os,re,sys
+group=os.path.join(os.path.dirname(sys.argv[2]),"ShieldGroupData.java")
+if os.path.isfile(group):
+    text=open(group).read()
+    keys=set(re.findall(r'([a-z]+\.[a-z0-9-]+)=',"".join(re.findall(r'new Group\("[^"]*", "([^"]*)"',text))))
+    members=set(re.findall(r'^\s*"([^"=]+)",?\s*$',text,re.M))
+    table=open(sys.argv[2]).read()
+    table=table[table.index("static String[] configs()"):]
+    own={m.split(" ",1)[1] for m in re.findall(r'^\s*"([^" ]*=[^" ]* [^"]+)"',table,re.M)}
+    given={}
+    for l in open(sys.argv[1]):
+        l=l.split("\t")[0].strip()
+        if l and not l.startswith("#") and " " in l:
+            head,name=l.split(None,1)
+            given.setdefault(name,set()).update(kv.partition("=")[0] for kv in head.split(","))
+    def named(n,s): return n in s or n.split(" ",1)[0] in s
+    lost=sorted(n for n,k in given.items() if named(n,members) and not named(n,own) and not keys<=k)
+    if lost:
+        sys.stderr.write("cfglist: WARNING: %d robot(s) play a settings group and lose all of it to this line, which leaves out some of its keys (%s): %s%s\n"
+            % (len(lost),", ".join(sorted(keys)),", ".join(lost[:5])," ..." if len(lost)>5 else ""))
+PYEOF
             add="$(python3 -c 'import sys,json
 lines=[l.split("\t")[0].strip() for l in open(sys.argv[1]) if l.strip() and not l.startswith("#")]
 print("".join("            %s,\n" % json.dumps(n) for n in dict.fromkeys(lines)), end="")' "$file")"
