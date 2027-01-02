@@ -1,0 +1,3 @@
+ur4n0.UR4NO 1.0 | hole | ur4n0.UR4NO_1.0.jar
+whind.Wisdom 0.5.1 | hole | whind.Wisdom_0.5.1.jar
+cbot.cbot.CBot 0.8 | hole | cbot.cbot.CBot_0.8.jar
